@@ -81,7 +81,8 @@ async function primaryInstaller(build) {
   if (!build?.sourcePath) return null;
   let primary = build.msix?.installerPrimaryPath || build.installerPrimaryPath;
   if (!primary) {
-    if (build.recipe?.source === 'custom' || build.recipe?.source === 'github') return null;
+    if (build.recipe?.source === 'custom' || ['github', 'vendor'].includes(build.recipe?.source))
+      return null;
     primary =
       build.release?.type === 'zip'
         ? build.recipe?.archiveInstaller && `Archive/${build.recipe.archiveInstaller}`

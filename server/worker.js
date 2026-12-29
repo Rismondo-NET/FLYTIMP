@@ -650,6 +650,16 @@ export class Worker {
     /** @type {Map<string, {lane: string, directoryId?: string, jobId: string, jobLabel: string, application: string, task: Promise<void>}>} */
     this.activeJobs = new Map();
     this.stopping = false;
+    this.vendorAttempts = new Map();
+    store.onRecordsChanged?.(['job'], () => {
+      for (const [job, controller] of this.vendorAttempts) {
+        try {
+          if (!this.attempts.currentAttempt(job)) controller.abort();
+        } catch {
+          controller.abort();
+        }
+      }
+    });
     this.backgroundWork = new Set();
     this.tickFailureAudits = new Map();
     /** @type {import('./background-activity.js').WorkerActivity | null} */
@@ -935,6 +945,9 @@ export class Worker {
       },
     });
   }
+  sourceUpstream(tenantId, recipe, host) {
+    return recipe?.source === 'vendor' ? this.vendor.client(tenantId, host) : this.upstream;
+  }
   discoveryHold(tenantId, recipeId, job) {
     const prior = this.store
       .all('job', tenantId)
@@ -951,16 +964,17 @@ export class Worker {
       options =
         recipe?.source === 'github'
           ? this.github?.discoveryReadOptions?.(tenantId, recipe)
-          : recipe?.source === 'winget'
+          : ['vendor', 'winget'].includes(recipe?.source)
             ? {}
             : undefined;
     } catch {
       // A missing/unreadable connection is diagnosed by the source client, not the precheck.
     }
-    const state = this.upstream.state(host);
+    const upstream = this.sourceUpstream(tenantId, job.payload?.recipe ?? recipe, host);
+    const state = upstream.state(host);
     const scope = options ? requestIdentity(options).quotaScope : '*';
-    const paused = this.upstream.deferred(`https://${host}`, state, scope);
-    const until = options ? this.upstream.holdUntil(host, options) : paused?.heldBy.until;
+    const paused = upstream.deferred(`https://${host}`, state, scope);
+    const until = options ? upstream.holdUntil(host, options) : paused?.heldBy.until;
     const failure = paused && {
       ...classifySourceFailure(paused),
       ...(paused.heldBy ? { heldBy: paused.heldBy } : {}),
@@ -1086,7 +1100,10 @@ export class Worker {
       !error.upstreamHeld &&
       !error.credentialSpecific
     )
-      this.upstream.hold(failure.host, failure.retryAfterMs);
+      this.sourceUpstream(job.tenantId, recipe, failure.host).hold(
+        failure.host,
+        failure.retryAfterMs,
+      );
     const hold = failure.host
       ? this.discoveryHold(job.tenantId, job.payload.recipeId, {
           ...job,
@@ -1094,6 +1111,7 @@ export class Worker {
         })?.until
       : null;
     const content = failure.class === 'upstream-content';
+    const refreshCatalogue = content && recipe?.source !== 'vendor';
     const retryable = failure.retryable && this.automaticDiscoveryRetry(job);
     const budget = content ? 1 : 3;
     const lowerBound = Math.max(observedFailure.retryAfterMs || 0, hold ? hold - at : 0);
@@ -1102,7 +1120,7 @@ export class Worker {
         [5, 15, 45][Math.max(0, Math.min(attempts - 1, 2))] * 60000,
         observedFailure.retryAfterMs || 0,
         hold ? hold - at : 0,
-        content && !old?.catalogueSyncedAt
+        refreshCatalogue && !old?.catalogueSyncedAt
           ? Math.max(0, (this.lastSyncAttempt || 0) + 3600000 - at)
           : 0,
       ) *
@@ -1136,9 +1154,9 @@ export class Worker {
         deferred && job.sourceReadFailed
           ? old?.lastError || cleanupText(job.error).slice(0, 300)
           : cleanupText(error.message).slice(0, 300),
-      ...(content && waiting ? { refreshCatalogue: true } : {}),
+      ...(refreshCatalogue && waiting ? { refreshCatalogue: true } : {}),
     };
-    const guard = waiting && content ? this.discoveryCatalogueGuard({ retry }) : null;
+    const guard = waiting && refreshCatalogue ? this.discoveryCatalogueGuard({ retry }) : null;
     return {
       failure,
       job: {
@@ -1267,10 +1285,14 @@ export class Worker {
       !error.upstreamHeld &&
       !error.credentialSpecific
     )
-      this.upstream.hold(failure.host, failure.retryAfterMs, {
-        code: failure.code,
-        httpStatus: failure.httpStatus,
-      });
+      this.sourceUpstream(job.tenantId, job.payload.recipe, failure.host).hold(
+        failure.host,
+        failure.retryAfterMs,
+        {
+          code: failure.code,
+          httpStatus: failure.httpStatus,
+        },
+      );
     const hold = failure.host
       ? this.buildRetryHold({ ...job, retry: { ...old, host: failure.host } })
       : null;
@@ -2971,6 +2993,7 @@ export class Worker {
   }
   stop() {
     this.stopping = true;
+    for (const controller of this.vendorAttempts.values()) controller.abort();
     this.remediations?.stop();
   }
   async waitForBackground() {
@@ -3057,6 +3080,7 @@ export class Worker {
       'inventory.publishedRelease',
       'catalogue.discover',
       'github.discover',
+      'vendor.discover',
       'customSources.discover',
       'packageRevisions.run',
       'packageRevisionBaseGuard',
@@ -3284,7 +3308,8 @@ export class Worker {
       job.payload?.mspBulkTargetId
     )
       return 'heavy';
-    return (recipe?.source === 'github' && this.github) ||
+    return (recipe?.source === 'vendor' && this.vendor) ||
+      (recipe?.source === 'github' && this.github) ||
       (recipe?.source === 'winget' && this.catalogue)
       ? 'light'
       : 'heavy';
@@ -3833,6 +3858,12 @@ export class Worker {
     });
     if (!started) return;
     job = started;
+    const vendorSignal = () => {
+      const controller = new AbortController();
+      this.vendorAttempts.set(started, controller);
+      if (this.stopping || !this.attempts.currentAttempt(started)) controller.abort();
+      return controller.signal;
+    };
     this.progress.start(job);
     this.lastJobStarts.set(job.tenantId, Date.parse(running.startedAt));
     try {
@@ -3957,24 +3988,27 @@ export class Worker {
         // evidence across a crash; a real failure or success replaces it below.
         if (job.sourceDeferred) job = this.store.put('job', { ...job, sourceDeferred: undefined });
         result =
-          recipe.source === 'github'
-            ? await this.github.discover(tenant.id, recipe)
-            : recipe.source === 'custom'
-              ? this.customSources.discover(tenant.id, recipe)
-              : this.catalogue
-                ? await this.catalogue.discover(recipe, {
-                    fresh:
-                      !job.payload.scheduled ||
-                      !!job.payload.retryOf ||
-                      !!job.payload.platformSourceRecheck,
-                    // Saved arguments that equal a published release's own switches follow the source.
-                    historicalRelease: historicalInstallArgumentsRelease(
-                      recipe,
-                      this.store.all('publication', tenant.id),
-                      ({ buildId }) => this.store.get('build', buildId, tenant.id),
-                    ),
-                  })
-                : await this.runner(this.root, 'Discover', { recipe });
+          recipe.source === 'vendor'
+            ? await this.vendor.discover(tenant.id, recipe, vendorSignal())
+            : recipe.source === 'github'
+              ? await this.github.discover(tenant.id, recipe)
+              : recipe.source === 'custom'
+                ? this.customSources.discover(tenant.id, recipe)
+                : this.catalogue
+                  ? await this.catalogue.discover(recipe, {
+                      fresh:
+                        !job.payload.scheduled ||
+                        !!job.payload.retryOf ||
+                        !!job.payload.platformSourceRecheck,
+                      // Saved arguments that equal a published release's own switches follow the source.
+                      historicalRelease: historicalInstallArgumentsRelease(
+                        recipe,
+                        this.store.all('publication', tenant.id),
+                        ({ buildId }) => this.store.get('build', buildId, tenant.id),
+                      ),
+                    })
+                  : await this.runner(this.root, 'Discover', { recipe });
+        if (recipe.source === 'vendor') this.vendorAttempts.delete(started);
         const checked = this.attempts.currentAttempt(job);
         if (!checked) return;
         job = checked;
@@ -4050,6 +4084,19 @@ export class Worker {
           releaseValue.discoveryKey === liveKey
             ? (this.store.get('release', releaseValue.id, tenant.id) ?? null)
             : null;
+        if (
+          recipe.source === 'vendor' &&
+          (this.sourceVersionRegressed(tenant, recipe.id, result.version).size ||
+            (previousRelease?.discoveryKey === liveKey &&
+              compareVersions(result.version, previousRelease.version) < 0))
+        ) {
+          sourceReadActive = true;
+          throw new SourceFailureError(
+            'The vendor feed offers an older version. The last release was kept.',
+            { code: 'VENDOR_METADATA_INVALID', status: 422 },
+            { source: 'vendor' },
+          );
+        }
         const release =
           releaseValue.discoveryKey === liveKey
             ? this.store.put('release', releaseValue)
@@ -4331,7 +4378,7 @@ export class Worker {
           candidates = this.store
             .buildsForInstallerRelease(
               job.payload.release,
-              customSource || recipe.source === 'github' ? tenant.id : undefined,
+              customSource || ['github', 'vendor'].includes(recipe.source) ? tenant.id : undefined,
             )
             .filter((build) => sameInstallerRelease(job.payload, build));
         for (const candidate of (job.payload.forceBuild ? [] : candidates).filter(
@@ -4380,7 +4427,7 @@ export class Worker {
           this.progress.expectBuild(job);
           const showProgress = this.progress.reporter(job),
             downloading = (done, total) => showProgress({ step: 'download', done, total });
-          const githubDownload =
+          let sourceDownload =
             recipe.source === 'github'
               ? await this.github.download(
                   tenant.id,
@@ -4390,6 +4437,20 @@ export class Worker {
                   downloading,
                 )
               : null;
+          if (recipe.source === 'vendor') {
+            const signal = vendorSignal();
+            const release = job.payload.release;
+            const vendorUrl = await this.vendor.recheck(tenant.id, recipe, release, signal);
+            sourceDownload = await this.installerDownloads.download(
+              tenant.id,
+              recipe,
+              release,
+              stagingId,
+              downloading,
+              { vendorUrl, signal },
+            );
+            this.vendorAttempts.delete(started);
+          }
           const verifiedDownload =
             recipe.source === 'winget'
               ? await this.installerDownloads.download(
@@ -4418,7 +4479,7 @@ export class Worker {
                 settings: job.payload.settings,
                 installationPlan: plan,
                 outputRoot: target,
-                customSource: githubDownload?.plan || customSource,
+                customSource: sourceDownload?.plan || customSource,
                 verifiedInstaller: verifiedDownload?.plan,
                 runtimeRoot: join(this.root, 'runtime'),
               },
@@ -4429,7 +4490,7 @@ export class Worker {
             buildTransportActive = false;
             if (result.iconPath) result.iconSha256 = await fileHash(result.iconPath);
             if (verifiedDownload) result.downloadEvidence = verifiedDownload.evidence;
-            const primaryPath = (githubDownload?.plan || customSource)?.primaryPath;
+            const primaryPath = (sourceDownload?.plan || customSource)?.primaryPath;
             if (primaryPath) result.installerPrimaryPath = primaryPath;
           } catch (error) {
             if (packagingInstaller) {
@@ -4439,7 +4500,7 @@ export class Worker {
             }
             throw error;
           } finally {
-            await githubDownload?.cleanup();
+            await sourceDownload?.cleanup();
             await verifiedDownload?.cleanup();
           }
         }
@@ -4973,6 +5034,8 @@ export class Worker {
         recipeId: recipe.id,
       });
     } catch (error) {
+      // Leave shutdown-interrupted vendor transfers for the normal startup recovery.
+      if (this.stopping && this.vendorAttempts.get(started)?.signal.aborted) return;
       const atFailure = this.attempts.currentAttempt(job);
       if (!job.payload.replacement) {
         if (!atFailure) return;
@@ -5277,6 +5340,7 @@ export class Worker {
         error: message,
       });
     } finally {
+      this.vendorAttempts.delete(started);
       this.progress.end(started);
     }
   }

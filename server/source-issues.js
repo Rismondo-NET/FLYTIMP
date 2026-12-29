@@ -257,6 +257,8 @@ const conditionClasses = new Set(['transient', 'rate-limited', 'unclassified']);
 function profileSourceHost(recipe) {
   // Metadata origins used by the source clients, not the installer download allow-list.
   if (recipe?.source === 'winget') return 'raw.githubusercontent.com';
+  if (recipe?.source === 'vendor' && recipe.vendorFeed?.url)
+    return new URL(recipe.vendorFeed.url).hostname;
   if (recipe?.source === 'github') return 'api.github.com';
   if (recipe?.source === 'manual' && recipe.manualUrl) {
     try {

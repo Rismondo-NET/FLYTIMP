@@ -91,7 +91,19 @@ export type RecipeDto = {
   repairScript: string;
   publisher: string;
   evergreenName: string;
-  source: 'custom' | 'evergreen' | 'winget' | 'manual' | 'github';
+  source: 'custom' | 'evergreen' | 'winget' | 'manual' | 'github' | 'vendor';
+  vendorFeed?: {
+    url: string;
+    releases: string;
+    where?: { field: string; pattern: string }[];
+    version: string;
+    files?: string;
+    fileWhere?: { field: string; pattern: string }[];
+    download: string;
+    checksum?: { field: string; kind: 'value' | 'url'; algorithm: 'sha256' | 'sha512' };
+    installerType: 'msi' | 'exe';
+    downloadHosts: string[];
+  };
   architecture: 'x64' | 'x86' | 'arm64';
   filters: Record<string, string>;
   allowedHosts: string[];

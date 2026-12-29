@@ -121,6 +121,7 @@ export function installationPlan(recipe, release) {
       manual: recipe.manualUrl,
       custom: recipe.customSourceId,
       github: recipe.githubRepository,
+      vendor: recipe.vendorFeed?.url?.split('?')[0],
     }[source] || '';
   return {
     schemaVersion: 1,

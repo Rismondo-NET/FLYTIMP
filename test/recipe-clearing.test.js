@@ -882,6 +882,14 @@ test('each recipe setting reports only its own name when changed', () => {
   const shape = recipeSchema.innerType().shape;
   const changes = {
     ...values,
+    vendorFeed: {
+      url: 'https://feed.example/list',
+      releases: '*',
+      version: 'version',
+      download: 'url',
+      installerType: 'msi',
+      downloadHosts: ['files.example'],
+    },
     source: 'winget',
     name: 'Other',
     publisher: 'Other',

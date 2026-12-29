@@ -31,12 +31,15 @@ function bindDownloadPolicy(form) {
     const winget = source.value === 'winget',
       verified = winget && policy.value !== 'approved-hosts';
     policy.closest('label').hidden = !winget;
-    hosts.required = source.value !== 'custom' && !verified;
+    hosts.required = !['custom', 'vendor'].includes(source.value) && !verified;
     const helper = form.querySelector('[data-download-host-help]');
     if (helper)
-      helper.textContent = verified
-        ? 'WinGet follows public HTTPS redirects and verifies the manifest SHA-256. This list applies when you choose approved hosts.'
-        : "Comma-separated hostnames. Include the vendor's redirect destinations.";
+      helper.textContent =
+        source.value === 'vendor'
+          ? 'The vendor feed specifies its own download hosts.'
+          : verified
+            ? 'WinGet follows public HTTPS redirects and verifies the manifest SHA-256. This list applies when you choose approved hosts.'
+            : "Comma-separated hostnames. Include the vendor's redirect destinations.";
   };
   source.addEventListener('change', update);
   policy.addEventListener('change', update);

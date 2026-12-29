@@ -12,6 +12,7 @@ import { publicNotificationAddress } from './notifications.js';
 import { manifestDownload, approvedDownloadHost } from './download-policy.js';
 import { SourceFailureError } from './source-failures.js';
 import { parseRetryAfter } from './upstream.js';
+import { checkedVendorUrl } from './vendor-feed.js';
 import { guarded } from './job-progress.js';
 const stagingIdentity = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const storageCheckBytes = 16 * 1024 ** 2;
@@ -231,19 +232,42 @@ export class InstallerDownloads {
   }
 
   /** @param {(done: number, total?: number) => void} [onProgress] */
-  async download(tenantId, recipe, release, jobId, onProgress = undefined) {
-    if (recipe.source !== 'winget' || !recipe.wingetId || release.source !== 'winget')
-      throw Error('Verified installer downloads require selected WinGet metadata');
-    if (!/^[a-f0-9]{64}$/i.test(release.sha256 || ''))
-      throw Error('WinGet installer requires a manifest SHA256; refresh source metadata');
-    if (
-      !release.version ||
-      release.architecture !== recipe.architecture ||
-      !['msi', 'exe', 'zip', 'msix', 'appx'].includes(release.type)
-    )
-      throw Error('WinGet installer selection changed; discover the release again');
+  async download(
+    tenantId,
+    recipe,
+    release,
+    jobId,
+    onProgress = undefined,
+    { vendorUrl = undefined, signal: attemptSignal = undefined } = {},
+  ) {
+    const vendor = recipe.source === 'vendor' && release.source === 'vendor';
+    const feed = recipe.vendorFeed;
+    if (vendor) {
+      if (
+        !vendorUrl ||
+        !release.version ||
+        release.architecture !== recipe.architecture ||
+        !['msi', 'exe'].includes(release.type) ||
+        release.type !== feed.installerType ||
+        (feed.checksum ? !release.vendor?.checksum : !recipe.requireSignature)
+      )
+        throw Error('Vendor installer selection changed; discover the release again');
+    } else {
+      if (recipe.source !== 'winget' || !recipe.wingetId || release.source !== 'winget')
+        throw Error('Verified installer downloads require selected WinGet metadata');
+      if (!/^[a-f0-9]{64}$/i.test(release.sha256 || ''))
+        throw Error('WinGet installer requires a manifest SHA256; refresh source metadata');
+      if (
+        !release.version ||
+        release.architecture !== recipe.architecture ||
+        !['msi', 'exe', 'zip', 'msix', 'appx'].includes(release.type)
+      )
+        throw Error('WinGet installer selection changed; discover the release again');
+    }
     if (!stagingIdentity.test(jobId)) throw Error('Invalid installer staging identity');
-    let url = downloadUrl(release.uri);
+    let url = vendor
+      ? checkedVendorUrl(vendorUrl.href, feed.downloadHosts)
+      : downloadUrl(release.uri);
     const parent = this.stagingRoot();
     const root = join(parent, jobId);
     const file = join(root, '0.' + release.type);
@@ -276,7 +300,9 @@ export class InstallerDownloads {
         ),
       this.timeoutMs,
     );
-    const signal = controller.signal;
+    const signal = attemptSignal
+      ? AbortSignal.any([controller.signal, attemptSignal])
+      : controller.signal;
     const chain = [];
     let response;
     let headers, retryAfterMs;
@@ -286,7 +312,11 @@ export class InstallerDownloads {
       await mkdir(root);
       owned = true;
       for (let hop = 0; ; hop++) {
-        if (!manifestDownload(recipe) && !approvedDownloadHost(url.hostname, recipe.allowedHosts))
+        if (
+          !vendor &&
+          !manifestDownload(recipe) &&
+          !approvedDownloadHost(url.hostname, recipe.allowedHosts)
+        )
           throw Error('Download host is not approved: ' + url.hostname);
         chain.push(sanitizedUrl(url));
         for (let attempt = 0; ; attempt++) {
@@ -310,9 +340,11 @@ export class InstallerDownloads {
         if (![301, 302, 303, 307, 308].includes(response.statusCode)) break;
         const location = response.headers.location;
         response.destroy();
-        if (hop >= 8) throw Error('Installer exceeded the redirect limit');
+        if (hop >= (vendor ? 5 : 8)) throw Error('Installer exceeded the redirect limit');
         if (!location) throw Error('Installer redirect is missing its destination');
-        url = downloadUrl(new URL(location, url).href);
+        url = vendor
+          ? checkedVendorUrl(location, feed.downloadHosts, url.href)
+          : downloadUrl(new URL(location, url).href);
       }
       if (response.statusCode !== 200)
         throw new SourceFailureError('Installer download returned HTTP ' + response.statusCode, {
@@ -322,6 +354,8 @@ export class InstallerDownloads {
           retryAfterMs,
           headers,
         });
+      if (vendor && !/^identity$/i.test(response.headers['content-encoding'] || 'identity'))
+        throw Error('Unsupported vendor installer encoding.');
       const header = response.headers['content-length'];
       const length = header === undefined ? null : Number(header);
       if (
@@ -331,6 +365,7 @@ export class InstallerDownloads {
         throw Error('Installer exceeds the download size limit or has an invalid length');
       this.storage.reserve(jobId, length ?? this.maxBytes);
       const hash = createHash('sha256');
+      const sha512 = vendor && feed.checksum?.algorithm === 'sha512' ? createHash('sha512') : null;
       let bytes = 0,
         checkedBytes = 0,
         checkedAt = this.now();
@@ -349,6 +384,7 @@ export class InstallerDownloads {
             checkedAt = now;
           }
           hash.update(chunk);
+          sha512?.update(chunk);
           await handle.writeFile(chunk);
           this.storage.written(jobId, chunk.length);
           showProgress(bytes, length ?? undefined);
@@ -362,7 +398,13 @@ export class InstallerDownloads {
       if (!bytes || (length !== null && bytes !== length))
         throw Error('Installer download was empty or incomplete');
       const sha256 = hash.digest('hex').toUpperCase();
-      if (sha256 !== release.sha256.toUpperCase())
+      if (vendor) {
+        if (
+          feed.checksum &&
+          (sha512?.digest('hex').toUpperCase() ?? sha256) !== release.vendor.checksum
+        )
+          throw Error('Vendor installer checksum mismatch.');
+      } else if (sha256 !== release.sha256.toUpperCase())
         throw Error('Installer SHA256 does not match the WinGet manifest');
       const name = 'Installer.' + release.type;
       return {
@@ -375,20 +417,23 @@ export class InstallerDownloads {
           patches: [],
           fingerprint: sha256,
         },
-        evidence: {
-          policy: manifestDownload(recipe) ? 'source-verified' : 'approved-hosts',
-          source: 'winget',
-          wingetId: recipe.wingetId,
-          version: release.version,
-          architecture: release.architecture,
-          sha256,
-          bytes,
-          redirects: chain,
-        },
+        evidence: vendor
+          ? undefined
+          : {
+              policy: manifestDownload(recipe) ? 'source-verified' : 'approved-hosts',
+              source: 'winget',
+              wingetId: recipe.wingetId,
+              version: release.version,
+              architecture: release.architecture,
+              sha256,
+              bytes,
+              redirects: chain,
+            },
         cleanup,
       };
     } catch (error) {
       await cleanup();
+      if (vendor && error instanceof SourceFailureError) delete error.cause;
       throw error;
     } finally {
       clearTimeout(timer);

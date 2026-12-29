@@ -20,6 +20,7 @@ declare module '../server/worker.js' {
     contentRefreshRevisions?: import('../server/content-refresh-revisions.js').ContentRefreshRevisions;
     configurationRunning?: Set<string>;
     catalogue?: import('../server/catalogue.js').Catalogue;
+    vendor?: import('../server/vendor-feed.js').VendorFeed;
     github?: import('../server/github-releases.js').GitHubReleases;
     groupDirectory?: import('../server/groups.js').GroupDirectory;
     deployment?: import('../server/deployment.js').Deployment;

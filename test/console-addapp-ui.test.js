@@ -322,3 +322,58 @@ test('maintained recipes show a computed count, evidence disclosure and endpoint
   assert.match(html, /Endpoint lifecycle tested/);
   assert.doesNotMatch(html, /Not verified on endpoints/);
 });
+
+test('existing vendor profiles retain their feed when saved in either editor', () => {
+  const { c } = saveFixture();
+  c.FormData = class {
+    *[Symbol.iterator]() {
+      yield* Object.entries({ filters: '{}', allowedHosts: '', source: 'vendor' });
+    }
+  };
+  const vendorFeed = {
+    url: 'https://feed.example/list',
+    releases: '*',
+    version: 'version',
+    download: 'url',
+    installerType: 'msi',
+    downloadHosts: ['files.example'],
+  };
+  for (const target of ['customer', 'library']) {
+    const { data } = c.collectApplicationRecipe(
+      { requireSignature: { checked: true } },
+      { source: 'vendor', vendorFeed },
+      target,
+      [],
+      () => {},
+    );
+    assert.equal(data.vendorFeed, vendorFeed);
+  }
+});
+test('download policy binding leaves vendor hosts optional after a source change', () => {
+  const context = {};
+  runInNewContext(read('customization-ui.js'), context);
+  const fields = Object.fromEntries(
+    ['source', 'downloadPolicy', 'allowedHosts'].map((key) => [
+      key,
+      {
+        value: '',
+        closest: () => ({}),
+        addEventListener(_, fn) {
+          this.update = fn;
+        },
+      },
+    ]),
+  );
+  fields.source.value = 'vendor';
+  context.bindDownloadPolicy({
+    elements: { namedItem: (key) => fields[key] },
+    querySelector: () => null,
+  });
+  assert.equal(fields.allowedHosts.required, false);
+  fields.source.value = 'manual';
+  fields.source.update();
+  assert.equal(fields.allowedHosts.required, true);
+  fields.source.value = 'vendor';
+  fields.source.update();
+  assert.equal(fields.allowedHosts.required, false);
+});
