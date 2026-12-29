@@ -296,7 +296,7 @@ function attentionActionLabel(item) {
 function attentionItemsMarkup(items, showCustomer) {
   if (!items.length)
     return `<div class="attention-empty"><strong>Nothing needs attention</strong><span>Failed work, waiting approvals, available updates and missing permissions appear here.</span></div>`;
-  return `<ul class="attention-list">${items.map((item, index) => `<li class="attention-item ${esc(item.severity)}"><div class="attention-body"><div class="attention-head"><span class="status-chip ${esc(item.severity)}">${esc(severityNames[item.severity] || item.severity)}</span><strong>${esc(item.title)}</strong></div><p class="attention-context">${[item.application, showCustomer ? item.customerName : null].filter(Boolean).map(esc).join(' · ')}${item.since && item.action?.type !== 'device-report' ? `<span>Waiting ${esc(waitedFor(item.since))}</span>` : ''}</p>${attentionDetailMarkup(item, 'attention-detail')}</div>${canOpenAttentionAction(item.action) ? `<button type="button" data-attention-index="${index}">${esc(attentionActionLabel(item))}</button>` : ''}</li>`).join('')}</ul>`;
+  return `<ul class="attention-list">${items.map((item, index) => `<li class="attention-item ${esc(item.severity)}"><div class="attention-body"><div class="attention-head"><span class="status-chip ${esc(item.severity)}">${esc(severityNames[item.severity] || item.severity)}</span><strong>${esc(item.title)}</strong></div><p class="attention-context">${[item.application, showCustomer ? item.customerName : null].filter(Boolean).map(esc).join(' · ')}${item.since && item.action?.type !== 'device-report' ? `<span>Waiting ${esc(waitedFor(item.since))}</span>` : ''}</p>${attentionDetailMarkup(item, 'attention-detail')}</div>${canOpenAttentionAction(item.action) ? `<button type="button" data-attention-index="${index}" data-attention-id="${esc(item.id)}">${esc(attentionActionLabel(item))}</button>` : ''}</li>`).join('')}</ul>`;
 }
 const attentionApplicationRoute = (action) =>
   'application/' + action.id + (action.tab ? '/' + action.tab : '');
@@ -719,9 +719,9 @@ function bindHome() {
       jobView = { tenant: tenantId, query: '', status: 'all', limit: 50 };
     };
 }
-function bindAttentionActions(items) {
+function bindAttentionActions(items, root = document) {
   /** @type {NodeListOf<HTMLButtonElement>} */ (
-    document.querySelectorAll('[data-attention-index]')
+    root.querySelectorAll('[data-attention-index]')
   ).forEach(
     (b) =>
       (b.onclick = () =>

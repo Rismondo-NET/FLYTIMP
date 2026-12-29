@@ -799,3 +799,148 @@ dialog:has(.update-policy-dialog .policy-configuration[hidden]) {
   > td {
   border-bottom: 1px solid var(--line-soft);
 }
+
+.application-drawer .inventory-drawer-heading > div {
+  min-width: 0;
+}
+.application-drawer .inventory-drawer-heading :is(img, .app-icon) {
+  width: 36px;
+  height: 36px;
+  flex: none;
+}
+.application-drawer :is(h1, h2) {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.application-drawer .inventory-drawer-heading p,
+.application-drawer small {
+  display: block;
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.application-drawer .application-facts {
+  display: block;
+  margin: 0;
+  border: 0;
+  background: none;
+  font-variant-numeric: tabular-nums;
+}
+.application-drawer .application-facts > div {
+  display: grid;
+  grid-template-columns: 38% minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.application-drawer .application-facts dt {
+  color: var(--muted);
+  font-size: 14px;
+}
+.application-drawer .application-facts dd {
+  margin: 0;
+  text-align: right;
+  font-size: 14px;
+  font-weight: 400;
+}
+.application-drawer meter {
+  display: block;
+  width: 100%;
+  margin: 8px 0;
+}
+.application-drawer .inventory-drawer-body > :is(.panel, .application-attention, nav) {
+  margin: 0;
+  padding: 20px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: none;
+  background: none;
+}
+.application-drawer .panel-heading,
+.application-drawer .actions,
+.application-drawer nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.application-drawer .panel-heading {
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.application-drawer .inventory-drawer-body > nav {
+  gap: 4px 16px;
+  border: 0;
+}
+.application-drawer nav a {
+  line-height: 2;
+}
+.application-drawer .application-open {
+  flex-basis: 100%;
+}
+.application-drawer .table-wrap {
+  overflow: visible;
+}
+.application-drawer .policy-deployments {
+  width: 100%;
+  min-width: 0;
+  table-layout: fixed;
+}
+.application-drawer .policy-deployments :is(th, td, .status-chip) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding: 6px 4px;
+  font-size: 13px;
+}
+@media (max-width: 480px) {
+  .application-drawer .policy-deployments :is(thead, tbody, tr, th, td) {
+    display: block;
+    width: auto;
+  }
+  .application-drawer .policy-deployments thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .application-drawer .policy-deployments tr {
+    padding: 8px 0;
+  }
+  .application-drawer .policy-deployments td:before {
+    content: attr(data-label);
+    display: block;
+    color: var(--muted);
+  }
+}
+
+.application-drawer .application-line-status header {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.application-drawer .application-line-status dl {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.application-drawer .application-line-status .status-chip {
+  white-space: normal;
+}
+.application-drawer .inventory-drawer-body .panel-heading h2 {
+  font-size: 14px;
+}
+:root .application-drawer .inventory-drawer-body > .panel {
+  background: transparent;
+}
+@media (max-width: 700px) {
+  .application-drawer > footer.actions > button {
+    padding-inline: 6px;
+    min-width: 44px;
+    white-space: normal;
+  }
+  .application-drawer > footer.actions > button:not(.row-menu-trigger) {
+    flex: 1;
+  }
+}

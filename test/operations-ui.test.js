@@ -383,6 +383,13 @@ test('the application page brings versions, policy and installations together; v
   );
   const overview = vm.runInContext('applicationPage()', c);
   assert.match(overview, /<h1>Chrome &lt;b&gt;<\/h1>/);
+  const drawer = vm.runInContext('applicationDrawerContent(state.recipe[0])', c);
+  assert.ok(overview.includes(drawer.header.split('<span class="inventory-copy">')[0]));
+  assert.ok(overview.includes(`<div class="actions">${drawer.footer}</div>`));
+  assert.match(drawer.body, /<meter [^>]*value="8" max="10"/);
+  assert.doesNotMatch(overview, /<meter|inventory-copy|Open application page/);
+  assert.match(overview, /application-overview-rail/);
+  assert.doesNotMatch(drawer.body, /application-overview-rail|Package readiness/);
   assert.match(overview, /Keep up to date/);
   assert.match(overview, /Paused/);
   assert.match(overview, /data-action="updates-resume"/);

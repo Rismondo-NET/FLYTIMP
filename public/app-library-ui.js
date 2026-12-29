@@ -119,6 +119,7 @@ function bindWorkspaceStatus() {
       assignmentErrors.set(scope, 'Could not refresh assignments');
     } finally {
       assignmentRefreshes.set(scope, { busy: false, at: Date.now() });
+      if (scope === assignmentScope() && page === 'catalog') applicationDrawer?.update();
       if (
         scope === assignmentScope() &&
         ['catalog', 'discover', 'builds'].includes(page) &&
@@ -268,6 +269,9 @@ const applicationSourceNames = {
   custom: 'Custom',
 };
 
+function applicationSourceName(source) {
+  return Object.hasOwn(applicationSourceNames, source) ? applicationSourceNames[source] : source;
+}
 function applicationListContext() {
   const attention = /** @type {Map<string, { first: BrowserAttentionItem, count: number }>} */ (
       new Map()
@@ -575,6 +579,15 @@ const exportVersion = applicationExportValue(applicationVersionDetails),
     text: (row) => exportDeviceReport(row)?.failed,
   };
 
+function applicationCopyName(r) {
+  return `<span class="inventory-copy"><button type="button" aria-label="Copy name of ${esc(r.name)}" title="Copy application name" data-copy-name="${esc(r.name)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M5 16H3V3h13v2"/></svg></button></span>`;
+}
+function copyApplicationName(copy) {
+  navigator.clipboard?.writeText(copy.getAttribute('data-copy-name')).then(
+    () => toast('Name copied.'),
+    () => toast('Copy unavailable.', true),
+  ) ?? toast('Copy unavailable.', true);
+}
 /** @type {ConsoleColumn<ApplicationColumnRow>[]} */
 const applicationColumnDefinitions = [
   {
@@ -591,7 +604,7 @@ const applicationColumnDefinitions = [
     ],
     sort: ({ recipe }) => recipe.name,
     cell: ({ recipe: r }) =>
-      `<a class="library-identity" href="${esc(applicationHref(r.id))}">${icon(r)}<span><strong title="${esc(r.name)}">${esc(r.name)}</strong><small title="${esc(`${r.publisher || ''} · ${r.profileName || 'Default'} · ${r.architecture || ''}`)}">${esc(r.publisher)} · ${esc(r.profileName || 'Default')} · ${esc(r.architecture)}</small>${applicationBehindMarkers(r.id)}</span></a><span class="inventory-copy"><button type="button" aria-label="Copy name of ${esc(r.name)}" title="Copy application name" data-copy-name="${esc(r.name)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M5 16H3V3h13v2"/></svg></button></span>`,
+      `<a class="library-identity" href="${esc(applicationHref(r.id))}">${icon(r)}<span><strong title="${esc(r.name)}">${esc(r.name)}</strong><small title="${esc(`${r.publisher || ''} · ${r.profileName || 'Default'} · ${r.architecture || ''}`)}">${esc(r.publisher)} · ${esc(r.profileName || 'Default')} · ${esc(r.architecture)}</small>${applicationBehindMarkers(r.id)}</span></a>${applicationCopyName(r)}`,
   },
   {
     id: 'version',
@@ -719,11 +732,7 @@ const applicationColumnDefinitions = [
       return `<a class="application-column-text" title="${esc(label)}" href="#overview?attention=${esc(encodeURIComponent(attention.first.id))}">${esc(label)}</a>`;
     },
   },
-  applicationTextColumn('source', 'Source', ({ recipe }) =>
-    Object.hasOwn(applicationSourceNames, recipe.source)
-      ? applicationSourceNames[recipe.source]
-      : recipe.source,
-  ),
+  applicationTextColumn('source', 'Source', ({ recipe }) => applicationSourceName(recipe.source)),
   applicationTextColumn('architecture', 'Architecture', ({ recipe }) => recipe.architecture),
   applicationTextColumn('install-context', 'Installation context', ({ recipe }) =>
     installationContextLabel(recipe.installContext || 'system'),
@@ -1260,6 +1269,7 @@ function updateApplicationResults(view) {
 }
 function bindApplicationLibrary({ resultsOnly = false } = {}) {
   if (page !== 'catalog') {
+    applicationDrawer?.close(false);
     for (const observer of applicationObservers) observer?.disconnect();
     applicationObservers = [];
     if (applicationScope && state?.tenant) syncApplicationScope();
@@ -1363,20 +1373,26 @@ function bindApplicationLibrary({ resultsOnly = false } = {}) {
   const tableScroll = $('#application-table-scroll');
   if (tableScroll) {
     bindAppRowMenus(tableScroll);
+    const selectedText = () => {
+      const { type, anchorNode, anchorOffset, focusNode, focusOffset } = window.getSelection();
+      return type === 'Range' ? [anchorNode, anchorOffset, focusNode, focusOffset] : null;
+    };
+    let selectedBefore = null;
+    tableScroll.onpointerdown = () => {
+      selectedBefore = selectedText();
+    };
     tableScroll.onclick = (event) => {
       const target = /** @type {Element} */ (event.target);
       const copy = target.closest('[data-copy-name]');
-      if (copy) {
-        navigator.clipboard?.writeText(copy.getAttribute('data-copy-name')).then(
-          () => toast('Name copied.'),
-          () => toast('Copy unavailable.', true),
-        ) ?? toast('Copy unavailable.', true);
-        return;
-      }
-      if (
-        target.closest('a, button, input, select, label, .select-column, .table-column-actions') ||
-        window.getSelection()?.type === 'Range'
-      )
+      if (copy) return copyApplicationName(copy);
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button) return;
+      const link = target.closest('.library-identity');
+      if (link) event.preventDefault();
+      // A mouse click that ends a new text selection does not open anything. Pressing on a
+      // link keeps an older selection, which must not get in the way.
+      if (event.detail && selectedText()?.some((part, i) => part !== selectedBefore?.[i])) return;
+      if (link) return openApplicationDrawer(link);
+      if (target.closest('a, button, input, select, label, .select-column, .table-column-actions'))
         return;
       const row = target.closest('[data-application-row]');
       /** @type {HTMLAnchorElement | null} */ (row?.querySelector('.library-identity'))?.click();
@@ -1385,11 +1401,57 @@ function bindApplicationLibrary({ resultsOnly = false } = {}) {
   const bindBoxes = bindApplicationSelection(view, applicationList.rows);
   const layout = tableScroll?.querySelector ? bindApplicationList(tableScroll, bindBoxes) : null;
   applicationColumns().bind(renderTableView, layout?.refresh);
+  applicationDrawer?.update();
   if (resultsOnly) return;
   const retryFacts = $('#application-facts-retry');
   if (retryFacts) retryFacts.onclick = () => loadApplicationFacts(renderTableView, true);
   loadApplicationFacts(renderTableView);
   bindSavedViews(view, tenantId);
+}
+let applicationDrawer;
+function openApplicationDrawer(link) {
+  const href = link.getAttribute('href'),
+    id = decodeURIComponent(href.slice('#application/'.length)),
+    scope = applicationScope;
+  applicationDrawer = openInventoryDrawer({
+    className: 'application-drawer',
+    label: 'Application overview',
+    trigger: () =>
+      [...document.querySelectorAll('.library-identity')].find(
+        (a) => a.getAttribute('href') === href,
+      ),
+    list: () => $('#application-results'),
+    current: () => page === 'catalog' && scope === applicationScope,
+    content: () => {
+      const r = state.recipe.find((r) => r.id === id);
+      return r && applicationDrawerContent(r);
+    },
+    removed: 'This application is no longer available.',
+    bind(dialog) {
+      if (currentUser.role === 'viewer')
+        dialog
+          .querySelectorAll('[data-attention-index],[data-line-status-action]')
+          .forEach((node) => node.remove());
+      for (const table of dialog.querySelectorAll('.policy-deployments')) {
+        for (const row of table.tBodies[0].rows)
+          for (const cell of row.querySelectorAll('td'))
+            cell.dataset.label = table.tHead.rows[0].cells[cell.cellIndex].textContent;
+      }
+      bindConsoleActions(dialog);
+      bindConsolePermissions(dialog);
+      bindImageFallbacks(dialog);
+      bindApplicationOverview(id, dialog);
+      bindAppRowMenus(dialog);
+      const copy = dialog.querySelector('[data-copy-name]');
+      copy.onclick = () => copyApplicationName(copy);
+    },
+    navigate() {
+      applicationReturn = applicationAnchor(href);
+    },
+    closed() {
+      applicationDrawer = null;
+    },
+  });
 }
 // Save a row identity and its offset before the shell replaces the table.
 // Wrapped fields and the number of rows above this one can both change.
@@ -1445,15 +1507,6 @@ function bindApplicationList(root, bindBoxes) {
       table.tHead.getBoundingClientRect().bottom + 4 - event.target.getBoundingClientRect().top;
     if (overlap > 0) window.scrollBy(0, -overlap);
   });
-  root.addEventListener(
-    'click',
-    (event) => {
-      const link = event.target.closest('.library-identity');
-      if (link && !event.ctrlKey && !event.metaKey && !event.shiftKey)
-        applicationReturn = applicationAnchor(link.getAttribute('href'));
-    },
-    true,
-  );
   const anchor = applicationReturn;
   applicationReturn = null;
   if (!anchor) {

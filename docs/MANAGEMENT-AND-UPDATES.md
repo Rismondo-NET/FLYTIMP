@@ -6,7 +6,11 @@
 
 Use **All**, **Update available**, **Up to date** or **Paused** to narrow the list. Counts include every application matching your search and any **Source** or **Updates** filters. Choose **Add filter** to apply one, or select its label to remove it. Choose **View** to change row height, sort the list or recall a saved view.
 
-The list shows 50 applications at a time and adds more as you scroll. The header checkbox selects every matching application, including those below the visible rows. Apply bulk actions to at most 100 applications at a time. Open a row to inspect the application and use Back to return to your place.
+The list shows 50 applications at a time and adds more as you scroll. The header checkbox selects every matching application, including those below the visible rows. Apply bulk actions to at most 100 applications at a time.
+
+Click a row or press Enter on the application name to open its overview beside the list. You can copy the name, check deployment and installation status, and review the update policy. Operators can act on issues and change the policy. Close the drawer with **Close** or Escape, or click beside it, to return to the same position, filters and selection.
+
+Choose **Open application page** for the full overview, or go straight to **Versions**, **Assignments**, **Devices**, **Settings** or **History**. To open the full page in a new tab, Ctrl-click or Cmd-click the name.
 
 Choose **Export → Applications as CSV** to download every matching application for the open customer in the current sort order, including rows you have not scrolled to. Viewers can also export. Selection has no effect. The menu counts matching rows and actual CSV columns. The default list produces 14 CSV columns. The file name uses your local date.
 
