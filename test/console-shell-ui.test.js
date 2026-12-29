@@ -32,6 +32,7 @@ function shell(role = 'admin') {
         focus() {
           c.document.activeElement = this;
         },
+        scrollIntoView() {},
         click() {
           this.clicked = true;
         },
@@ -598,7 +599,7 @@ test('the rail shows a caption for every shortened label and rows keep 40 px in 
     .map((rule) => /min-height: (\d+)px/.exec(rule[1])?.[1])
     .filter(Boolean);
   assert.ok(heights.length && heights.every((height) => +height >= 40));
-  assert.match(css, /forced-colors: active[\s\S]*?\.shell \.brand-symbol \{\s*color: CanvasText/);
+  assert.match(css, /forced-colors: active[\s\S]*?\n\s*\.brand-symbol \{\s*color: CanvasText/);
 });
 
 test('sign-in and console use the same appearance symbols', () => {

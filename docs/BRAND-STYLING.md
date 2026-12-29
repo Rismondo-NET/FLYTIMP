@@ -17,19 +17,19 @@ workspaces.
 
 | Role | Dark | Light |
 | --- | --- | --- |
-| Canvas (`--paper`) | `#080f14` | `#f0f2f5` |
-| Console navigation | `#080f14` | Blue slate gradient: `#3b526f` → `#2b3f58` → `#142236` |
-| Surface (`--surface`) | `#101820` | `#ffffff` |
-| Jobs drawer (`--activity-surface`) | `#101820` | `#f7f9fb` |
-| Console selected navigation | `#233234` | Translucent white (`#ffffff1f`) |
-| Text (`--ink`) | `#e8eef5` | `#293540` |
-| Supporting text (`--muted`) | `#9caebe` | `#596875` |
+| Canvas (`--paper`) | `#0b0e12` | `#e7ecf0` |
+| Console navigation | Graphite gradient: `#060c11` → `#0e171f` → `#18242f` | Graphite gradient: `#18242f` → `#0e171f` → `#060c11` |
+| Surface (`--surface`) | `#12161b` | `#ffffff` |
+| Jobs drawer (`--activity-surface`) | `#12161b` | `#f7f9fb` |
+| Console selected navigation | Translucent white (`#ffffff14`) | Translucent white (`#ffffff14`) |
+| Text (`--ink`) | `#eceff2` | `#293540` |
+| Supporting text (`--muted`) | `#98a2ad` | `#596875` |
 | Primary action | `#b7f000`, dark text | `#b7f000`, dark text |
-| Links (`--link`) | `#a5c6f4` | `#285691` |
+| Links (`--link`) | `#a9c4ec` | `#285691` |
 | Focus (`--focus`) | `#b7f000` | `#557600` |
 
-Dark console navigation uses graphite surfaces. Light console navigation uses a
-165-degree blue slate gradient, near-white labels and a translucent selected row.
+Console navigation uses a 165-degree graphite gradient in both themes, with
+near-white labels and a translucent selected row; light runs the other way round.
 Both sidebar palettes use lime selection and focus accents. The light workspace
 keeps white panels, a cool gray canvas and an olive focus marker; the Jobs drawer
 uses a pale cool surface. Light sidebar colors live in the `--sidebar-*` tokens;
@@ -51,7 +51,9 @@ stack keeps the console self-contained. Existing responsive layouts and theme pr
 storage remain in use. Reduced-motion settings suppress the sign-in entrance animation.
 
 The shared mark is `public/brand/imp.svg#imp`, referenced by the sign-in screen, navigation
-and customer portal. Its outline inherits the theme's foreground; its eyes remain lime.
+and customer portal. The mark and wordmark are always white and lime (`#b7f000`).
+On a light page they sit on a graphite plate, because lime is not readable there. With
+forced colours, such as Windows high contrast, the system's text colour applies.
 The favicon and raster app icons use a graphite background for recognition in either browser theme.
 
 Use the existing tokens and shared components when extending the app. Customer-specific PSADT
