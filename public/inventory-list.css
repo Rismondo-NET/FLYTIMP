@@ -1,0 +1,233 @@
+.inventory-toolbar,
+.inventory-tools,
+.inventory-categories,
+.inventory-labels {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.inventory-toolbar {
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.inventory-tools {
+  flex: 1 1 560px;
+  justify-content: flex-end;
+}
+.inventory-tools .inventory-search {
+  display: block;
+  position: relative;
+  flex: 1 1 176px;
+  max-width: 350px;
+  min-width: 0;
+  margin: 0;
+}
+.inventory-search svg {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  left: 10px;
+  top: calc(50% - 9px);
+  color: var(--muted);
+}
+.inventory-search input[type='search'] {
+  width: 100%;
+  margin: 0;
+  padding-left: 34px;
+}
+#inventory-filter-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.inventory-tools > button,
+.inventory-search input[type='search'] {
+  height: 36px;
+  border-radius: var(--radius);
+  font-size: 14px;
+}
+.inventory-tools #application-view-menu-button {
+  margin: 0;
+}
+.inventory-tools label {
+  min-width: 0;
+}
+.inventory-tools select {
+  max-width: 100%;
+  width: 100%;
+}
+.inventory-categories {
+  padding: 3px;
+  gap: 2px;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  border-radius: var(--radius);
+}
+.inventory-categories button {
+  min-height: 32px;
+  padding: 0 10px;
+  background: transparent;
+  color: var(--muted);
+  border: 0;
+  border-radius: var(--radius);
+  box-shadow: none;
+  font-size: 14px;
+  font-weight: 400;
+}
+.inventory-categories button[aria-pressed='false'],
+.inventory-categories button[aria-pressed='false'] span,
+.inventory-categories button:hover {
+  color: var(--ink);
+}
+.inventory-categories button[aria-pressed='true'] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 3px #0002;
+}
+.inventory-categories span,
+.inventory-count {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  font-size: 13px;
+}
+.inventory-labels:has(button:not([hidden])) {
+  margin-bottom: 12px;
+}
+.inventory-labels button {
+  white-space: normal;
+}
+.inventory-count {
+  padding: 12px 0;
+}
+.inventory-filters strong {
+  display: block;
+  font-weight: 500;
+  color: var(--muted);
+  padding: 6px 12px;
+}
+.inventory-filters button {
+  width: 100%;
+  text-align: left;
+  justify-content: flex-start;
+  background: none;
+  border: 0;
+}
+.inventory-filters button:hover {
+  background: var(--hover);
+}
+.inventory-copy {
+  position: absolute;
+  right: 4px;
+  top: calc(50% - 16px);
+}
+.inventory-copy button {
+  padding: 4px;
+  width: 32px;
+  min-height: 32px;
+  color: var(--muted);
+  background: none;
+  border: 0;
+}
+@media (min-width: 701px) and (not (any-pointer: coarse)) {
+  tr:not(:hover, :focus-within) .inventory-copy {
+    opacity: 0;
+  }
+}
+.inventory-field {
+  display: flex;
+  align-items: center;
+  gap: 4px 8px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  margin-block: 6px;
+}
+.inventory-field > span:first-child {
+  color: var(--muted);
+  font-weight: 500;
+}
+.inventory-delivery {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.inventory-delivery > span {
+  display: inline-block;
+  width: 34px;
+  height: 5px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(to right, currentColor 0 7px, transparent 7px 9px);
+}
+.inventory-delivery.current > span {
+  color: var(--success);
+}
+.inventory-delivery.progress > span {
+  color: var(--info);
+}
+@media (max-width: 700px), (pointer: coarse) {
+  .inventory-toolbar :is(button, input[type='search'], select),
+  .inventory-labels button,
+  .inventory-copy button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .inventory-tools .inventory-search {
+    flex-basis: 100%;
+    max-width: none;
+  }
+  .inventory-tools > button {
+    flex: auto;
+    padding-inline: 6px;
+  }
+  .inventory-tools .column-trigger {
+    gap: 4px;
+  }
+  .inventory-tools .column-trigger svg,
+  #inventory-filter-button svg {
+    display: none;
+  }
+  .inventory-categories button {
+    flex: auto;
+  }
+  .inventory-copy {
+    top: 4px;
+    right: 0;
+  }
+}
+
+.inventory-toolbar .inventory-tools > button,
+.inventory-toolbar .inventory-search input[type='search'] {
+  min-height: 36px;
+}
+.inventory-field .ux-row-actions {
+  max-width: 100%;
+}
+@media (max-width: 700px), (pointer: coarse) {
+  .inventory-toolbar .inventory-tools > button,
+  .inventory-toolbar .inventory-search input[type='search'] {
+    min-height: 44px;
+  }
+  .inventory-categories {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+  .inventory-categories button {
+    padding: 4px;
+    white-space: normal;
+    height: auto;
+  }
+}
+
+.inventory-tools > button {
+  background: var(--surface);
+  font-weight: 400;
+}
+@media (max-width: 370px) {
+  .inventory-tools > button {
+    padding-inline: 4px;
+  }
+}

@@ -42,9 +42,6 @@
   gap: var(--space-3);
   min-width: 0;
 }
-#main[data-workspace-page='catalog'] .application-list-toolbar {
-  container: application-filters / inline-size;
-}
 .application-list-toolbar .application-filter-row > label {
   flex: 0 1 164px;
   min-width: 0;
@@ -97,14 +94,6 @@
 }
 #application-saved-views button {
   text-align: start;
-}
-@container application-filters (max-width: 850px) {
-  .application-list-toolbar .application-filter-row > .library-search {
-    flex-basis: 100%;
-  }
-  .application-list-toolbar .application-filter-row > label {
-    flex-grow: 1;
-  }
 }
 .application-list-toolbar button,
 .library-surface .list-empty-actions :is(button, .button),
@@ -426,23 +415,15 @@
   justify-self: start;
   margin-top: 6px;
 }
-#application-table-scroll {
-  max-width: 100%;
-  overflow-x: auto;
-}
-#application-table-scroll .library-table th {
-  width: auto;
-}
 #application-results {
   overflow: visible;
 }
 #application-selection {
-  display: contents;
-}
-#application-selection .bulk-bar {
   position: sticky;
   top: var(--jobs-top, 60px);
   z-index: 4;
+}
+#application-selection .bulk-bar {
   padding: var(--space-2) var(--space-4);
   background: var(--raised);
 }
@@ -454,15 +435,6 @@
 #application-selection .bulk-bar label {
   font-size: var(--type-supporting);
 }
-.library-table:not([data-custom-columns]) col.table-column-version {
-  width: clamp(156px, 13vw, 260px);
-}
-.library-table:not([data-custom-columns]) col.table-column-policy {
-  width: clamp(150px, 12vw, 240px);
-}
-.library-table:not([data-custom-columns]) col.table-column-installations {
-  width: clamp(172px, 12vw, 240px);
-}
 .library-table th.select-column,
 .library-table td.select-column {
   padding-inline: 12px;
@@ -471,24 +443,6 @@
 .library-table :is(th, td).table-column-actions {
   padding: 0 6px;
   text-align: end;
-}
-.library-table .row-menu-trigger {
-  min-inline-size: 44px;
-  min-block-size: 44px;
-  background: transparent;
-}
-.library-table .row-menu-trigger:hover {
-  background: var(--raised);
-}
-.library-table .row-menu small {
-  padding: 0 12px 8px;
-}
-@media (hover: hover) {
-  .library-table
-    [data-application-row]:not(:hover, :focus-within, :has(.row-menu:popover-open))
-    .row-menu-trigger {
-    opacity: 0;
-  }
 }
 .library-table [data-application-row] {
   cursor: pointer;
@@ -503,7 +457,8 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.library-table td > small.warning {
+.library-table td > small.warning,
+.library-table .inventory-field > small.warning {
   color: var(--orange);
 }
 .library-installation .warning {
@@ -521,8 +476,8 @@
   --meter-track: var(--line);
   appearance: none;
   width: 64px;
-  height: 4px;
-  border-radius: 2px;
+  height: 6px;
+  border-radius: 3px;
   background: var(--meter-track);
 }
 .library-installation-meter.warning {
@@ -531,73 +486,22 @@
 }
 .library-installation-meter::-webkit-meter-bar {
   border: 0;
-  border-radius: 2px;
+  border-radius: 3px;
   background: var(--meter-track);
 }
 .library-installation-meter::-webkit-meter-optimum-value {
-  border-radius: 2px;
+  border-radius: 3px;
   background: var(--meter-fill);
 }
 .library-installation-meter::-moz-meter-bar {
-  border-radius: 2px;
+  border-radius: 3px;
   background: var(--meter-fill);
 }
 .application-facts-status {
   font-size: var(--type-supporting);
 }
-[data-workspace-page='catalog'] .library-table[data-custom-columns] {
-  min-width: var(--library-min-width);
-}
-.library-table[data-custom-columns]
-  :is(th, td):is(.select-column, .table-column-name, .table-column-actions) {
-  position: sticky;
-  z-index: 1;
-  background: var(--application-row-surface, var(--surface));
-}
-.library-table[data-custom-columns] thead th {
-  z-index: 2;
-}
-.library-table[data-custom-columns]
-  thead
-  th:is(.select-column, .table-column-name, .table-column-actions) {
-  z-index: 3;
-  background: var(--raised);
-}
-.library-table[data-custom-columns] :is(th, td):is(.select-column, .table-column-name) {
-  left: 0;
-}
-.library-table[data-custom-columns]:has(.select-column) :is(th, td).table-column-name {
-  left: 48px;
-}
-.library-table[data-custom-columns] :is(th, td).table-column-name {
-  box-shadow: 1px 0 var(--line-soft);
-}
-.library-table[data-custom-columns] :is(th, td).table-column-actions {
-  right: 0;
-  box-shadow: -1px 0 var(--line-soft);
-}
-.library-table[data-custom-columns] tbody tr:hover {
-  --application-row-surface: var(--hover);
-}
-.library-table[data-custom-columns] tr:has(.row-select:checked) {
-  --application-row-surface: var(--selected-surface);
-}
 .library-table tr:has(.row-select:checked) {
   background: var(--selected-surface);
-}
-.application-column-text,
-.library-table[data-custom-columns]
-  :is(.library-identity strong, .library-identity small, td > small, .status-text) {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.library-table[data-custom-columns] .library-identity > span {
-  min-width: 0;
-}
-.library-table[data-custom-columns] [colspan] > small {
-  max-width: min(90vw, 1100px);
 }
 .home-worklist-row[data-overview-item]:focus {
   outline: 2px solid var(--accent);

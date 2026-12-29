@@ -1210,8 +1210,9 @@ input:disabled::file-selector-button {
 }
 :root
   #main
-  table:has(> thead > tr > th.row-action-heading)
-  > tbody
+  table
+  > thead:has(> tr > th.row-action-heading)
+  ~ tbody
   > tr
   > td:last-child
   :is(.ux-row-actions, .report-row-actions) {

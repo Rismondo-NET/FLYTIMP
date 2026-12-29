@@ -890,26 +890,26 @@ dialog:has(.update-policy-dialog) {
   padding-right: 0;
 }
 /* Percentage widths are per column position, so they shift when the selection column is present. */
-.library-table:has(th.select-column) th:nth-child(2) {
+.library-table th.select-column ~ th:nth-child(2) {
   width: 30%;
 }
-.library-table:has(th.select-column) th:nth-child(3) {
+.library-table th.select-column ~ th:nth-child(3) {
   width: 16%;
 }
-.library-table:has(th.select-column) th:nth-child(4) {
+.library-table th.select-column ~ th:nth-child(4) {
   width: 14%;
 }
-.library-table:has(th.select-column) th:nth-child(5) {
+.library-table th.select-column ~ th:nth-child(5) {
   width: 16%;
 }
-.library-table:has(th.select-column) th:last-child {
+.library-table th.select-column ~ th:last-child {
   width: 220px;
 }
 @media (max-width: 1400px) {
-  .library-table:has(th.select-column) th:nth-child(2) {
+  .library-table th.select-column ~ th:nth-child(2) {
     width: 32%;
   }
-  .library-table:has(th.select-column) th:last-child {
+  .library-table th.select-column ~ th:last-child {
     width: 19%;
   }
 }

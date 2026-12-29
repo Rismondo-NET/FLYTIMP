@@ -1,0 +1,193 @@
+.column-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.column-trigger span,
+.column-editor :is(p, small, h3 span, .column-handle) {
+  color: var(--muted);
+  font-size: var(--type-supporting);
+  font-weight: 400;
+}
+html:has(.column-editor[open]) {
+  overflow: hidden;
+}
+dialog.column-editor {
+  --column-pad: 20px;
+  --column-control: 36px;
+  margin: 0 0 0 auto;
+  inset: 0;
+  width: min(444px, 100%);
+  max-width: 100%;
+  height: 100%;
+  max-height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--surface);
+}
+.column-editor[open] {
+  display: flex;
+  flex-direction: column;
+}
+.column-title,
+.column-footer,
+.column-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.column-title,
+.column-footer {
+  padding: 16px var(--column-pad);
+  justify-content: space-between;
+}
+.column-editor :is(h2, h3, p) {
+  margin: 0;
+  padding: 0;
+}
+.column-editor h3 {
+  font-size: var(--type-body);
+  margin-top: 20px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+:root dialog.column-editor input[type='search'] {
+  min-height: var(--column-control);
+  height: var(--column-control);
+  margin-top: 16px;
+  width: 100%;
+}
+.column-editor :is(button, input) {
+  min-height: var(--column-control);
+  border-radius: var(--radius);
+  font-size: var(--type-body);
+}
+.column-editor button {
+  min-width: var(--column-control);
+  padding: 0 10px;
+}
+.column-body {
+  overflow: auto;
+  overscroll-behavior: contain;
+  flex: 1;
+  padding: var(--column-pad);
+}
+.column-field {
+  min-height: 56px;
+  padding-block: 4px;
+  gap: 4px;
+}
+.column-label {
+  flex: 1;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+.column-editor :is(.column-title, .column-field) button {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  width: var(--column-control);
+  color: var(--ink);
+  background: transparent;
+  box-shadow: none;
+  border: none;
+}
+.column-editor button[aria-disabled='true'] {
+  opacity: 0.36;
+  cursor: default;
+}
+.column-editor :is(.column-title, .column-field) button:hover:not([aria-disabled='true']) {
+  background: var(--hover);
+}
+.column-editor button:focus-visible {
+  outline-offset: -2px;
+}
+.column-editor .column-handle {
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  width: var(--column-control);
+  height: var(--column-control);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.column-dragging {
+  background: var(--selected-surface);
+}
+.column-dragging .column-handle {
+  cursor: grabbing;
+}
+.column-before {
+  box-shadow: inset 0 2px var(--info);
+}
+.column-after {
+  box-shadow: inset 0 -2px var(--info);
+}
+.column-footer {
+  border: 0;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+  justify-content: end;
+}
+.column-footer button:first-child {
+  margin-right: auto;
+}
+th:has(> .column-resizer) {
+  position: sticky;
+  top: 0;
+  padding-right: 16px;
+}
+th:last-child > .column-resizer {
+  display: none;
+}
+.column-resizer {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 16px;
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  user-select: none;
+  cursor: col-resize;
+}
+.column-resizer::after {
+  content: '';
+  height: 18px;
+  width: 1px;
+  background: var(--control-line);
+}
+.column-resizer:is(:hover, :focus, :active)::after {
+  height: 100%;
+  width: 2px;
+  background: var(--info);
+}
+.column-resizer:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+@media (max-width: 700px), (pointer: coarse) {
+  dialog.column-editor {
+    --column-control: 44px;
+    --column-pad: 12px;
+  }
+  .column-trigger {
+    min-height: 44px;
+  }
+  .column-resizer {
+    width: 44px;
+    min-height: 44px;
+  }
+  th:has(> .column-resizer) {
+    padding-right: 44px;
+  }
+}
+@media (max-width: 480px) {
+  dialog.column-editor {
+    width: 100%;
+  }
+}
