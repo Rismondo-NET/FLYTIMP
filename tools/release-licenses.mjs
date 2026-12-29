@@ -185,12 +185,7 @@ const REVIEWED_LARGE_FILES = {
   ],
   'mime-db@1.54.0': ['db.json'],
   'pako@0.2.9': ['dist/pako.js'],
-  'pdfkit@0.20.2': [
-    'js/pdfkit.js',
-    'js/pdfkit.js.map',
-    'js/pdfkit.node.mjs',
-    'js/pdfkit.node.mjs.map',
-  ],
+  'pdfkit@0.20.2': ['js/pdfkit.js', 'js/pdfkit.node.mjs'],
   'xpath@0.0.32': ['xpath.js'],
   'xpath@0.0.33': ['xpath.js'],
   'xpath@0.0.34': ['xpath.js'],

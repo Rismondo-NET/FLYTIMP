@@ -306,6 +306,7 @@ test('release inventory groups upstream decisions and verifies notice files', ()
     1,
   );
   for (const name of [
+    'saslprep',
     'HarfBuzz',
     'ICU',
     'undici-fetch',
@@ -379,6 +380,97 @@ test('customer reports match without the PDF/A profile and unused standard font 
   const pdf = await staged.renderCustomerPdf(report);
   assert.equal(pdf.subarray(0, 5).toString(), '%PDF-');
   assert.deepEqual(pdf, await original.renderCustomerPdf(report));
+});
+
+test('staged PDFKit replaces two helpers without changing any output and rejects drift', async () => {
+  const { prepareReviewedCopies, verifyReviewedCopies } =
+    await import('../tools/release-dependencies.mjs');
+  const { pathToFileURL } = await import('node:url');
+  const stage = tempDir('flytimp-pdfkit-');
+  // Every dependency of PDFKit, so that the staged copy loads on its own.
+  const { packages } = JSON.parse(read('package-lock.json'));
+  for (const [path, entry] of Object.entries(packages))
+    if (path && !entry.dev && path !== 'node_modules/zod' && !path.slice(13).includes('/node_mod'))
+      cpSync(join(root, path), join(stage, path), { recursive: true });
+  const folder = (base) => join(base, 'node_modules/pdfkit/js');
+  const names = ['pdfkit.js', 'pdfkit.node.mjs'];
+  for (const name of names) {
+    const file = join(folder(stage), name);
+    const before = readFileSync(file, 'utf8');
+    writeFileSync(file, before.replace('ellipse(x, y, r1, r2)', 'ellipse(x, y, r1, r3)'));
+    assert.throws(() => prepareReviewedCopies(stage), /Review release dependency pdfkit/);
+    writeFileSync(file, before);
+  }
+  prepareReviewedCopies(stage);
+  verifyReviewedCopies(stage);
+  // The shared maps would still carry the replaced sources.
+  for (const name of names)
+    assert.ok(unusedDependencyFiles(root).includes(`node_modules/pdfkit/js/${name}.map`), name);
+
+  const pieces = ['\ud800', '\udbff', '\udc00', '\udfff', 'a', '\u00a0', '\u05d0', '😀', '𐀀'];
+  const strings = ['', '\u{10ffff}', 'a\ud83d', '\ude00\ud83d'];
+  for (const a of pieces) for (const b of pieces) for (const c of pieces) strings.push(a + b + c);
+  const helper = (source) =>
+    Function(
+      source.slice(
+        source.search(/^(?:function toCodePoints|const toCodePoints)/m),
+        source.indexOf('function saslprep('),
+      ) + ';return toCodePoints',
+    )();
+  const outcome = (run) => {
+    try {
+      return run();
+    } catch (error) {
+      return error.name + ': ' + error.message;
+    }
+  };
+  const render = async (PDF, draw) => {
+    const doc = new PDF({ compress: false, info: { CreationDate: new Date(0) } });
+    const chunks = [];
+    doc.on('data', (chunk) => chunks.push(chunk));
+    const ended = new Promise((resolve) => doc.on('end', resolve));
+    draw(doc);
+    doc.end();
+    await ended;
+    return Buffer.concat(chunks).toString('latin1');
+  };
+  for (const name of names) {
+    const source = (base) => readFileSync(join(folder(base), name), 'utf8');
+    assert.ok(!source(stage).includes('sourceMappingURL'), name);
+    const load = async (base) =>
+      (await import(pathToFileURL(join(folder(base), name)).href)).default;
+    const Original = await load(root),
+      Staged = await load(stage);
+    const before = helper(source(root)),
+      after = helper(source(stage));
+    for (const text of strings) {
+      assert.deepEqual(after(text), before(text), JSON.stringify(text));
+      const open = (PDF) => outcome(() => !!new PDF({ pdfVersion: '1.7ext3', userPassword: text }));
+      if (text.length < 5) assert.equal(open(Staged), open(Original), JSON.stringify(text));
+    }
+    const shapes = [
+      (doc) => doc.ellipse(100, 100, 40, 20).stroke(),
+      (doc) => doc.ellipse(100, 100, 40).stroke(),
+      (doc) => doc.ellipse(100, 100, 40, null).stroke(),
+      (doc) => doc.ellipse(100, 100, 40, 0).stroke(),
+      (doc) => doc.ellipse(0, 0, 0, 0).stroke(),
+      (doc) => doc.ellipse(-12.345, 67.891, 0.333, 1234.5678).fill('#234567'),
+      // The order of the additions decides the last printed digit.
+      (doc) => doc.ellipse(10.0000005, 20, 50, 25).stroke(),
+      (doc) => doc.circle(10.0000005, 20, 50).stroke(),
+      (doc) => {
+        for (let i = 1; i <= 2000; i++)
+          doc.ellipse(i * 0.3700005, i / 7, i * 0.0100005, (i % 90) / 3).stroke();
+      },
+      (doc) => doc.circle(72.5, 310.25, 2).fill('#234567'),
+      (doc) => doc.circle(100, 100, 30).dash(3).stroke(),
+      (doc) => doc.circle(100, 100, 30).clip().rect(80, 80, 40, 40).fill(),
+      (doc) => assert.equal(doc.ellipse(1, 2, 3, 4), doc),
+    ];
+    for (const [index, draw] of shapes.entries())
+      assert.equal(await render(Staged, draw), await render(Original, draw), `${name} ${index}`);
+    assert.match(await render(Staged, shapes[0]), /\bc\n/);
+  }
 });
 
 test('staged Zod entry point matches the installed validators and rejects drift', async () => {

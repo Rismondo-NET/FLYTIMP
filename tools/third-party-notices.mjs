@@ -269,6 +269,14 @@ const upstream = [
     sha256: '1662fae9b5314d11cf51284e2dcd1f006a354f7343f08712a730fcff9a359801',
   },
   {
+    name: 'saslprep',
+    license: 'MIT',
+    use: 'PDFKit 0.20.2 carries an adapted copy (lib/saslprep) for passwords of encrypted documents. Copied revision unspecified. FLYTIMP supplies an independent conversion of a string into code points at staging.',
+    source: 'https://github.com/reklatsmasters/saslprep/blob/v1.0.3/LICENSE',
+    notice: 'public/legal/notices/upstream-saslprep.txt',
+    sha256: '70e547b4e42c592b98a311151dceb1836bd2273ef6832ff3c57d3167385a5d2b',
+  },
+  {
     name: 'react-fast-compare',
     license: 'MIT',
     use: 'fast-deep-equal React comparison',
