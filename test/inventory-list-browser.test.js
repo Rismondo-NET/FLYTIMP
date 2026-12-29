@@ -15,7 +15,15 @@ test(
     t.after(() => site.close());
     const browser = await startBrowser(executable);
     t.after(() => browser.close());
+    // The lists below exist only in the browser. The console's regular poll would replace
+    // them with the server's as soon as the test takes longer than its interval.
+    const withoutPoll = (target) =>
+      target.call('Page.addScriptToEvaluateOnNewDocument', {
+        source: `const every = window.setInterval;
+          window.setInterval = (work, ...rest) => work.name === 'pollConsole' ? 0 : every(work, ...rest);`,
+      });
     const page = await (await browser.context()).page();
+    await withoutPoll(page);
     const click = (selector) => page.run((s) => document.querySelector(s).click(), selector);
     const count = () => page.run(() => document.querySelectorAll('[data-application-row]').length);
     await page.size(1440, 900);
@@ -710,6 +718,7 @@ test(
     assert.equal(await page.run(() => applicationSelection.size), 0);
     assert.deepEqual(page.errors, []);
     const viewer = await (await browser.context()).page();
+    await withoutPoll(viewer);
     await site.signIn(viewer, 'viewer');
     await site.open(viewer, 'catalog?workspace=north');
     await viewer.until('viewer library', () => document.querySelector('.library-identity'));
