@@ -6,10 +6,10 @@ import { readFileSync } from 'node:fs';
 import { Catalogue } from '../server/catalogue.js';
 import { readinessFixture } from './readiness-fixture.js';
 const source = readFileSync(new URL('../public/app-library-ui.js', import.meta.url), 'utf8');
-const columnSource = readFileSync(
-  new URL('../public/table-columns-ui.js', import.meta.url),
-  'utf8',
-);
+const columnSource =
+  readFileSync(new URL('../public/inventory-list-ui.js', import.meta.url), 'utf8') +
+  '\n' +
+  readFileSync(new URL('../public/table-columns-ui.js', import.meta.url), 'utf8');
 test('bulk source checks display deferred rows with client-local retry times', () => {
   const c = vm.createContext({
     esc: (v) => String(v ?? '').replaceAll('<', '&lt;'),
@@ -272,7 +272,10 @@ test('Applications shows concise version, policy, and installation evidence', ()
   );
   const rows = c.applicationLibrary().match(/<tbody>(.*?)<\/tbody>/s)[1];
   assert.match(rows, /class="library-version"[^>]*>26\.06<.*>Update available · 26\.07</);
-  assert.match(rows, /class="library-version"[^>]*>7\.0<\/span><\/td>/);
+  assert.match(
+    rows,
+    /class="library-version"[^>]*>7\.0<\/span><small class="inventory-delivery muted" aria-label="Delivery: Not checked">/,
+  );
   assert.match(rows, />Update rings<.*>Paused</);
   assert.match(rows, />Default</);
   // Failures are written out, not carried by the amber meter alone.
@@ -284,13 +287,13 @@ test('Applications shows concise version, policy, and installation evidence', ()
   assert.match(rows, /<time [^>]*title="[^"]+">5 h ago<\/time>/);
 });
 
-test('the View pull-down contains column and saved-view controls', () => {
+test('Columns stands beside View, which contains density, sort and saved views', () => {
   const { c } = libraryFixture();
   const html = c.applicationLibrary();
   assert.match(html, /popovertarget="application-view-menu"[^>]*>View/);
   assert.match(
     html,
-    /id="application-view-menu".*id="applications-columns-button".*id="application-saved-views"/,
+    /id="applications-columns-button".*id="application-view-menu".*id="inventory-density".*id="library-sort".*id="application-saved-views"/,
   );
 });
 
@@ -719,4 +722,189 @@ test('catalogue cards keep unknown versions honest and use existing workspace as
   context.readinessSummary.recipes = [{ recipeId: 'recipe', packageSummary }];
   context.state.inventory = undefined;
   assert.match(card(), /aria-label="Packaged · Intune not checked"/);
+});
+
+test('category counts include both publication purposes and combine with saved automation choices', () => {
+  const { c } = libraryFixture();
+  c.state.release = [
+    { recipeId: 'a', version: '2' },
+    { recipeId: 'b', version: '2' },
+  ];
+  c.state.publication = [
+    { recipeId: 'a', version: '1', createdAt: '2026-10-01' },
+    { recipeId: 'a', version: '2', createdAt: '2026-11-01' },
+    { recipeId: 'b', version: '2', createdAt: '2026-11-01' },
+    { recipeId: 'b', version: '1', createdAt: '2026-11-01', updatesOnly: true },
+  ];
+  const view = c.applicationView();
+  for (const [automation, expected] of [
+    ['update', ['b']],
+    ['current', ['a']],
+    ['on', ['b']],
+    ['off', ['a']],
+    ['update+on', ['b']],
+    ['current+on', []],
+  ]) {
+    view.automation = automation;
+    assert.deepEqual(
+      Array.from(c.applicationRows(view), (r) => r.id),
+      expected,
+    );
+    assert.equal(c.savedApplicationView(view).automation, automation);
+  }
+  c.state.subscription[0].paused = true;
+  view.automation = 'paused';
+  const counts = { all: 0, update: 0, current: 0, paused: 0 };
+  assert.deepEqual(
+    Array.from(c.applicationRows(view, undefined, counts), (r) => r.id),
+    ['b'],
+  );
+  assert.deepEqual(counts, { all: 2, update: 1, current: 1, paused: 1 });
+});
+test('delivery separates assignment evidence, device reports and missing observations', () => {
+  const { c } = libraryFixture();
+  const label = () => c.applicationDelivery('a')[1];
+  assert.equal(label(), 'Not checked');
+  c.state.inventory = {
+    directoryId: 'directory-one',
+    complete: true,
+    checkedAt: new Date().toISOString(),
+    apps: [],
+  };
+  assert.equal(label(), 'Not assigned');
+  c.applicationLineStatuses = () => [{ assignedVersion: '1', state: 'current' }];
+  assert.equal(label(), 'Current');
+  c.applicationDeviceStatus = () => ({ waiting: 1, installed: 0, reporting: 1 });
+  assert.equal(label(), 'In progress');
+  c.applicationDeviceStatus = () => ({ installed: 1, reporting: 1 });
+  assert.equal(label(), 'Installed');
+  c.applicationLineStatuses = () => [{ assignedVersion: '1', state: 'behind' }];
+  assert.equal(label(), 'Assigned · behind');
+});
+test('density is remembered per user and table with blocked storage, and old page sizes do not limit fallback results', () => {
+  const { c } = libraryFixture();
+  c.inventoryDensity('applications', 'one').write(48);
+  assert.equal(c.inventoryDensity('applications', 'one').height, 48);
+  assert.equal(c.inventoryDensity('applications', 'two').height, 56);
+  assert.equal(c.inventoryDensity('other', 'one').height, 56);
+  c.state.recipe = Array.from({ length: 105 }, (_, i) => ({ ...c.state.recipe[0], id: String(i) }));
+  c.applicationView().pageSize = 10;
+  assert.equal(c.applicationLibrary().match(/data-application-row/g).length, 105);
+});
+
+test('column preferences retain order across views and users, including without storage', () => {
+  const { c } = libraryFixture('viewer');
+  c.currentUser.user = 'first';
+  const stored = new Map([
+    [
+      'factory-columns:first:applications',
+      '["actions","policy","policy","obsolete","version","name"]',
+    ],
+  ]);
+  c.localStorage = {
+    getItem: (key) => stored.get(key),
+    setItem: (key, value) => stored.set(key, value),
+  };
+  const chooser = c.applicationColumns();
+  assert.deepEqual([...chooser.read()], ['name', 'policy', 'version', 'actions']);
+  assert.deepEqual(
+    Array.from(chooser.visible(), (c) => c.id),
+    [...chooser.read()],
+  );
+  assert.deepEqual([...c.savedApplicationView(c.applicationView()).columns], [...chooser.read()]);
+  chooser.write(['installations', 'version']);
+  assert.deepEqual(JSON.parse(stored.get('factory-columns:first:applications')), [
+    'name',
+    'installations',
+    'version',
+    'actions',
+  ]);
+  Object.defineProperty(c, 'localStorage', {
+    get() {
+      throw Error('blocked');
+    },
+  });
+  c.currentUser.user = 'second';
+  assert.deepEqual(chooser.read(), chooser.defaults);
+  chooser.write(['policy']);
+  assert.deepEqual([...chooser.read()], ['name', 'policy', 'actions']);
+  c.currentUser.user = 'first';
+  assert.deepEqual([...chooser.read()], ['name', 'installations', 'version', 'actions']);
+});
+
+test('column layout reserves fixed columns and keeps every overflow field in order', () => {
+  const { columnLayout } = vm.runInNewContext(columnSource + ';({columnLayout})');
+  const columns = [
+    { id: 'name', fixed: true, minWidth: 160 },
+    { id: 'policy', minWidth: 100 },
+    { id: 'version', minWidth: 84 },
+    { id: 'actions', fixed: true, minWidth: 96 },
+  ];
+  const layout = (available, widths = {}) =>
+    columnLayout({ columns, available, reserved: 48, widths });
+  assert.deepEqual(Array.from(layout(488).inline), columns);
+  assert.deepEqual(Array.from(layout(487).overflow), [columns[2]]);
+  // A new resize must not shrink when it competes with an older saved width.
+  assert.equal(layout(660, { name: 500, version: 180 }).widths.version, 180);
+  assert.equal(layout(660, { version: 180, name: 310 }).widths.name, 310);
+  const narrow = layout(320, { name: 560 });
+  assert.deepEqual(Array.from(narrow.inline), [columns[0], columns[3]]);
+  assert.ok(narrow.widths.actions >= 96);
+  assert.ok(narrow.widths.name >= 160);
+  assert.ok(narrow.widths.name + narrow.widths.actions <= 272);
+  assert.deepEqual(Array.from(layout(488, { policy: 220 }).inline), columns);
+  for (const available of [0, 240, 320, 390, 480, 1440]) {
+    const { inline, overflow, widths } = layout(available);
+    if (available >= 304)
+      assert.deepEqual([inline[0], inline.at(-1)], [columns[0], columns.at(-1)]);
+    else assert.deepEqual(Array.from(inline), available === 0 ? [] : [columns[0]]);
+    assert.deepEqual(
+      Array.from(overflow),
+      columns.filter((c) => !inline.includes(c)),
+    );
+    for (const c of inline) assert.ok(widths[c.id] >= c.minWidth);
+    assert.ok(Object.values(widths).reduce((a, b) => a + b, 0) <= Math.max(0, available - 48));
+  }
+});
+
+test('replacing results restores only axes that had scrolled, after the table is ready', () => {
+  const app = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  const replace = vm.runInNewContext(
+    '(' +
+      app.slice(app.indexOf('function replaceConsoleResults('), app.indexOf('function bind()')) +
+      ')',
+    {
+      bindConsoleActions() {},
+      bindConsolePermissions() {},
+      uxTables(root) {
+        root.ready = true;
+      },
+    },
+  );
+  for (const [left, top] of [
+    [0, 0],
+    [30, 0],
+    [0, 50],
+    [30, 50],
+  ]) {
+    const writes = {};
+    const root = {
+      querySelector() {
+        return this.innerHTML
+          ? {
+              set scrollLeft(value) {
+                assert.ok(root.ready);
+                writes.left = value;
+              },
+              set scrollTop(value) {
+                assert.ok(root.ready);
+                writes.top = value;
+              },
+            }
+          : { scrollLeft: left, scrollTop: top };
+      },
+    };
+    replace(root, '<table></table>');
+    assert.deepEqual(writes, { ...(left && { left }), ...(top && { top }) });
+  }
 });

@@ -2193,14 +2193,16 @@ function replaceConsoleResults(root, markup) {
     left = scroll?.scrollLeft || 0,
     top = scroll?.scrollTop || 0;
   root.innerHTML = markup;
-  const table = root.querySelector('.table-wrap');
-  if (table) {
-    table.scrollLeft = left;
-    table.scrollTop = top;
-  }
   bindConsoleActions(root);
   bindConsolePermissions(root);
   uxTables(root);
+  if (left || top) {
+    const table = root.querySelector('.table-wrap');
+    if (table) {
+      if (left) table.scrollLeft = left;
+      if (top) table.scrollTop = top;
+    }
+  }
 }
 function bind() {
   bindHealthGates();

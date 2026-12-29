@@ -153,8 +153,26 @@ function bindWorkspaceStatus() {
   if (!fresh && Date.now() - (assignmentRefreshes.get(scope)?.at || 0) > 60000)
     queueMicrotask(update);
 }
+let applicationScope = '',
+  applicationList,
+  applicationReturn;
+function syncApplicationScope() {
+  const key = JSON.stringify([
+    typeof currentUser === 'undefined' ? '' : currentUser?.user,
+    tenantId,
+    state.tenant.directoryId,
+  ]);
+  if (applicationScope && applicationScope !== key) {
+    applicationSelection.clear();
+    bulkResult = null;
+    applicationList = null;
+    applicationReturn = null;
+  }
+  applicationScope = key;
+  return key;
+}
 function applicationView() {
-  const key = tenantId + ':' + (state.tenant.directoryId || '');
+  const key = syncApplicationScope();
   if (!applicationViews.has(key))
     applicationViews.set(key, {
       query: '',
@@ -176,8 +194,6 @@ function applicationView() {
   }
   return view;
 }
-const applicationHasFilters = (view) =>
-  Boolean(view.query || view.source !== 'all' || view.automation !== 'all');
 const applicationSelection = new Set();
 
 let savedViews = /** @type {BrowserSavedView[]} */ ([]),
@@ -194,7 +210,7 @@ const bulkChoices = () => [
 function selectionMarkup(rows) {
   const selected = rows.filter((r) => applicationSelection.has(r.id)).length;
   if (currentUser.role === 'viewer') return '';
-  if (!selected) return bulkResultMarkup();
+  if (!selected) return '';
   return `<div class="bulk-bar active"><strong role="status">${selected} selected</strong><select id="bulk-action" aria-label="Action">${bulkChoices()
     .map(([v, t]) => `<option value="${v}">${t}</option>`)
     .join('')}</select><label id="bulk-mode-field" hidden>Policy<select id="bulk-mode">${[
@@ -208,7 +224,7 @@ function selectionMarkup(rows) {
     .map(([v, t]) => `<option value="${v}">${t}</option>`)
     .join(
       '',
-    )}</select></label><button id="bulk-apply" type="button" class="primary" ${bulkBusy ? 'disabled' : ''}>${bulkBusy ? 'Working…' : 'Apply'}</button><button id="bulk-clear" type="button" class="quiet-action">Clear selection</button></div>${bulkResultMarkup()}`;
+    )}</select></label><button id="bulk-apply" type="button" class="primary" ${bulkBusy ? 'disabled' : ''}>${bulkBusy ? 'Working…' : 'Apply'}</button><button id="bulk-clear" type="button" class="quiet-action">Clear selection</button></div>`;
 }
 function bulkResultMarkup() {
   if (!bulkResult) return '';
@@ -266,7 +282,19 @@ function applicationListContext() {
       if (item.kind === 'update-stalled' && !stalls.has(item.recipeId))
         stalls.set(item.recipeId, item);
     }
+  // Category counts need the same newest publication for each purpose as
+  // applicationVersionState. Index once instead of rescanning every publication per row.
+  const publications = new Map();
+  for (const item of state.publication || []) {
+    if (item.deletedAt) continue;
+    const latest = publications.get(item.recipeId) || new Map();
+    const previous = latest.get(!!item.updatesOnly);
+    if (!previous || String(item.createdAt) > String(previous.createdAt))
+      latest.set(!!item.updatesOnly, item);
+    publications.set(item.recipeId, latest);
+  }
   return {
+    publications,
     attention,
     stalls,
     releases: new Map((state.release || []).map((release) => [release.recipeId, release])),
@@ -401,11 +429,33 @@ function applicationVersionCell({ recipe, needsConfig }) {
             ? ''
             : 'Not built'
           : 'Not in Intune yet'
-        : version.state === 'unchecked'
+        : version.state === 'unchecked' && !state.tenant.directoryId
           ? 'Not checked'
           : '');
+  const delivery = applicationDelivery(recipe.id);
   const vendor = !version.current && version.vendor ? `Vendor ${version.vendor}` : '';
-  return `<span class="library-version" title="${esc(number)}">${esc(number)}</span>${vendor || status ? `<small class="${needsConfig || update ? 'warning' : 'muted'}">${vendor ? `<span class="muted">${esc(vendor)}${status ? ' · ' : ''}</span>` : ''}${esc(status)}</small>` : ''}`;
+  return `<span class="library-version" title="${esc(number)}">${esc(number)}</span>${vendor || status ? `<small class="${needsConfig || update ? 'warning' : 'muted'}">${vendor ? `<span class="muted">${esc(vendor)}${status ? ' · ' : ''}</span>` : ''}${esc(status)}</small>` : ''}${delivery ? `<small class="inventory-delivery ${delivery[0]}" aria-label="Delivery: ${delivery[1]}"><span aria-hidden="true"></span>${delivery[1]}</small>` : ''}`;
+}
+
+function applicationDelivery(id) {
+  if (!state.tenant.directoryId) return null;
+  const report = applicationDeviceStatus(id);
+
+  const lines =
+    typeof applicationLineStatuses === 'function' ? applicationLineStatuses(id) || [] : [];
+  const assigned = lines.filter((line) => line.assignedVersion);
+  if (assigned.some((line) => line.behindSince || line.state === 'behind'))
+    return ['warning', 'Assigned · behind'];
+  if (report?.waiting > 0 || state.applicationFacts?.[id]?.rollout?.status === 'active')
+    return ['progress', 'In progress'];
+  if (report?.reporting > 0 && report.installed === report.reporting)
+    return ['current', 'Installed'];
+  if (assigned.length && assigned.every((line) => line.state === 'current'))
+    return ['current', 'Current'];
+  const observed = observedAssignments([id], null);
+  if (!assigned.length && observed.kind === 'neutral') return ['muted', 'Not assigned'];
+  if (observed.kind === 'assigned' || assigned.length) return ['muted', 'Assigned'];
+  return ['muted', 'Not checked'];
 }
 
 /** The update policy as the column shows it, so sorting follows the visible text. @param {ReturnType<typeof policyFor>} policy */
@@ -481,14 +531,18 @@ function applicationFailedDevicesCell({ recipe }) {
 const applicationColumnDefinitions = [
   {
     id: 'name',
+    width: 320,
+    minWidth: 220,
     heading: 'Application',
     fixed: true,
     sort: ({ recipe }) => recipe.name,
     cell: ({ recipe: r }) =>
-      `<a class="library-identity" href="${esc(applicationHref(r.id))}">${icon(r)}<span><strong title="${esc(r.name)}">${esc(r.name)}</strong><small title="${esc(`${r.publisher || ''} · ${r.profileName || 'Default'} · ${r.architecture || ''}`)}">${esc(r.publisher)} · ${esc(r.profileName || 'Default')} · ${esc(r.architecture)}</small>${applicationBehindMarkers(r.id)}</span></a>`,
+      `<a class="library-identity" href="${esc(applicationHref(r.id))}">${icon(r)}<span><strong title="${esc(r.name)}">${esc(r.name)}</strong><small title="${esc(`${r.publisher || ''} · ${r.profileName || 'Default'} · ${r.architecture || ''}`)}">${esc(r.publisher)} · ${esc(r.profileName || 'Default')} · ${esc(r.architecture)}</small>${applicationBehindMarkers(r.id)}</span></a><span class="inventory-copy"><button type="button" aria-label="Copy name of ${esc(r.name)}" title="Copy application name" data-copy-name="${esc(r.name)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M5 16H3V3h13v2"/></svg></button></span>`,
   },
   {
     id: 'version',
+    width: 205,
+    minWidth: 175,
     heading: 'Version',
     default: true,
     // Sorts on the number the cell shows; an application with nothing in Intune shows a dash.
@@ -497,6 +551,8 @@ const applicationColumnDefinitions = [
   },
   {
     id: 'policy',
+    width: 156,
+    minWidth: 135,
     heading: 'Update policy',
     default: true,
     sort: ({ recipe }) => {
@@ -507,6 +563,8 @@ const applicationColumnDefinitions = [
   },
   {
     id: 'installations',
+    width: 192,
+    minWidth: 180,
     heading: 'Installations',
     default: true,
     sort: ({ recipe }) => applicationDeviceStatus(recipe.id)?.installed ?? -1,
@@ -575,12 +633,14 @@ const applicationColumnDefinitions = [
   ),
   {
     id: 'actions',
+    width: 164,
+    minWidth: 155,
     heading: 'Actions',
     fixed: true,
     cell: ({ recipe }) => {
       if (tenantId === 'local' && !consoleDetailReady('readiness')) return '';
       const check = recipeReadinessCheck(recipe.id);
-      // A menu never holds only a disabled item: an incomplete recipe offers the step that unblocks it.
+      // An incomplete recipe offers the step that unblocks it.
       return tenantId !== 'local'
         ? button('Deploy to Intune', 'guided-deploy', recipe.id, 'quiet-action')
         : check?.sourceDiscovered && !check.recipeComplete
@@ -593,7 +653,14 @@ let applicationColumnChooser;
 function applicationColumns() {
   return (applicationColumnChooser ||= createColumnChooser(
     'applications',
-    applicationColumnDefinitions,
+    // Any automatic column can absorb spare space. The layout sets the actual
+    // resize limit after reserving the other visible columns' minimum widths.
+    applicationColumnDefinitions.map((column) => ({
+      minWidth: 140,
+      width: 170,
+      maxWidth: Number.MAX_SAFE_INTEGER,
+      ...column,
+    })),
     () => currentUser.user,
   ));
 }
@@ -654,24 +721,70 @@ function loadApplicationFacts(repaint, retry = false) {
   );
 }
 
-function applicationRows(view, context = applicationListContext()) {
+const applicationCategories = [
+  ['all', 'All'],
+  ['update', 'Update available'],
+  ['current', 'Up to date'],
+  ['paused', 'Paused'],
+];
+// Keep single choices in the original saved-view format.
+function applicationFilters(view) {
+  const values = view.automation.split('+');
+  const category = applicationCategories.find(([id]) => values.includes(id))?.[0] || 'all',
+    updates = values.find((v) => v === 'on' || v === 'off') || 'all';
+  return {
+    category,
+    updates,
+    filters: [
+      {
+        id: 'source',
+        label: 'Source',
+        options: Object.entries(applicationSourceNames),
+        value: view.source,
+      },
+      {
+        id: 'updates',
+        label: 'Updates',
+        options: [
+          ['on', 'Updating automatically'],
+          ['off', 'Not updating'],
+        ],
+        value: updates,
+      },
+    ],
+  };
+}
+function applicationRows(view, context = applicationListContext(), counts = null) {
+  const { category, updates } = applicationFilters(view);
   const words = view.query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const rows = state.recipe.filter((r) => {
     const sub = context.subscriptions.get(r.id);
-    return (
-      words.every((w) =>
+    if (
+      (view.source !== 'all' && view.source !== r.source) ||
+      (updates === 'on' && (!sub?.enabled || sub.paused)) ||
+      (updates === 'off' && sub?.enabled) ||
+      !words.every((w) =>
         `${r.name} ${r.publisher} ${r.profileName || 'Default'}`.toLowerCase().includes(w),
-      ) &&
-      (view.source === 'all' || view.source === r.source) &&
-      (view.automation === 'all' ||
-        (view.automation === 'on'
-          ? sub?.enabled && !sub.paused
-          : view.automation === 'paused'
-            ? sub?.enabled && sub.paused
-            : ['current', 'update'].includes(view.automation)
-              ? applicationVersionState(r.id).state === view.automation
-              : !sub?.enabled))
-    );
+      )
+    )
+      return false;
+    const paused = sub?.enabled && sub.paused;
+    const vendor = context.releases.get(r.id)?.version,
+      latest = context.publications.get(r.id);
+    const version =
+      vendor && latest?.size
+        ? [...latest.values()].some(
+            (p) => vendor !== p.version && compareAppVersions(vendor, p.version) > 0,
+          )
+          ? 'update'
+          : 'current'
+        : 'unchecked';
+    if (counts) {
+      counts.all++;
+      if (paused) counts.paused++;
+      if (version === 'update' || version === 'current') counts[version]++;
+    }
+    return category === 'all' || (category === 'paused' ? paused : version === category);
   });
   const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
   const key = view.sort.replace(/-desc$/, ''),
@@ -685,12 +798,13 @@ function applicationRows(view, context = applicationListContext()) {
           : key === 'publisher'
             ? recipe.publisher
             : recipe.name),
-    values = new Map(
-      rows.map((recipe) => [recipe.id, value(applicationColumnRow(recipe, context))]),
-    );
+    values =
+      key === 'name'
+        ? null
+        : new Map(rows.map((recipe) => [recipe.id, value(applicationColumnRow(recipe, context))]));
   rows.sort((a, b) => {
-    const x = values.get(a.id),
-      y = values.get(b.id);
+    const x = values ? values.get(a.id) : a.name,
+      y = values ? values.get(b.id) : b.name;
     return (
       (desc ? -1 : 1) *
         (typeof x === 'number' && typeof y === 'number'
@@ -813,8 +927,31 @@ function applicationLibrary() {
       [id, `${heading} ascending`],
       [id + '-desc', `${heading} descending`],
     ]);
-  const select = (id, label, values, value) =>
-    `<label>${esc(label)}<select id="${esc(id)}">${values.map(([v, t]) => `<option value="${esc(v)}" ${value === v ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
+
+  const results = applicationResults(view),
+    density = inventoryDensity('applications', currentUser.user);
+  const sort = inventorySelect(
+    'library-sort',
+    'Sort by',
+    [
+      ['name', 'Application A–Z'],
+      ['name-desc', 'Application Z–A'],
+      ['publisher', 'Publisher A–Z'],
+      ['checked', 'Recently checked'],
+      ['version', 'Version ascending'],
+      ['version-desc', 'Version descending'],
+      ['policy', 'Update policy A–Z'],
+      ['policy-desc', 'Update policy Z–A'],
+      ['installations', 'Installations ascending'],
+      ['installations-desc', 'Installations descending'],
+      ...optionalSorts,
+    ],
+    view.sort,
+  );
+  const saved = savedViewsMarkup(view);
+  const controls =
+    chooser.markup(ids) +
+    `<button type="button" id="application-view-menu-button" popovertarget="application-view-menu" aria-controls="application-view-menu" aria-expanded="false">View</button><div id="application-view-menu" popover="auto" role="group" aria-labelledby="application-view-menu-button"><div id="application-saved-view-select">${saved.select}</div>${inventoryDensityMenu(density.height)}${sort}<div id="application-saved-views">${saved.actions}</div></div>`;
   return (
     title(
       '',
@@ -825,50 +962,7 @@ function applicationLibrary() {
     (consoleDetailReady('readiness')
       ? ''
       : `<p class="muted" role="status">${readinessLoadingText()}</p>`) +
-    `<div class="library-toolbar application-list-toolbar"><div class="application-filter-row"><label class="library-search">Search<input id="library-search" type="search" value="${esc(view.query)}" placeholder="Application, publisher or profile"></label>${select(
-      'library-source',
-      'Source',
-      [
-        ['all', 'All sources'],
-        ['evergreen', 'Evergreen'],
-        ['winget', 'WinGet'],
-        ['github', 'GitHub Releases'],
-        ['vendor', 'Vendor feed'],
-        ['manual', 'Manual'],
-        ['custom', 'Custom'],
-      ],
-      view.source,
-    )}${select(
-      'library-automation',
-      'Updates',
-      [
-        ['all', 'All applications'],
-        ['on', 'Updating automatically'],
-        ['paused', 'Updates paused'],
-        ['current', 'Up to date'],
-        ['update', 'Update available'],
-        ['off', 'Not updating'],
-      ],
-      view.automation,
-    )}${select(
-      'library-sort',
-      'Sort by',
-      [
-        ['name', 'Application A–Z'],
-        ['name-desc', 'Application Z–A'],
-        ['publisher', 'Publisher A–Z'],
-        ['checked', 'Recently checked'],
-        ['version', 'Version ascending'],
-        ['version-desc', 'Version descending'],
-        ['policy', 'Update policy A–Z'],
-        ['policy-desc', 'Update policy Z–A'],
-        ['installations', 'Installations ascending'],
-        ['installations-desc', 'Installations descending'],
-        ...optionalSorts,
-      ],
-      view.sort,
-    )}<button id="library-clear" type="button" class="quiet-action"${applicationHasFilters(view) ? '' : ' hidden'}>Clear filters</button><button type="button" id="application-view-menu-button" popovertarget="application-view-menu" aria-controls="application-view-menu" aria-expanded="false">View</button><div id="application-view-menu" popover="auto" role="group" aria-labelledby="application-view-menu-button"><div id="application-saved-view-select">${savedViewsMarkup(view).select}</div>${chooser.markup(ids, 'Columns…')}<div id="application-saved-views">${savedViewsMarkup(view).actions}</div></div></div>${factsStatus}</div>` +
-    `<section class="library-surface" id="application-results">${applicationResults(view)}</section>`
+    `<div id="application-inventory" data-density="${density.height}">${inventoryToolbar({ ...applicationFilters(view), categories: applicationCategories, counts: applicationList.counts, query: view.query, hint: 'Search applications', controls })}${factsStatus}<section id="application-results" class="library-surface">${results}</section></div>`
   );
 }
 // Shared by Applications, Intune apps, Catalogue, Packages and retention.
@@ -908,56 +1002,42 @@ function listPagerFocus(id, previous = id + '-prev') {
 
 function applicationResults(view) {
   const context = applicationListContext(),
-    rows = applicationRows(view, context),
+    counts = { all: 0, update: 0, current: 0, paused: 0 },
+    rows = applicationRows(view, context, counts),
     chooser = applicationColumns(),
     ids = chooser.read(),
     canSelect = currentUser.role !== 'viewer',
     columns = chooser.visible(ids).filter((column) => canSelect || column.id !== 'actions'),
     custom = ids.join(',') !== chooser.defaults.join(','),
     waitingForFacts = !state.applicationFacts && ids.some((id) => serverApplicationColumns.has(id));
-  const widths = columns.map(
-      ({ id }) =>
-        ({
-          name: 260,
-          actions: tenantId === 'local' ? 156 : 144,
-          version: 260,
-          policy: 240,
-          installations: 180,
-          attention: 240,
-          assignments: 210,
-          intune: 210,
-          'last-upload': 175,
-          'failed-devices': 200,
-          'last-checked': 175,
-          'install-context': 160,
-        })[id] || 150,
-    ),
-    size = view.pageSize === 'all' ? Math.max(1, rows.length) : view.pageSize || 20,
-    pages = Math.max(1, Math.ceil(rows.length / size));
-  view.page = Math.min(view.page, pages);
-  return `<div id="application-selection">${selectionMarkup(rows)}</div><div id="application-table-scroll" class="table-wrap" tabindex="0" role="region" aria-label="Applications table"><table class="library-table" data-managed-sort${custom ? ` data-custom-columns="${widths.reduce((sum, width) => sum + width, canSelect ? 48 : 0)}"` : ''}><colgroup>${canSelect ? '<col width="48">' : ''}${columns.map(({ id }, i) => `<col class="table-column-${esc(id)}"${id === 'name' && custom ? '' : ` width="${widths[i]}"`}>`).join('')}</colgroup><thead><tr>${canSelect ? `<th class="select-column"><input type="checkbox" id="bulk-all" aria-label="Select all ${rows.length} matching applications" ${rows.length && rows.every((r) => applicationSelection.has(r.id)) ? 'checked' : ''} ${rows.length ? '' : 'disabled'}></th>` : ''}${columns.map((column) => consoleColumnHeading(column, view.sort, 'data-library-sort')).join('')}</tr></thead><tbody>${rows
-    .slice((view.page - 1) * size, view.page * size)
-    .map((r) => {
-      const row = applicationColumnRow(r, context),
-        stalled =
-          typeof applicationLineStatuses === 'function' && applicationLineStatuses(r.id)
-            ? ''
-            : applicationUpdateStallMarkup(r.id, context.stalls.get(r.id) || null);
-      return `<tr data-application-row>${canSelect ? `<td class="select-column"><input type="checkbox" class="row-select" data-select-application="${esc(r.id)}" ${applicationSelection.has(r.id) ? 'checked' : ''} aria-label="Select ${esc(r.name)}"></td>` : ''}${columns.map((column) => `<td class="table-column-${esc(column.id)}">${waitingForFacts && serverApplicationColumns.has(column.id) ? '' : column.cell(row) || columnDash}</td>`).join('')}</tr>${stalled ? `<tr><td colspan="${columns.length + Number(canSelect)}">${stalled}</td></tr>` : ''}`;
-    })
-    .join('')}</tbody></table></div>${!rows.length ? applicationEmptyMarkup() : ''}${listPager({
-    id: 'library',
-    page: view.page,
-    pages,
-    size: view.pageSize || 20,
-    sizes: [10, 20, 50, 100, 'all'],
-    range: listRange(
-      view.page,
-      size,
+  // Columns stay out: changing them keeps the loaded rows and the position.
+  const signature = JSON.stringify(savedApplicationView(view, [])),
+    loaded = inventoryLimit(
+      signature === applicationList?.signature ? applicationList.loaded : 0,
       rows.length,
-      rows.length === 1 ? 'application' : 'applications',
-    ),
-  })}`;
+    );
+  const markup = (from, to) =>
+    rows
+      .slice(from, to)
+      .map((r) => {
+        const row = applicationColumnRow(r, context),
+          stalled =
+            typeof applicationLineStatuses === 'function' && applicationLineStatuses(r.id)
+              ? ''
+              : applicationUpdateStallMarkup(r.id, context.stalls.get(r.id) || null);
+        return `<tr data-application-row>${canSelect ? `<td class="select-column"><input type="checkbox" class="row-select" data-select-application="${esc(r.id)}" ${applicationSelection.has(r.id) ? 'checked' : ''} aria-label="Select ${esc(r.name)}"></td>` : ''}${columns.map((column) => `<td class="table-column-${esc(column.id)}">${waitingForFacts && serverApplicationColumns.has(column.id) ? '' : column.cell(row) || columnDash}</td>`).join('')}</tr>${stalled ? `<tr><td colspan="${columns.length + Number(canSelect)}">${stalled}</td></tr>` : ''}`;
+      })
+      .join('');
+  if (
+    signature === applicationList?.signature &&
+    !applicationReturn &&
+    typeof window !== 'undefined' &&
+    window.scrollY
+  )
+    applicationReturn = applicationAnchor();
+  const restart = !!applicationList && signature !== applicationList.signature;
+  applicationList = { signature, rows, columns, markup, counts, loaded, restart };
+  return `<div id="application-bulk-result">${canSelect ? bulkResultMarkup() : ''}</div><div id="application-selection">${selectionMarkup(rows)}</div><div id="application-table-scroll" class="table-wrap"><table class="library-table" data-managed-sort${custom ? ' data-custom-columns' : ''}><thead><tr>${canSelect ? `<th class="select-column"><input type="checkbox" id="bulk-all" aria-label="Select all ${rows.length} applications" ${rows.length ? '' : 'disabled'}></th>` : ''}${columns.map((column) => consoleColumnHeading(column, view.sort, 'data-library-sort', 'applications')).join('')}</tr></thead><tbody>${markup(0, loaded)}</tbody></table></div>${!rows.length ? applicationEmptyMarkup() : ''}<div class="inventory-count"><span>${inventoryCount(loaded, rows.length, 'applications')}</span><span class="visually-hidden" role="status"></span></div>`;
 }
 function updateApplicationResults(view) {
   replaceConsoleResults($('#application-results'), applicationResults(view));
@@ -965,30 +1045,40 @@ function updateApplicationResults(view) {
   bindImageFallbacks($('#application-results'));
 }
 function bindApplicationLibrary({ resultsOnly = false } = {}) {
-  if (page !== 'catalog') return;
-  const table = /** @type {HTMLTableElement} */ (
-    document.querySelector?.('.library-table[data-custom-columns]')
-  );
-  if (table) table.style.setProperty('--library-min-width', `${table.dataset.customColumns}px`);
+  if (page !== 'catalog') {
+    for (const observer of applicationObservers) observer?.disconnect();
+    applicationObservers = [];
+    if (applicationScope && state?.tenant) syncApplicationScope();
+    if (!page.startsWith('application/')) applicationReturn = null;
+    return;
+  }
   const view = applicationView();
   const renderTableView = () => {
-    const scroll = $('#application-table-scroll')?.scrollLeft || 0,
-      viewOpen = $('#application-view-menu')?.matches?.(':popover-open'),
+    const viewOpen = $('#application-view-menu')?.matches?.(':popover-open'),
       focusId = document.activeElement?.id;
     render();
-    const table = $('#application-table-scroll');
-    if (table) table.scrollLeft = scroll;
     if (viewOpen) {
       $('#application-view-menu').showPopover();
       if (focusId) document.getElementById(focusId)?.focus();
     }
   };
   const update = (key, value) => {
-    const restorePagerFocus = listPagerFocus('library');
     view[key] = value;
-    if (key !== 'page') view.page = 1;
-    renderTableView();
-    restorePagerFocus();
+    view.page = 1;
+    if (key === 'sort') return renderTableView();
+    updateApplicationResults(view);
+    updateApplicationSavedViews(view, tenantId);
+    const { category, filters } = applicationFilters(view);
+    for (const button of document.querySelectorAll('[data-category]'))
+      button.setAttribute(
+        'aria-pressed',
+        String(button.getAttribute('data-category') === category),
+      );
+    $('.inventory-labels').innerHTML = inventoryLabels(
+      filters.filter((f) => f.value !== 'all'),
+      view.query,
+    );
+    $('#library-clear').onclick = clearFilters;
   };
   if (!resultsOnly) {
     bindApplicationAddMenu();
@@ -1000,21 +1090,33 @@ function bindApplicationLibrary({ resultsOnly = false } = {}) {
     $('#library-search').oninput = (event) => {
       view.query = /** @type {HTMLInputElement} */ (event.target).value;
       view.page = 1;
-      $('#library-clear').hidden = !applicationHasFilters(view);
       updateApplicationResults(view);
+      $('#library-clear').hidden =
+        !view.query && applicationFilters(view).filters.filter((f) => f.value !== 'all').length < 2;
       updateApplicationSavedViews(view, tenantId);
     };
-    for (const key of ['source', 'automation', 'sort'])
-      $('#library-' + key).onchange = (e) =>
-        update(key, /** @type {HTMLInputElement} */ (e.target).value);
+    $('#library-sort').onchange = (e) =>
+      update('sort', /** @type {HTMLSelectElement} */ (e.target).value);
+    const root = $('#application-inventory');
+    const choose = (cat, mode) =>
+      update('automation', [cat, mode].filter((v) => v !== 'all').join('+') || 'all');
+    if (root.querySelectorAll)
+      bindInventoryToolbar(root, {
+        category(id) {
+          choose(id, applicationFilters(view).updates);
+          $(`[data-category="${id}"]`)?.focus();
+        },
+        filter(id, value) {
+          if (id === 'source') update('source', value);
+          else choose(applicationFilters(view).category, value);
+          $('#inventory-filter-button').focus();
+        },
+        density(height) {
+          inventoryDensity('applications', currentUser.user).write(height);
+          root.dataset.density = String(height);
+        },
+      });
   }
-  $('#library-size').onchange = (e) =>
-    update(
-      'pageSize',
-      /** @type {HTMLInputElement} */ (e.target).value === 'all'
-        ? 'all'
-        : Number(/** @type {HTMLInputElement} */ (e.target).value),
-    );
   /** @type {NodeListOf<HTMLButtonElement>} */ (
     document.querySelectorAll('[data-library-sort]')
   ).forEach(
@@ -1022,9 +1124,9 @@ function bindApplicationLibrary({ resultsOnly = false } = {}) {
       (b.onclick = () => {
         const key = b.dataset.librarySort;
         update('sort', view.sort === key ? key + '-desc' : key);
-        /** @type {HTMLElement} */ (
-          document.querySelector(`[data-library-sort="${key}"]`)
-        )?.focus();
+        /** @type {HTMLElement} */ (document.querySelector(`[data-library-sort="${key}"]`))?.focus({
+          preventScroll: true,
+        });
       }),
   );
   const clearFilters = () => {
@@ -1035,13 +1137,26 @@ function bindApplicationLibrary({ resultsOnly = false } = {}) {
   };
   if (!resultsOnly) $('#library-clear').onclick = clearFilters;
   if ($('#library-empty-clear')) $('#library-empty-clear').onclick = clearFilters;
-  $('#library-prev').onclick = () => update('page', view.page - 1);
-  $('#library-next').onclick = () => update('page', view.page + 1);
+  document
+    .querySelectorAll('[data-category]')
+    .forEach(
+      (b) =>
+        (b.querySelector('span').textContent =
+          applicationList.counts[b.getAttribute('data-category')]),
+    );
   const tableScroll = $('#application-table-scroll');
   if (tableScroll) {
     bindAppRowMenus(tableScroll);
     tableScroll.onclick = (event) => {
       const target = /** @type {Element} */ (event.target);
+      const copy = target.closest('[data-copy-name]');
+      if (copy) {
+        navigator.clipboard?.writeText(copy.getAttribute('data-copy-name')).then(
+          () => toast('Name copied.'),
+          () => toast('Copy unavailable.', true),
+        ) ?? toast('Copy unavailable.', true);
+        return;
+      }
       if (
         target.closest('a, button, input, select, label, .select-column, .table-column-actions') ||
         window.getSelection()?.type === 'Range'
@@ -1051,23 +1166,115 @@ function bindApplicationLibrary({ resultsOnly = false } = {}) {
       /** @type {HTMLAnchorElement | null} */ (row?.querySelector('.library-identity'))?.click();
     };
   }
-  bindApplicationSelection(view);
+  const bindBoxes = bindApplicationSelection(view, applicationList.rows);
+  const layout = tableScroll?.querySelector ? bindApplicationList(tableScroll, bindBoxes) : null;
+  applicationColumns().bind(renderTableView, layout?.refresh);
   if (resultsOnly) return;
-  applicationColumns().bind(renderTableView);
   const retryFacts = $('#application-facts-retry');
   if (retryFacts) retryFacts.onclick = () => loadApplicationFacts(renderTableView, true);
   loadApplicationFacts(renderTableView);
   bindSavedViews(view, tenantId);
 }
-function bindApplicationSelection(view) {
-  if (currentUser.role === 'viewer') return;
-  const rows = applicationRows(view),
-    scope = tenantId;
-  for (const id of [...applicationSelection])
-    if (!rows.some((r) => r.id === id)) applicationSelection.delete(id);
-  const boxes = /** @type {NodeListOf<HTMLInputElement>} */ (
-    document.querySelectorAll('[data-select-application]')
+// Save a row identity and its offset before the shell replaces the table.
+// Wrapped fields and the number of rows above this one can both change.
+function applicationAnchor(focus = null) {
+  const table = document.getElementById('application-table-scroll')?.querySelector('table');
+  if (!table) return null;
+  const edge = table.tHead.getBoundingClientRect().bottom;
+  for (const row of table.rows) {
+    if (row.getBoundingClientRect().bottom <= edge) continue;
+    const link = row.querySelector('.library-identity');
+    if (link)
+      return { href: link.getAttribute('href'), top: row.getBoundingClientRect().top, focus };
+  }
+  return null;
+}
+let applicationObservers = [];
+function bindApplicationList(root, bindBoxes) {
+  for (const observer of applicationObservers) observer?.disconnect();
+  const list = applicationList,
+    table = root.querySelector('table');
+
+  const layout = inventoryLayout(table, list.columns, applicationColumns(), bindBoxes ? 1 : 0);
+  const bulk = new ResizeObserver(([entry]) => {
+    root.style.setProperty('--selection-height', entry.borderBoxSize[0].blockSize + 'px');
+  });
+  const selection = $('#application-selection');
+  // The selection tray's contents change when a bulk command is picked.
+  bulk.observe(selection);
+  const load = () =>
+    observeInventory(
+      $('#application-results .inventory-count'),
+      list.loaded,
+      list.rows.length,
+      'applications',
+      (from, to) => {
+        if (list !== applicationList || page !== 'catalog') return;
+        const batch = document.createElement('tbody');
+        batch.innerHTML = list.markup(from, to);
+        bindConsoleActions(batch);
+        bindConsolePermissions(batch);
+        bindImageFallbacks(batch);
+        uxTableActions(batch);
+        bindBoxes?.(batch);
+        layout.fit(batch.rows);
+        table.append(batch);
+        list.loaded = to;
+      },
+    );
+  applicationObservers = [layout.observer, bulk];
+  root.addEventListener('focusin', (event) => {
+    if (!event.target.closest('tbody')) return;
+    const overlap =
+      table.tHead.getBoundingClientRect().bottom + 4 - event.target.getBoundingClientRect().top;
+    if (overlap > 0) window.scrollBy(0, -overlap);
+  });
+  root.addEventListener(
+    'click',
+    (event) => {
+      const link = event.target.closest('.library-identity');
+      if (link && !event.ctrlKey && !event.metaKey && !event.shiftKey)
+        applicationReturn = applicationAnchor(link.getAttribute('href'));
+    },
+    true,
   );
+  const anchor = applicationReturn;
+  applicationReturn = null;
+  if (!anchor) {
+    if (list.restart) {
+      // A new order or filter starts at its first row, below the sticky headings,
+      // before the sentinel can load the next rows.
+      root.style.setProperty('--selection-height', selection.offsetHeight + 'px');
+      const passed = table.tHead.getBoundingClientRect().top - root.getBoundingClientRect().top;
+      if (passed > 0) window.scrollBy(0, -passed);
+    }
+    applicationObservers.push(load());
+  } else {
+    // Restore only once the available width has been measured and overflow
+    // fields moved. Until then the sentinel would see a much shorter table.
+    const restore = new ResizeObserver(() => {
+      restore.disconnect();
+      if (!root.isConnected) return;
+      const links = [...root.querySelectorAll('.library-identity')];
+      const find = (href) => links.find((link) => link.getAttribute('href') === href);
+      if (anchor.focus) find(anchor.focus)?.focus({ preventScroll: true });
+      const row = find(anchor.href)?.closest('tr');
+      if (row) window.scrollBy(0, row.getBoundingClientRect().top - anchor.top);
+      applicationObservers.push(load());
+    });
+    restore.observe(table);
+    applicationObservers.push(restore);
+  }
+  return layout;
+}
+function bindApplicationSelection(view, rows = applicationRows(view)) {
+  if (currentUser.role === 'viewer') return;
+  const scope = tenantId;
+  if (applicationSelection.size) {
+    const matched = new Set(rows.map((r) => r.id));
+    for (const id of applicationSelection) if (!matched.has(id)) applicationSelection.delete(id);
+  }
+  const boxes = [];
   const all = /** @type {HTMLInputElement} */ ($('#bulk-all'));
   const sync = () => {
     const count = rows.filter((r) => applicationSelection.has(r.id)).length;
@@ -1088,21 +1295,27 @@ function bindApplicationSelection(view) {
     bindApplicationSelectionBar(rows, scope, update);
     if (focus) all?.focus();
   };
-  for (const box of boxes)
-    box.onchange = () => {
-      const id = box.dataset.selectApplication;
-      if (box.checked) applicationSelection.add(id);
-      else applicationSelection.delete(id);
-      update();
-    };
+  const bindBoxes = (root) => {
+    for (const box of root.querySelectorAll('[data-select-application]')) {
+      boxes.push(box);
+      box.onchange = () => {
+        const id = box.dataset.selectApplication;
+        if (box.checked) applicationSelection.add(id);
+        else applicationSelection.delete(id);
+        update();
+      };
+    }
+  };
+  bindBoxes(document);
   if (all)
     all.onchange = () => {
       if (all.checked) rows.forEach((r) => applicationSelection.add(r.id));
       else rows.forEach((r) => applicationSelection.delete(r.id));
       update();
     };
-  sync();
+  if (applicationSelection.size) sync();
   bindApplicationSelectionBar(rows, scope, update);
+  return bindBoxes;
 }
 function bulkCurrentAssignmentOptions(policy, index) {
   return `<details><summary>Assignment settings</summary><label class="check-row"><input type="checkbox" name="retire-${index}" ${policy.retirePrevious ? 'checked' : ''}>Remove previous assignments after handover</label><label class="check-row"><input type="checkbox" name="supersede-${index}" ${policy.supersedePrevious ? 'checked' : ''}>Supersede the previous version</label><label class="check-row"><input type="checkbox" name="timing-${index}" ${policy.keepTiming ? 'checked' : ''}>Keep the same rollout timing</label></details>`;
@@ -1211,6 +1424,7 @@ function bindApplicationSelectionBar(rows, scope, update) {
   if (dismiss)
     dismiss.onclick = () => {
       bulkResult = null;
+      $('#application-bulk-result').replaceChildren();
       update(true);
     };
   const action = $('#bulk-action'),

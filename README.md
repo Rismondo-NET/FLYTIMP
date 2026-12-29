@@ -41,7 +41,7 @@ Try it with invented customers and devices, without a server or a Microsoft acco
 2. **Configure a deployment profile.** Review installer trust, arguments, detection, requirements and effective customer settings. Clone profiles for independent configurations of the same application.
 3. **Build and validate.** Generate the `.intunewin`, inspect its recorded identity and test the exact package. An optional isolated Proxmox lab runs supported SYSTEM scenarios.
 4. **Publish and assign.** Create an Installation app for absent applications or an Update-only app for existing older installations. Review prerequisites and targeting, then use a direct pilot or rings with delays, approvals and optional health gates.
-5. **Observe and maintain.** Collect device outcomes, investigate failures and choose ongoing update coverage, assignment handover and retention.
+5. **Observe and maintain.** Use the [Applications list](docs/MANAGEMENT-AND-UPDATES.md#applications-list) to review device outcomes, investigate failures and choose ongoing update coverage, assignment handover and retention.
 
 Build, upload, assignment and successful endpoint installation have separate meanings. FLYTIMP records each stage and the evidence available for it. The [platform guide](docs/PLATFORM-GUIDE.md) explains the lifecycle, console and scope; the [first application walkthrough](docs/QUICKSTART.md) puts it into practice.
 

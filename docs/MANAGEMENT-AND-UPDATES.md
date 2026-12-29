@@ -4,11 +4,17 @@
 
 ## Applications list
 
-Open **Columns** next to the Applications filters to show or hide table columns. **Application** and **Actions** are always visible. Select **Reset to default** to restore the original columns. The browser remembers your choice for your signed-in account. **Save this view** also saves the columns with the search, filters and sorting for the current customer. Older saved views use the default columns.
+Use **All**, **Update available**, **Up to date** or **Paused** to narrow the list. Counts include every application matching your search and any **Source** or **Updates** filters. Choose **Add filter** to apply one, or select its label to remove it. Choose **View** to change row height, sort the list or recall a saved view.
+
+The list shows 50 applications at a time and adds more as you scroll. The header checkbox selects every matching application, including those below the visible rows. Apply bulk actions to at most 100 applications at a time. Open a row to inspect the application and use Back to return to your place.
+
+**Version** includes delivery evidence. An assigned version can be behind even when a newer upload exists. **Current** describes the assignment holder. **Installed** means every reporting device reported installation. Check **Installations** for the reported device count and failures.
+
+Open **Columns** to add or remove fields. Drag a field or use its arrows to change the order, then choose **Apply**. Drag a divider in the header or focus it and use the arrow keys to change the width. Double-click the divider or press Enter to restore automatic width. **Application** stays visible. Operators also see **Actions**. Select **Reset to default** to restore the original columns. The browser remembers your choice for your signed-in account. **Save this view** also saves the columns with the search, filters and sorting for the current customer. Older saved views use the default columns.
 
 **In Intune** shows the newest version confirmed to hold assignments for each deployment purpose and the latest uploaded version when they differ. If the newest upload is still being configured, the column shows its configuration status. **Assignments** shows stored targets when available. **Unknown** means the stored evidence cannot confirm assignments for an uploaded app. Applications without a connection or an upload show a dash. **Vendor version** and **Last checked** come from the last stored source result. **Last upload** comes from the most recent publication in the connected directory.
 
-**Rollout** shows update-ring or version-transition progress. **Failed devices** shows the failed devices of the **Installations** column with the age of the report: every device once over the current deployments of the application, as in App reports. Reports older than 24 hours are marked **old report**. **Jobs** shows queued and running builds and uploads, or their latest unresolved failure. **Needs attention** shows the number of open Overview items and links to the highest-priority one. These columns use stored data. Scroll inside the table to see more columns while keeping the application and its actions in view.
+**Rollout** shows update-ring or version-transition progress. **Failed devices** shows the failed devices of the **Installations** column with the age of the report: every device once over the current deployments of the application, as in App reports. Reports older than 24 hours are marked **old report**. **Jobs** shows queued and running builds and uploads, or their latest unresolved failure. **Needs attention** shows the number of open Overview items and links to the highest-priority one. These columns use stored data. When space is limited, extra fields appear with their labels under the application name.
 
 ## Automatic updates
 
