@@ -4423,7 +4423,7 @@ export class Worker {
           if (!this.prepareBuildRetry(job)) return;
           // Downloaders create staging exclusively. A stopped attempt may still
           // own its media directory; a continuation must not overwrite it.
-          const stagingId = job.retry ? randomUUID() : job.id;
+          const stagingId = job.retry || job.deliveryRetry ? randomUUID() : job.id;
           this.progress.expectBuild(job);
           const showProgress = this.progress.reporter(job),
             downloading = (done, total) => showProgress({ step: 'download', done, total });

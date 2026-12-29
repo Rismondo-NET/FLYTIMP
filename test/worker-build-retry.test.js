@@ -374,6 +374,34 @@ test('restart during a retry preserves partial download staging and resumes with
   assert.notEqual(f.calls[0].verifiedInstaller.root, f.calls[1].verifiedInstaller.root);
 });
 
+test('an automatic build interrupted during its first download resumes beside the old staging', async (t) => {
+  const f = fixture(t, []);
+  f.payload.recipe = f.store.put('recipe', {
+    ...f.recipe,
+    source: 'winget',
+    wingetId: `${seed.publisher}.${seed.evergreenName}`,
+  });
+  const job = f.enqueue({ automatic: true });
+  const parent = join(f.dir, 'private', 'installer-downloads');
+  const partial = join(parent, job.id);
+  mkdirSync(partial, { recursive: true });
+  writeFileSync(join(partial, '0.msi'), 'interrupted');
+  f.store.put('job', { ...job, status: 'running', startedAt: new Date(f.now()).toISOString() });
+  f.restart();
+  f.worker.installerDownloads.download = async (_tenant, _recipe, _release, stagingId) => {
+    const root = join(parent, stagingId);
+    mkdirSync(root); // The real downloader refuses a folder that exists.
+    return { plan: { root }, evidence: {}, cleanup: async () => rmdirSync(root) };
+  };
+  assert.equal(f.store.get('job', job.id).status, 'queued');
+  const passed = await f.due(job.id);
+  assert.equal(passed.status, 'succeeded', passed.error);
+  assert.equal(f.store.all('build').length, 1);
+  // The next start removes what the finished job left behind.
+  f.restart();
+  assert.equal(existsSync(partial), false);
+});
+
 for (const limit of ['budget', 'deadline'])
   test(`restart during a build retry with exhausted ${limit} becomes visible attention`, async (t) => {
     const f = fixture(t, [network(), network(), network()]),
