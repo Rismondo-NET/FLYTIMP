@@ -253,7 +253,13 @@ test('application route tabs are native navigation with one current destination 
     state: {
       tenant: { directoryId: 'directory' },
       recipe: [
-        { id: 'example/app', name: 'Example <app>', publisher: 'Vendor', architecture: 'x64' },
+        {
+          id: 'example/app',
+          name: 'Example <app>',
+          publisher: 'Vendor',
+          architecture: 'x64',
+          source: 'vendor',
+        },
       ],
       publication: [],
       build: [],
@@ -263,10 +269,18 @@ test('application route tabs are native navigation with one current destination 
     empty: (title, copy) => `<div>${esc(title)} ${esc(copy)}</div>`,
   });
   vm.runInContext(
-    consoleBadgeSource + '\n' + consoleFormatSource + read('application-page-ui.js'),
+    consoleBadgeSource +
+      '\n' +
+      consoleFormatSource +
+      read('app-library-ui.js') +
+      read('application-page-ui.js'),
     context,
   );
   const document = dom('<root>' + context.applicationPage() + '</root>');
+  assert.equal(
+    document.querySelector('.application-head').querySelector('p').textContent,
+    'Vendor · Default · x64 · All users (SYSTEM) · Vendor feed',
+  );
   const nav = document.querySelector('.application-tabs');
   assert.equal(nav.tagName, 'NAV');
   assert.equal(nav.getAttribute('aria-label'), 'Application sections');

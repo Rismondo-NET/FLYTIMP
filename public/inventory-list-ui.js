@@ -193,3 +193,137 @@ function inventoryLayout(table, columns, chooser, identity) {
   observer.observe(table.parentElement);
   return { fit, observer, refresh: (preview) => resize(previousWidth, true, preview) };
 }
+
+let closeInventoryDrawer = null;
+// Keep the modal outside the replaceable workspace. Repaint only changed regions
+// so a refresh doesn't disturb a menu or a control in another part of the drawer.
+function openInventoryDrawer({
+  className,
+  label,
+  trigger,
+  list,
+  current,
+  content,
+  removed,
+  bind,
+  navigate,
+  closed,
+}) {
+  closeInventoryDrawer?.(false);
+  const dialog = document.createElement('dialog'),
+    events = new AbortController(),
+    { signal } = events;
+  dialog.className = 'inventory-drawer ' + className;
+  dialog.setAttribute('aria-label', label);
+  dialog.innerHTML = `<header><div class="inventory-drawer-heading"></div><button type="button" aria-label="Close" autofocus>${columnIcon('M6 6l12 12M18 6 6 18')}</button></header><div class="inventory-drawer-body"></div><footer class="actions"></footer>`;
+  const header = dialog.querySelector('.inventory-drawer-heading'),
+    body = dialog.querySelector('.inventory-drawer-body'),
+    footer = dialog.querySelector('footer'),
+    exit = dialog.querySelector('button');
+  let previous, focused, backdropPress;
+  function controls() {
+    return [
+      .../** @type {NodeListOf<HTMLElement>} */ (dialog.querySelectorAll('button,a[href],summary')),
+    ];
+  }
+  function key(node) {
+    return (
+      node.id ||
+      // Two links can lead to the same address, and several attention items can carry the
+      // same label.
+      (node.hasAttribute('href') && node.getAttribute('href') + ' ' + node.textContent) ||
+      node.dataset.action ||
+      (node.dataset.attentionId && 'attention ' + node.dataset.attentionId) ||
+      node.getAttribute('aria-label') ||
+      node.textContent
+    );
+  }
+  dialog.addEventListener('focusin', () => {
+    focused = key(document.activeElement);
+  });
+  function restore() {
+    if (dialog.open && document.activeElement === document.body)
+      (controls().find((node) => key(node) === focused && node.checkVisibility()) || exit).focus({
+        preventScroll: true,
+      });
+  }
+  document.addEventListener('close', restore, { capture: true, signal });
+  function close(returnFocus = true) {
+    if (signal.aborted) return;
+    events.abort();
+    closeInventoryDrawer = null;
+    dialog.close();
+    if (dialog.querySelector('#toast')) placeToast();
+    dialog.remove();
+    closed();
+    if (returnFocus && current()) {
+      const target = trigger() || list();
+      if (target) {
+        if (target.tabIndex < 0) target.tabIndex = -1;
+        target.focus({ preventScroll: true });
+      }
+    }
+  }
+  function update() {
+    if (!current()) return close(false);
+    const next = content();
+    if (!next) {
+      close();
+      toast(removed);
+      return;
+    }
+    const scroll = body.scrollTop,
+      menu = dialog.querySelector('[role=menu]:popover-open')?.id,
+      active = focused;
+    if (previous?.header !== next.header) header.innerHTML = next.header;
+    if (previous?.body !== next.body) body.innerHTML = next.body;
+    if (previous?.footer !== next.footer) footer.innerHTML = next.footer;
+    previous = next;
+    bind(dialog);
+    if (menu && !dialog.querySelector('[role=menu]:popover-open')) {
+      controls()
+        .find((node) => node.getAttribute('popovertarget') === menu)
+        ?.click();
+      focused = active;
+      controls()
+        .find((node) => key(node) === active)
+        ?.focus({ preventScroll: true });
+    }
+    restore();
+    body.scrollTop = scroll;
+  }
+  exit.onclick = () => close();
+  dialog.oncancel = (event) => {
+    event.preventDefault();
+    close();
+  };
+  // A session ending can close all dialogs and replace the document.
+  dialog.onclose = () => close(false);
+  const outside = (event) =>
+    event.target === dialog && event.clientX < dialog.getBoundingClientRect().left;
+  // Only a press that starts and ends outside closes it: not the second click of a
+  // double click on the row, and not a text selection dragged out of the drawer.
+  dialog.onpointerdown = (event) => {
+    backdropPress = outside(event);
+  };
+  dialog.onclick = (event) => {
+    if (backdropPress && event.detail === 1 && outside(event)) close();
+  };
+  // A new address fires popstate before the console replaces the list on hashchange,
+  // so the position in the list can still be kept for the way back.
+  window.addEventListener(
+    'popstate',
+    () => {
+      navigate();
+      close(false);
+    },
+    { signal },
+  );
+  if (innerWidth > document.documentElement.clientWidth) dialog.classList.add('reserve-scrollbar');
+  document.body.insertBefore(dialog, document.getElementById('modal'));
+  update();
+  if (signal.aborted) return null;
+  closeInventoryDrawer = close;
+  dialog.showModal();
+  return { update, close };
+}

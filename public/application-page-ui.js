@@ -156,6 +156,36 @@ function applicationMenu(r) {
           )),
   );
 }
+function applicationIdentity(r) {
+  return `${icon(r)}<div><h1>${esc(r.name)}</h1><p>${esc(r.publisher)} · ${esc(r.profileName || 'Default')} · ${esc(r.architecture)} · ${esc(installationContextLabel(r.installContext || 'system'))} · ${esc(applicationSourceName(r.source))}</p></div>`;
+}
+function applicationActions(r) {
+  const primary =
+    currentUser.role === 'viewer'
+      ? ''
+      : tenantId !== 'local'
+        ? button('Deploy to Intune', 'guided-deploy', r.id, 'primary')
+        : recipeBuildAction(r);
+  return `${currentUser.role !== 'viewer' ? button('Check for updates', 'discover', r.id) : ''}${primary}${applicationMenu(r)}`;
+}
+function applicationDrawerContent(r) {
+  const policy = policyFor(r.id);
+  return {
+    header: `${applicationIdentity(r)}${applicationCopyName(r)}`,
+    body:
+      applicationLineStatusMarkup(r.id) +
+      applicationFacts(r, true) +
+      applicationAttention(r, policy) +
+      applicationUpdatePolicy(r, policy) +
+      `<nav aria-label="Application sections">${applicationTabs
+        .slice(1)
+        .map(([key, label]) => `<a href="${applicationHref(r.id, key)}">${label}</a>`)
+        .join(
+          '',
+        )}<a class="application-open" href="${applicationHref(r.id)}">Open application page</a></nav>`,
+    footer: applicationActions(r),
+  };
+}
 function applicationPage() {
   const { id, tab } = applicationRoute(),
     r = state.recipe.find((x) => x.id === id);
@@ -169,15 +199,9 @@ function applicationPage() {
     );
   const policy = policyFor(r.id),
     publications = applicationPublications(r.id),
-    builds = applicationUnpublishedBuilds(r.id),
-    primary =
-      currentUser.role === 'viewer'
-        ? ''
-        : tenantId !== 'local'
-          ? button('Deploy to Intune', 'guided-deploy', r.id, 'primary')
-          : recipeBuildAction(r);
+    builds = applicationUnpublishedBuilds(r.id);
   return (
-    `<div class="application-head">${icon(r)}<div><h1>${esc(r.name)}</h1><p>${esc(r.publisher)} · ${esc(r.profileName || 'Default')} · ${esc(r.architecture)} · ${esc(installationContextLabel(r.installContext || 'system'))} · ${esc({ evergreen: 'Evergreen', winget: 'WinGet', github: 'GitHub Releases', manual: 'Manual', custom: 'Custom' }[r.source] || r.source)}</p></div><div class="actions">${currentUser.role !== 'viewer' ? button('Check for updates', 'discover', r.id) : ''}${primary}${applicationMenu(r)}</div></div>` +
+    `<div class="application-head">${applicationIdentity(r)}<div class="actions">${applicationActions(r)}</div></div>` +
     applicationLineStatusMarkup(r.id) +
     `<nav class="package-tabs application-tabs" aria-label="Application sections">${applicationTabs.map(([key, label]) => `<a href="${applicationHref(r.id, key)}" ${key === tab ? 'aria-current="page"' : ''}>${label}${key === 'versions' ? ` <span class="tab-count">${consoleNumber(publications.length + builds.length)}</span>` : ''}</a>`).join('')}</nav>` +
     `<section class="application-tab" data-application-section="${tab}" aria-label="${applicationTabs.find(([key]) => key === tab)[1]}">${{ overview: applicationOverview, versions: () => applicationVersions(publications, builds), assignments: applicationAssignments, devices: applicationDevices, settings: applicationSettings, history: applicationHistory }[tab](r, policy)}</section>`
@@ -461,16 +485,12 @@ function applicationAttentionItems(recipeId, policy) {
       };
     });
 }
-function applicationOverview(r, policy) {
+function applicationFacts(r, meter = false) {
   const version = applicationVersionState(r.id),
     release = state.release.find((x) => x.recipeId === r.id),
     device = applicationDeviceStatus(r.id),
     checked = workspaceRelativeTime(release?.checkedAt),
-    collected = workspaceRelativeTime(device?.collectedAt),
-    items = applicationAttentionItems(r.id, policy),
-    sub = state.subscription.find((x) => x.recipeId === r.id),
-    context = applicationContextInventory(r.id),
-    risk = typeof applicationRiskPanel === 'function' ? applicationRiskPanel(r.id) : '';
+    collected = workspaceRelativeTime(device?.collectedAt);
   const facts = [
     ...(state.tenant?.directoryId && applicationLineStatuses(r.id)?.length
       ? []
@@ -512,13 +532,26 @@ function applicationOverview(r, policy) {
             : 'Local only',
     ],
   ];
+  return `<dl class="application-facts">${facts.map(([label, value, note]) => `<div><dt>${label}</dt><dd>${esc(value)}${meter && label === 'Installations' && Number.isFinite(device?.reporting) && device.reporting > 0 && Number.isFinite(device.installed) ? `<meter class="library-installation-meter" value="${device.installed}" max="${device.reporting}" aria-hidden="true"></meter>` : ''}${note ? `<small>${esc(note)}</small>` : ''}</dd></div>`).join('')}</dl>`;
+}
+function applicationAttention(r, policy) {
+  const items = applicationAttentionItems(r.id, policy);
+  return items.length
+    ? `<section class="panel application-attention"><div class="panel-heading"><h2>Needs attention</h2></div>${attentionItemsMarkup(items, false)}</section>`
+    : '<p class="muted application-attention">Nothing needs attention.</p>';
+}
+function applicationUpdatePolicy(r, policy) {
+  const sub = state.subscription.find((x) => x.recipeId === r.id);
+  return `<section class="panel update-policy-panel"><div class="panel-heading"><h2>Update policy</h2><div class="actions">${currentUser.role !== 'viewer' && sub?.enabled ? button(policy.paused ? 'Resume updates' : 'Pause updates', policy.paused ? 'updates-resume' : 'updates-pause', r.id) : ''}${currentUser.role !== 'viewer' ? button('Change policy', 'update-policy', r.id) : ''}</div></div><p class="policy-current">${policyMarkup(r.id, { applicationDetail: true })}</p>${policyDeploymentsMarkup(r.id, policy)}${currentUser.role !== 'viewer' && state.tenant.directoryId && policy.mode === 'upload' ? button('Configure version transitions', 'profile-transition-policy', r.id) : ''}${policy.paused ? '<p class="notice">Updates are paused. New versions are still found, but nothing is built, uploaded or assigned until you resume.</p>' : ''}</section>`;
+}
+function applicationOverview(r, policy) {
+  const context = applicationContextInventory(r.id),
+    risk = typeof applicationRiskPanel === 'function' ? applicationRiskPanel(r.id) : '';
   return (
-    `<dl class="application-facts">${facts.map(([label, value, note]) => `<div><dt>${label}</dt><dd>${esc(value)}${note ? `<small>${esc(note)}</small>` : ''}</dd></div>`).join('')}</dl>` +
+    applicationFacts(r) +
     `<div class="application-overview-grid"><div class="application-overview-main">` +
-    (items.length
-      ? `<section class="panel application-attention"><div class="panel-heading"><h2>Needs attention</h2></div>${attentionItemsMarkup(items, false)}</section>`
-      : '<p class="muted application-attention">Nothing needs attention.</p>') +
-    `${companionNoticeMarkup(r.id)}${applicationContentStatus(r.id)}<section class="panel update-policy-panel"><div class="panel-heading"><h2>Update policy</h2><div class="actions">${currentUser.role !== 'viewer' && sub?.enabled ? button(policy.paused ? 'Resume updates' : 'Pause updates', policy.paused ? 'updates-resume' : 'updates-pause', r.id) : ''}${currentUser.role !== 'viewer' ? button('Change policy', 'update-policy', r.id) : ''}</div></div><p class="policy-current">${policyMarkup(r.id, { applicationDetail: true })}</p>${policyDeploymentsMarkup(r.id, policy)}${currentUser.role !== 'viewer' && state.tenant.directoryId && policy.mode === 'upload' ? button('Configure version transitions', 'profile-transition-policy', r.id) : ''}${policy.paused ? '<p class="notice">Updates are paused. New versions are still found, but nothing is built, uploaded or assigned until you resume.</p>' : ''}</section></div><section class="panel application-overview-rail"><h2>Application details</h2>` +
+    applicationAttention(r, policy) +
+    `${companionNoticeMarkup(r.id)}${applicationContentStatus(r.id)}${applicationUpdatePolicy(r, policy)}</div><section class="panel application-overview-rail"><h2>Application details</h2>` +
     (context
       ? `<details class="application-secondary"><summary>Installation context in Intune</summary>${context}</details>`
       : '') +
@@ -1009,12 +1042,9 @@ function bindGroupedApplicationHistory(recipeId) {
   }
   sort();
 }
-function bindApplicationPage() {
-  if (!page.startsWith('application/')) return;
-  const { id, tab } = applicationRoute();
-  const inventory = versionsInventory();
+function bindApplicationOverview(id, root = document) {
   for (const link of /** @type {NodeListOf<HTMLAnchorElement>} */ (
-    document.querySelectorAll('[data-line-status-action]')
+    root.querySelectorAll('[data-line-status-action]')
   )) {
     const action = applicationLineStatuses(id)?.[Number(link.dataset.lineStatusAction)]?.action;
     if (
@@ -1030,6 +1060,16 @@ function bindApplicationPage() {
       perform(() => runAttentionAction({ action }));
     };
   }
+  bindAttentionActions(
+    (attentionData.scope === tenantId ? attentionData.items : []).filter((i) => i.recipeId === id),
+    root,
+  );
+}
+function bindApplicationPage() {
+  if (!page.startsWith('application/')) return;
+  const { id, tab } = applicationRoute();
+  const inventory = versionsInventory();
+  bindApplicationOverview(id);
   if (
     tab === 'versions' &&
     state.tenant.directoryId &&
@@ -1052,9 +1092,6 @@ function bindApplicationPage() {
         checkInventory.disabled = false;
       }
     };
-  bindAttentionActions(
-    (attentionData.scope === tenantId ? attentionData.items : []).filter((i) => i.recipeId === id),
-  );
   if (tab === 'overview') {
     if (/[?&]companion=review(&|$)/.test(location.hash)) openRequestedCompanionReview(id);
     else loadApplicationCompanion(id);

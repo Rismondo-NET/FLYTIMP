@@ -2,7 +2,7 @@
 
 [Documentation home](README.md) · [Platform guide](PLATFORM-GUIDE.md) · [Release history](HISTORY.md)
 
-This page describes the checked-in implementation, whose package version is 0.60.5. Working-tree changes can precede a published release. It records feature scope and the kind of evidence needed; it does not certify a particular installed server, application catalogue or customer deployment. Compare your console version with the [0.60.5 release notes](RELEASE-0.60.5.md). The [release history](HISTORY.md) lists what earlier versions changed.
+This page describes the checked-in implementation, whose package version is 0.60.6. Working-tree changes can precede a published release. It records feature scope and the kind of evidence needed; it does not certify a particular installed server, application catalogue or customer deployment. Compare your console version with the [0.60.6 release notes](RELEASE-0.60.6.md). The [release history](HISTORY.md) lists what earlier versions changed.
 
 ## Implemented capabilities
 

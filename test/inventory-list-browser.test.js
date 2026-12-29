@@ -15,7 +15,15 @@ test(
     t.after(() => site.close());
     const browser = await startBrowser(executable);
     t.after(() => browser.close());
+    // The lists below exist only in the browser. The console's regular poll would replace
+    // them with the server's as soon as the test takes longer than its interval.
+    const withoutPoll = (target) =>
+      target.call('Page.addScriptToEvaluateOnNewDocument', {
+        source: `const every = window.setInterval;
+          window.setInterval = (work, ...rest) => work.name === 'pollConsole' ? 0 : every(work, ...rest);`,
+      });
     const page = await (await browser.context()).page();
+    await withoutPoll(page);
     const click = (selector) => page.run((s) => document.querySelector(s).click(), selector);
     const count = () => page.run(() => document.querySelectorAll('[data-application-row]').length);
     await page.size(1440, 900);
@@ -25,6 +33,88 @@ test(
       'the library',
       () => document.querySelector('.library-identity') && consoleDetailReady('readiness'),
     );
+    const point = await page.run(() => {
+      const rect = document.querySelector('.library-identity').getBoundingClientRect();
+      return { x: rect.left + 10, y: rect.top + rect.height / 2 };
+    });
+    for (const type of ['mousePressed', 'mouseReleased'])
+      await page.call('Input.dispatchMouseEvent', {
+        ...point,
+        type,
+        button: 'left',
+        clickCount: 1,
+      });
+    await page.until('name opens overview', () =>
+      document.querySelector('.application-drawer:modal'),
+    );
+    for (const width of [1700, 390, 320]) {
+      await page.size(width, 844);
+      const geometry = async (theme) => {
+        await page.system(theme);
+        return page.run(async () => {
+          await new Promise(requestAnimationFrame);
+          const drawer = document.querySelector('.application-drawer'),
+            body = drawer.querySelector('.inventory-drawer-body');
+          return [
+            drawer.offsetWidth,
+            drawer.scrollWidth - drawer.clientWidth,
+            body.scrollWidth - body.clientWidth,
+            body.clientHeight,
+            drawer.querySelector('footer').getBoundingClientRect().bottom,
+          ];
+        });
+      };
+      const light = await geometry('light');
+      assert.deepEqual(light.slice(0, 3), [Math.min(width, 560), 0, 0]);
+      assert.equal(light[4], 844);
+      assert.deepEqual(await geometry('dark'), light);
+    }
+    await page.run(() => {
+      const button = document.querySelector('.application-drawer [data-action=update-policy]');
+      button.focus();
+      button.click();
+    });
+    await page.until('policy above drawer', () =>
+      document.querySelector('#modal:modal')?.contains(document.activeElement),
+    );
+    await click('#close-modal');
+    await page.until('policy returns focus', () =>
+      document.activeElement.matches('.application-drawer [data-action=update-policy]'),
+    );
+    await click('.application-drawer [data-app-row-menu]');
+    assert.deepEqual(
+      await page.run(() => {
+        const d = document.querySelector('.application-drawer'),
+          body = d.querySelector('.inventory-drawer-body');
+        body.scrollTop = 100;
+        const id = d.querySelector('[data-id]').dataset.id;
+        const action = document.activeElement.dataset.action;
+        state.recipe.find((r) => r.id === id).name = 'Renamed';
+        render();
+        return [
+          d.querySelector('h1').textContent,
+          body.scrollTop,
+          !!d.querySelector(':popover-open'),
+          action === document.activeElement.dataset.action,
+        ];
+      }),
+      ['Renamed', 100, true, true],
+    );
+    await page.press('Escape');
+    await page.run(() => {
+      const id = document.querySelector('.application-drawer [data-id]').dataset.id;
+      state.recipe = state.recipe.filter((r) => r.id !== id);
+      render();
+    });
+    await page.until('removed application', () => !document.querySelector('.application-drawer'));
+    assert.deepEqual(
+      await page.run(() => [
+        document.activeElement.id,
+        document.querySelector('#toast').textContent,
+      ]),
+      ['application-results', 'This application is no longer available.'],
+    );
+    await page.size(1440, 900);
     await page.run(() => {
       const seed = state.recipe[0];
       state.recipe = Array.from({ length: 123 }, (_, i) => ({
@@ -190,6 +280,136 @@ test(
       link.closest('tr').querySelector('.table-column-policy').click();
       return top;
     });
+    const closed = () =>
+      page.until('drawer history restored', () => !document.querySelector('.application-drawer'));
+    const open = () =>
+      page.until('drawer focused', () =>
+        document.querySelector('.application-drawer:modal')?.contains(document.activeElement),
+      );
+    await open();
+    assert.equal(await page.run(() => location.hash), '#catalog');
+    await page.press('Escape');
+    await closed();
+    const checkList = async () =>
+      assert.deepEqual(
+        await page.run(() => {
+          const links = document.querySelectorAll('.library-identity');
+          return [
+            links.length,
+            document.querySelectorAll('.row-select:checked').length,
+            document.activeElement === links[122],
+            links[122].getBoundingClientRect().top,
+          ];
+        }),
+        [123, 123, true, top],
+      );
+    await checkList();
+    assert.ok(
+      await page.run(() => {
+        const link = document.activeElement;
+        const event = new MouseEvent('click', { ctrlKey: true, bubbles: true, cancelable: true });
+        let native;
+        document.addEventListener(
+          'click',
+          (e) => {
+            native = !e.defaultPrevented;
+            e.preventDefault();
+          },
+          { once: true },
+        );
+        link.dispatchEvent(event);
+        return native && !document.querySelector('.application-drawer');
+      }),
+    );
+    // Opening and closing leaves the browser history alone.
+    const steps = await page.run(() => history.length);
+    await page.press('Enter');
+    await open();
+    const mouse = (type, x, clickCount = 1) =>
+      page.call('Input.dispatchMouseEvent', { type, x, y: 450, button: 'left', clickCount });
+    const drawerOpen = () => page.run(() => !!document.querySelector('.application-drawer:modal'));
+    // The second click of a double click, and a selection dragged out, keep it open.
+    await mouse('mousePressed', 400, 2);
+    await mouse('mouseReleased', 400, 2);
+    assert.equal(await drawerOpen(), true);
+    await mouse('mousePressed', 1200);
+    await mouse('mouseMoved', 400);
+    await mouse('mouseReleased', 400);
+    assert.equal(await drawerOpen(), true);
+    await mouse('mousePressed', 400);
+    await mouse('mouseReleased', 400);
+    await closed();
+    await checkList();
+    assert.equal(await page.run(() => history.length), steps);
+    // A new selection opens nothing. It stays when a link is pressed, and must not block it.
+    const [text, name] = await page.run(() => {
+      const row = [...document.querySelectorAll('[data-application-row]')].at(-1),
+        walker = document.createTreeWalker(row.querySelector('.table-column-version'), 4),
+        range = document.createRange();
+      while (walker.nextNode() && !walker.currentNode.data.trim());
+      range.selectNodeContents(walker.currentNode);
+      return [range, row.querySelector('.library-identity strong')].map((target) => {
+        const { left, right, top, height } = target.getBoundingClientRect();
+        return { left: left + 1, right: right - 1, y: top + height / 2 };
+      });
+    });
+    const at = (type, x, y) =>
+      page.call('Input.dispatchMouseEvent', {
+        type,
+        x,
+        y,
+        button: 'left',
+        buttons: type === 'mouseReleased' ? 0 : 1,
+        clickCount: 1,
+      });
+    await at('mousePressed', text.left, text.y);
+    await at('mouseMoved', (text.left + text.right) / 2, text.y);
+    await at('mouseMoved', text.right, text.y);
+    await at('mouseReleased', text.right, text.y);
+    assert.equal(await page.run(() => getSelection().type), 'Range');
+    assert.equal(await drawerOpen(), false);
+    await at('mousePressed', name.left + 2, name.y);
+    await at('mouseReleased', name.left + 2, name.y);
+    await open();
+    await page.run(() => getSelection().removeAllRanges());
+    await page.press('Escape');
+    await closed();
+    await checkList();
+    // Another opening replaces the first; an action that changes the address closes it.
+    assert.equal(
+      await page.run(() => {
+        const links = document.querySelectorAll('.library-identity');
+        links[0].click();
+        links[122].click();
+        return document.querySelectorAll('.application-drawer').length;
+      }),
+      1,
+    );
+    await open();
+    await page.run(() => {
+      location.hash = document.querySelector('.application-open').getAttribute('href');
+    });
+    await page.until('page by action', () => !document.querySelector('.library-table'));
+    assert.equal(await page.run(() => !!document.querySelector('.application-drawer')), false);
+    await page.run(() => history.back());
+    await page.until(
+      'list after action',
+      (top) =>
+        Math.abs(
+          ([...document.querySelectorAll('.library-identity')].at(-1)?.getBoundingClientRect()
+            .top ?? -1) - top,
+        ) < 2,
+      top,
+    );
+    await checkList();
+    await page.press('Enter');
+    await open();
+    await click('.application-drawer [aria-label="Close"]');
+    await closed();
+    await checkList();
+    await page.press('Enter');
+    await open();
+    await click('.application-open');
     await page.until(
       'application detail',
       () => location.hash.startsWith('#application/') && !document.querySelector('.library-table'),
@@ -474,6 +694,9 @@ test(
     await settle();
     assert.deepEqual(await position(), before);
     await page.run(() => document.querySelectorAll('.library-identity')[110].click());
+    await open();
+    assert.deepEqual(await position(), before);
+    await click('.application-open');
     await page.until('mobile detail', () => !document.querySelector('.library-table'));
     await page.run(() => history.back());
     await page.until(
@@ -483,7 +706,10 @@ test(
     await settle();
     assert.deepEqual(await position(), before);
     await click('#bulk-all');
+    await click('.library-identity');
+    await open();
     await page.run(() => switchCustomer('south', 'catalog'));
+    await closed();
     await page.until(
       'customer change',
       () => tenantId === 'south' && document.querySelector('#application-results'),
@@ -492,6 +718,7 @@ test(
     assert.equal(await page.run(() => applicationSelection.size), 0);
     assert.deepEqual(page.errors, []);
     const viewer = await (await browser.context()).page();
+    await withoutPoll(viewer);
     await site.signIn(viewer, 'viewer');
     await site.open(viewer, 'catalog?workspace=north');
     await viewer.until('viewer library', () => document.querySelector('.library-identity'));
@@ -504,6 +731,28 @@ test(
       ),
       0,
     );
+    await viewer.run(() => document.querySelector('.library-identity').click());
+    assert.equal(
+      await viewer.run(
+        () =>
+          document.querySelectorAll(
+            '.application-drawer [data-action],.application-drawer [data-app-row-menu],.application-drawer [data-attention-index],.application-drawer [data-line-status-action]',
+          ).length,
+      ),
+      0,
+    );
+    await viewer.run(() => {
+      currentUser = { ...currentUser, user: 'another-viewer' };
+      render();
+    });
+    await viewer.until(
+      'changing user clears drawer',
+      () => !document.querySelector('.application-drawer'),
+    );
+    await viewer.run(() => {
+      currentUser = { ...currentUser, user: 'viewer' };
+      render();
+    });
     const folder = tempDir('application-download-');
     await viewer.call('Page.setDownloadBehavior', { behavior: 'allow', downloadPath: folder });
     await viewer.size(390, 844);

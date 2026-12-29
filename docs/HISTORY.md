@@ -8,8 +8,9 @@ Older releases use earlier product names. Compatibility contracts retain their o
 
 ## Release notes
 
-The package currently declares 0.60.5. Releases are listed newest first.
+The package currently declares 0.60.6. Releases are listed newest first.
 
+- [FLYTIMP 0.60.6](RELEASE-0.60.6.md): a new Applications list with columns, an overview beside it and CSV export, vendor release lists as a source and automatic builds that continue after an interruption, with no packaging or build key change.
 - [FLYTIMP 0.60.5](RELEASE-0.60.5.md)  dialogs that report refused changes and keep your entries, warnings that survive a pause, passwords hidden in error texts and a new sign-in picture, with no packaging or build key change.
 - [FLYTIMP 0.60.4](RELEASE-0.60.4.md)  a setup that checks the server first, alerts that survive long outages, clean removal and an offline demo, with no packaging or build key change.
 - [FLYTIMP 0.60.3](RELEASE-0.60.3.md)  app reports that keep unsaved entries when a collection ends, with no packaging or build key change.
