@@ -1,0 +1,2218 @@
+/* Shared console roles. Domain layouts follow these foundations. */
+::selection {
+  color: var(--selected-ink);
+  background: var(--selected-surface);
+}
+:root {
+  scrollbar-color: var(--control-line) var(--paper);
+}
+:where(.shell, dialog) :is(input, textarea) {
+  caret-color: var(--ink);
+}
+:where(.shell, dialog) :is(.panel, .ux-section, .field-grid, .toolbar) {
+  min-width: 0;
+}
+:where(.shell, dialog) :is(.panel-title, .panel-heading) {
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+:where(.shell, dialog) :is(.panel-title, .panel-heading) :is(h2, h3) {
+  margin: 0;
+}
+/* Use .panel-title-copy for the heading and description, with an .actions sibling
+   for status and controls. Both groups fit on their own line at compact widths. */
+:is(.panel-title, .panel-heading) > .panel-title-copy {
+  flex: 1 1 24rem;
+  min-width: 0;
+}
+:is(.panel-title, .panel-heading) > .actions {
+  margin-inline-start: auto;
+  justify-content: flex-end;
+}
+.panel-title-copy p {
+  margin: var(--space-1) 0 0;
+  color: var(--muted);
+}
+:where(.shell, dialog) :is(.panel > p, .panel-title-copy p, .page-title p, .ux-details > p),
+dialog #modal-body > p {
+  max-width: var(--measure);
+  line-height: var(--leading-body);
+}
+.shell :is(.panel-title, .panel-heading) {
+  margin-bottom: var(--space-4);
+}
+:where(.shell, dialog) .actions {
+  gap: var(--space-2);
+}
+:where(.shell, dialog) :is(.actions > button, .actions > .button) {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.page-title > :first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.page-title > .page-title-actions {
+  flex: 0 1 auto;
+  max-width: 60%;
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+}
+.page-title-actions:empty {
+  display: none;
+}
+
+/* Section navigation and the tabs within a page use an underline. */
+.shell
+  .workspace
+  :is(nav, div):is(.section-tabs, .application-tabs, .package-tabs, .retention-tabs) {
+  display: flex;
+  flex-direction: row;
+  gap: var(--space-6);
+  margin: 0 0 var(--space-6);
+  padding: 0;
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.shell
+  .workspace
+  :is(nav, div):is(.application-tabs, .package-tabs, .retention-tabs):not(.retention-tabpanel *) {
+  /* The first tab's padding leaves room for focus. Start the rule at the text edge. */
+  margin-inline-start: calc(-1 * var(--space-2));
+  border-bottom-color: transparent;
+  background: linear-gradient(var(--line), var(--line)) right bottom / calc(100% - var(--space-2))
+    1px no-repeat border-box;
+}
+.shell :is(.section-tabs, .application-tabs, .package-tabs, .retention-tabs) > :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: none;
+  min-height: var(--control-height);
+  padding: var(--space-2) var(--space-2);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--type-body);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-control);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.shell
+  :is(.section-tabs, .application-tabs, .package-tabs, .retention-tabs)
+  > :is(a, button):hover:not(:disabled) {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.shell
+  :is(.section-tabs, .application-tabs, .package-tabs, .retention-tabs)
+  > :is([aria-current='page'], [aria-selected='true']) {
+  color: var(--ink);
+  box-shadow: inset 0 -2px var(--accent-indicator);
+}
+.shell
+  .workspace
+  :is(nav, div):is(.application-tabs, .package-tabs, .retention-tabs):not(.retention-tabpanel *)
+  > :first-child:is([aria-current='page'], [aria-selected='true']) {
+  box-shadow: none;
+  background: linear-gradient(var(--accent-indicator), var(--accent-indicator)) right bottom /
+    calc(100% - var(--space-2)) 2px no-repeat;
+}
+.shell .section-tabs > a:hover {
+  background: var(--hover);
+}
+/* Top-level cards share the same elevation in dark appearance. */
+:root:not([data-theme='light'])
+  :is(
+    .attention-panel,
+    .intune-toolbar,
+    .library-toolbar,
+    .library-surface,
+    .source-product,
+    .catalogue-list-wrap,
+    .risk-triage,
+    .risk-feed-content,
+    .risk-feed-notice,
+    .package-data.package-panel,
+    .application-content-status,
+    .application-setting-danger,
+    .catalogue-summary,
+    .desired-field,
+    .github-preview,
+    .information-note,
+    .inventory-missing,
+    .platform-update-step-panel,
+    .report-confidence,
+    .report-counts,
+    .report-operation,
+    .retention-summary,
+    .risk-evidence-context,
+    .registration-coverage,
+    .settings-card,
+    .storage-projection,
+    .ux-load-error
+  ) {
+  box-shadow: var(--card-shadow);
+}
+/* Shared segment and option states keep the selection visible on every surface. */
+:root:not([data-theme='light']) :is(.segmented, .catalogue-view, .retention-rule-choice) {
+  border-color: var(--control-line);
+}
+@media (forced-colors: none) {
+  .segmented button + button {
+    border-inline-start: 1px solid transparent;
+    padding-inline-start: calc(var(--space-3) - 1px);
+  }
+  :root:not([data-theme='light']) .segmented button + button {
+    border-inline-start-color: var(--control-line);
+  }
+  :where(:root:not([data-theme='light']))
+    :is(.segmented, .catalogue-view, .retention-rule-choice)
+    button[aria-pressed='true'] {
+    background: var(--selected-surface);
+    color: var(--ink);
+    box-shadow: inset 0 -2px var(--ink);
+  }
+  /* These buttons have a gap and round corners, so an even ring marks the selection. */
+  :root:not([data-theme='light']) .catalogue-view button[aria-pressed='true'] {
+    box-shadow: inset 0 0 0 1px var(--ink);
+  }
+}
+:root:not([data-theme='light'])
+  :is(.purpose-option, .purpose-options label, .policy-option, .retention-version-chips label) {
+  border-color: var(--control-line);
+}
+:root:not([data-theme='light']) .picker-options label {
+  border-block-end-color: var(--control-line);
+}
+:root:not([data-theme='light'])
+  :is(
+    .purpose-option,
+    .purpose-options label,
+    .policy-option,
+    .companion-option,
+    .picker-options label,
+    .retention-version-chips label,
+    .source-product
+  ):has(input:checked) {
+  border-color: var(--ink);
+  background: var(--selected-surface);
+  box-shadow: none;
+}
+:root:not([data-theme='light']) .dependency-option {
+  border-block-start-color: var(--control-line);
+}
+:root:not([data-theme='light']) .dependency-option:has(> label input:checked) {
+  background: var(--selected-surface);
+}
+@media (forced-colors: active) {
+  :is(.segmented, .catalogue-view, .retention-rule-choice) button[aria-pressed='true'] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+    box-shadow: none;
+  }
+  :root :is(.segmented, .catalogue-view, .retention-rule-choice) button:focus-visible {
+    outline: 2px dashed Highlight;
+    outline-offset: -4px;
+  }
+  :is(.segmented, .catalogue-view, .retention-rule-choice)
+    button[aria-pressed='true']:focus-visible {
+    outline-color: HighlightText;
+  }
+  :where(
+    [aria-pressed='true'],
+    [aria-selected='true'],
+    :is(a, button, [role='tab'])[aria-current='page'],
+    :is(
+      .purpose-option,
+      .purpose-options label,
+      .policy-option,
+      .companion-option,
+      .picker-options label,
+      .dependency-option,
+      .retention-version-chips label,
+      .source-product
+    ):has(input:checked)
+  ):not(:focus-visible, :has(:focus-visible)) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  :is(.shell, dialog)
+    :is(
+      .section-tabs,
+      .application-tabs,
+      .package-tabs,
+      .retention-tabs,
+      .report-tabs,
+      .wizard-steps,
+      .ring-stage-tabs,
+      .fleet-board-tabs
+    )
+    > :is(a, button):is([aria-current='page'], [aria-selected='true']) {
+    border-block-end: 2px solid Highlight;
+  }
+  :root
+    :is(.shell, dialog)
+    :is(.job-status-filters, .storage-facets, .risk-triage)
+    button[aria-pressed='true'] {
+    border-block-end: 2px solid Highlight;
+  }
+  /* Steppers mark the current step on the <li>; give its badge the system highlight. */
+  :root .guided-deployment .flow-stepper [aria-current='step'] span,
+  :root .setup-steps [aria-current='step'] .setup-step-number {
+    border: 2px solid Highlight;
+    color: Highlight;
+  }
+  :root .platform-update-steps [aria-current='step'] {
+    border-top-color: Highlight;
+  }
+}
+.shell
+  :is(.section-tabs, .application-tabs, .package-tabs, .retention-tabs)
+  > :is(a, button):focus-visible {
+  outline-offset: -2px;
+  border-radius: var(--radius);
+}
+.shell :is(.section-tabs, .application-tabs, .package-tabs, .retention-tabs) .tab-count {
+  color: var(--muted);
+  font-size: var(--type-metadata);
+  font-variant-numeric: tabular-nums;
+}
+/* Keep the same disabled appearance under the pointer in both themes. */
+:is(.shell, dialog) :is(button:disabled, .secondary[aria-disabled='true']) {
+  background: transparent;
+  border-color: transparent;
+  cursor: not-allowed;
+  opacity: var(--disabled-opacity);
+  box-shadow: none;
+  text-decoration: none;
+  transform: none;
+}
+:is(.shell, dialog)
+  :is(button:disabled, .secondary[aria-disabled='true']):not(
+    :where(
+      .subtle,
+      .quiet-action,
+      .link-button,
+      .platform-update-refresh,
+      .catalogue-text-button,
+      .assignment-status-toolbar > button,
+      .row-menu button,
+      .row-menu-trigger,
+      .table-link,
+      .table-sort,
+      .report-app-link,
+      .report-sort-heading,
+      .flow-job-link,
+      .risk-evidence-link,
+      .dialog-close,
+      .activity-row-toggle
+    )
+  ) {
+  background: var(--raised);
+  border-color: var(--line);
+  color: var(--muted);
+}
+:where(.shell, dialog) progress,
+.setup-rail progress {
+  accent-color: var(--accent-indicator);
+}
+:where(:root:not([data-theme='light'])) :where(.shell, dialog) progress,
+:where(:root:not([data-theme='light'])) .setup-rail progress {
+  accent-color: var(--info);
+}
+.setup-steps .setup-step-number {
+  border-color: var(--control-line);
+}
+/* The current step is a ring, not a fill: a fill reads as done. */
+.setup-steps [aria-current='step'] .setup-step-number {
+  border: 2px solid var(--accent-indicator);
+  color: var(--ink);
+}
+:where(.shell, dialog) fieldset > legend {
+  font-size: var(--type-body);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-control);
+}
+:where(.shell, dialog) :is(label, legend, .panel-title, .panel-heading) {
+  overflow-wrap: anywhere;
+}
+.shell > aside {
+  color-scheme: dark;
+  --ink: var(--brand-white);
+  --muted: var(--sidebar-dark-muted);
+  --paper: var(--brand-graphite);
+  --control: var(--sidebar-dark-control);
+  --raised: var(--sidebar-dark-raised);
+  --line: var(--sidebar-dark-line);
+  --control-line: var(--sidebar-dark-control-line);
+  --hover: var(--sidebar-dark-hover);
+  --nav-selected: var(--sidebar-dark-selected);
+  --nav-selected-ink: var(--brand-white);
+  --logo-ink: var(--brand-white);
+  --logo-accent: var(--brand-lime);
+  --focus: var(--brand-lime);
+  --accent-indicator: var(--brand-lime);
+  --link: var(--sidebar-dark-link);
+  --success: var(--sidebar-dark-success);
+  --positive-dot: var(--sidebar-dark-success);
+  --green: var(--success);
+  --red: var(--sidebar-dark-red);
+  --orange: var(--sidebar-dark-orange);
+  --info: var(--sidebar-dark-info);
+  background-color: var(--paper);
+  background-image: var(--sidebar-gradient);
+  color: var(--ink);
+  scrollbar-color: var(--control-line) var(--paper);
+}
+:root:not([data-theme='light']) .shell > aside {
+  --paper: var(--side);
+  --nav-selected-ink: var(--sidebar-dark-selected-ink);
+  --positive-dot: var(--brand-lime);
+}
+:root:not([data-theme='light']) .shell > aside .sidebar-footer {
+  color: var(--sidebar-dark-quiet);
+}
+.shell > aside .sidebar-footer {
+  color: var(--muted);
+}
+.sidebar-version {
+  font-variant-numeric: tabular-nums;
+}
+.workspace-breadcrumb {
+  container-type: inline-size;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  padding-inline-start: var(--space-4);
+  border-inline-start: 1px solid var(--line);
+  overflow: hidden;
+  white-space: nowrap;
+}
+#customer-picker {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  /* The customer name gives way first; the page name shortens once only this width is left. */
+  flex: 0 9999 auto;
+  min-width: min(8rem, 100%);
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius);
+  font-weight: var(--weight-medium);
+  outline-offset: -2px;
+}
+#customer-picker:is(:hover:not(:disabled), [aria-expanded='true']) {
+  background: var(--hover);
+}
+#customer-picker[aria-expanded='true'] .activity-icon {
+  transform: rotate(180deg);
+}
+#customer-picker .activity-icon {
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+}
+#customer-name {
+  flex: 1;
+  min-width: 0;
+  max-width: 16rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#workspace-page-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.workspace-breadcrumb:has(#workspace-page-name:empty) .divider {
+  display: none;
+}
+/* The name of an application needs the room more than the link to the list, which is in the menu. */
+@container (max-width: 300px) {
+  .workspace-breadcrumb > :is(#workspace-page-parent, .parent-divider) {
+    display: none;
+  }
+}
+.page-title h1,
+.application-head h1 {
+  font-size: var(--type-page);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-title);
+}
+.panel-title h2,
+.package-panel .panel-title h2,
+.panel-heading h2,
+.attention-toolbar h2,
+.settings-intro h2,
+.shell .panel > h2,
+.shell .panel > h3,
+.settings-columns .psadt-branding h3,
+.application-secondary > .panel h2,
+.setup-panel > h2:first-child {
+  font-size: var(--type-section);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-title);
+}
+.page-title p,
+.activity-heading p,
+.activity-heading a,
+.activity-empty,
+.activity-more,
+.activity-message,
+.policy-dialog-heading p {
+  font-size: var(--type-supporting);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-body);
+}
+.publisher-comparison table {
+  width: 100%;
+  table-layout: fixed;
+}
+.publisher-identity-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+.publisher-identity-hint p {
+  flex: 1 1 320px;
+  max-width: none;
+  margin: 0;
+}
+.publisher-identity {
+  white-space: break-spaces;
+  overflow-wrap: anywhere;
+}
+.publisher-comparison th,
+.publisher-comparison td {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  vertical-align: top;
+}
+.publisher-comparison th:first-child {
+  width: 24%;
+}
+.publisher-comparison button {
+  margin-top: var(--space-3);
+}
+.activity-row-detail .publisher-comparison {
+  margin: var(--space-3) 0 0 32px;
+}
+.activity-row-detail .publisher-comparison h3 {
+  padding: 0;
+}
+.activity-row-detail .publisher-comparison th,
+.activity-row-detail .publisher-comparison td {
+  padding: var(--space-1);
+  font-size: var(--type-supporting);
+}
+nav[aria-label='Main navigation'] a,
+nav[aria-label='Main navigation'] .nav-label,
+.jobs-launcher {
+  font-size: var(--type-body);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-control);
+}
+.jobs-launcher {
+  min-height: var(--control-height);
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+}
+.actions > button,
+.actions > .button,
+.toolbar > button,
+.dialog-footer > button,
+.policy-dialog-actions > button,
+.report-footer button {
+  font-size: var(--type-body);
+  line-height: var(--leading-control);
+  min-height: var(--control-height);
+}
+:where(.shell, dialog) :is(input:not([type='checkbox']):not([type='radio']), select) {
+  font-size: var(--type-body);
+  line-height: var(--leading-control);
+  min-height: var(--control-height);
+}
+:where(.shell, dialog) :is(.toolbar label, .field-grid label, .group-picker label),
+.wizard-panel label {
+  font-size: var(--type-supporting);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-body);
+}
+:where(.shell, dialog) :is(label small, td small, .app-detail small, .error-text),
+.activity-row small,
+.activity-footer button,
+.report-heading h2 .report-version,
+.policy-save-feedback,
+.customer-prerequisites :is(p, li) {
+  font-size: var(--type-supporting);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-body);
+}
+.report-head-status,
+.report-heading .report-kicker,
+.metric .label,
+.metric small,
+.activity-count,
+nav[aria-label='Main navigation'] .nav-count {
+  font-size: var(--type-metadata);
+}
+:where(.shell, dialog) .field-grid,
+.wizard-panel .field-grid,
+.direct-assignment .field-grid,
+.ring-dialog .field-grid {
+  gap: var(--space-4) var(--space-6);
+}
+/* Native dialogs include the temporary confirmation dialog created by confirmAction(). */
+dialog {
+  padding: var(--overlay-inset);
+  border-radius: var(--card-radius);
+  box-shadow: var(--overlay-shadow);
+}
+:root[data-theme='light'] dialog {
+  box-shadow: var(--overlay-shadow);
+}
+dialog.application-dialog,
+dialog:has(.guided-deployment),
+dialog:has(.direct-assignment),
+dialog:has(.inheritance-panel) {
+  padding: var(--overlay-inset);
+}
+dialog.report-dialog,
+dialog:has(.update-policy-dialog) {
+  padding: 0;
+}
+dialog h2,
+dialog .report-heading h2,
+dialog .policy-dialog-heading h2 {
+  font-size: var(--type-overlay);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-title);
+}
+dialog h2 {
+  padding-inline-end: calc(var(--control-height) + var(--space-2));
+}
+dialog :is(.group-list, .picker-options) {
+  max-height: none;
+  overflow: visible;
+}
+dialog h3,
+dialog .panel-title h2,
+dialog .panel-heading h2,
+dialog .policy-configuration h3,
+.wizard-panel > h3,
+.report-tab > h3 {
+  font-size: var(--type-section);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-title);
+}
+.application-dialog #modal-body > h2,
+.guided-deployment > h2,
+.direct-assignment > h2,
+.inheritance-panel > h2,
+.github-tracker > h2 {
+  margin-block: 0 var(--space-2);
+}
+.dialog-footer,
+.guided-deployment .dialog-footer,
+.direct-assignment .dialog-footer,
+.inheritance-panel .dialog-footer,
+.ring-dialog .dialog-footer,
+#github-track-form > .dialog-footer {
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+}
+.report-heading,
+.policy-dialog-heading {
+  padding: var(--overlay-inset);
+  padding-inline-end: calc(var(--overlay-inset) + var(--control-height) + var(--space-2));
+}
+dialog .report-heading h2 {
+  padding: 0;
+  margin-bottom: var(--space-2);
+}
+.policy-dialog-heading h2 {
+  margin-bottom: var(--space-2);
+}
+.report-tabs {
+  padding-inline: var(--overlay-inset);
+  gap: var(--space-6);
+}
+.report-tab,
+.policy-dialog-body {
+  padding: var(--overlay-inset);
+}
+.policy-dialog-footer,
+.report-footer {
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-4) var(--overlay-inset);
+}
+.policy-dialog-actions,
+.report-footer > .actions {
+  gap: var(--space-2);
+}
+/* Align the contents of the Jobs drawer with the heading and card text. */
+#activity-content {
+  --activity-item-inset: var(--space-2);
+  --activity-attention-indent: 28px;
+}
+.activity-task strong {
+  font-size: var(--type-body);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-control);
+}
+.activity-row {
+  padding-block: var(--space-4);
+}
+.activity-attention-card {
+  margin: var(--space-3) 0 0;
+  padding: var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--red) 35%, transparent);
+  border-radius: var(--card-radius);
+  background: transparent;
+}
+#activity-content
+  :is(
+    .activity-empty,
+    .activity-group > h3,
+    .activity-recent > summary,
+    .activity-row:not(.activity-attention-card)
+  ) {
+  padding-inline: var(--activity-item-inset);
+}
+#activity-content .activity-row.selected:not(.activity-attention-card) {
+  background: var(--selected-surface);
+  border: 0;
+  border-radius: var(--radius);
+}
+@media (forced-colors: active) {
+  #activity-content .activity-row.selected:not(.activity-attention-card) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+#activity-content
+  .activity-attention-card
+  :is(.activity-message, .activity-row-actions, .job-cause, .job-next) {
+  margin-inline-start: var(--activity-attention-indent);
+}
+.activity-attention-card button {
+  min-height: 32px;
+  font-size: var(--type-supporting);
+}
+@media (pointer: coarse) {
+  .activity-attention-card button {
+    min-height: 44px;
+  }
+}
+/* Overview prioritizes decisions; execution details remain in Jobs. */
+.home-attention .attention-toolbar {
+  padding: var(--space-3) var(--space-4);
+}
+.home-attention-actions {
+  margin-inline-start: auto;
+}
+.home-worklist {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.home-worklist-row {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr) auto auto;
+  align-items: start;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--line-soft);
+}
+.home-worklist-row:last-child {
+  border-bottom: 0;
+}
+.home-worklist-row > .status-chip {
+  grid-column: 1;
+  justify-self: start;
+}
+.home-worklist-body {
+  grid-column: 2;
+  min-width: 0;
+}
+.home-worklist-title {
+  font-size: var(--type-body);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-control);
+  overflow-wrap: anywhere;
+}
+.home-worklist-context,
+.home-worklist-wait,
+.home-worklist-detail {
+  color: var(--muted);
+  font-size: var(--type-supporting);
+  line-height: var(--leading-body);
+}
+.home-worklist-context {
+  margin: var(--space-1) 0 0;
+  overflow-wrap: anywhere;
+}
+.home-worklist-wait {
+  grid-column: 3;
+  font-variant-numeric: tabular-nums;
+}
+.home-worklist-row > button {
+  grid-column: 4;
+  font-size: var(--type-supporting);
+  min-height: var(--control-height);
+  max-width: 26ch;
+  overflow-wrap: anywhere;
+}
+.home-worklist-detail {
+  margin-top: var(--space-1);
+}
+.home-worklist-detail > summary {
+  width: fit-content;
+  color: var(--link);
+  cursor: pointer;
+}
+.home-worklist-detail p {
+  margin: var(--space-2) 0 0;
+  max-width: var(--measure);
+  overflow-wrap: anywhere;
+}
+.home-worklist-more {
+  border-top: 1px solid var(--line-soft);
+}
+.home-worklist-more > summary {
+  padding: var(--space-3) var(--space-4);
+  color: var(--link);
+  font-size: var(--type-supporting);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+.home-jobs-entry {
+  font-size: var(--type-supporting);
+}
+.home-jobs-entry :is(button, a) {
+  font-size: inherit;
+  font-weight: var(--weight-regular);
+}
+.console-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--space-3);
+  margin-block: var(--space-4);
+}
+.console-figure {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: var(--space-4);
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
+  gap: var(--space-1);
+}
+a.console-figure {
+  border-color: var(--control-line);
+}
+a.console-figure:hover {
+  background: var(--hover);
+  border-color: var(--muted);
+  text-decoration: none;
+}
+.console-figure :is(.console-figure-label, small) {
+  color: var(--muted);
+  font-size: var(--type-supporting);
+  line-height: var(--leading-body);
+}
+.console-figure-value {
+  font-size: var(--type-page);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-title);
+  font-variant-numeric: tabular-nums;
+}
+.console-figure-value.warning {
+  color: var(--orange);
+}
+dialog .dialog-close,
+.report-dialog .dialog-close,
+.activity-heading #activity-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height);
+  height: var(--control-height);
+  min-width: var(--control-height);
+  min-height: var(--control-height);
+  flex: none;
+  padding: 0;
+  line-height: 1;
+  border-radius: var(--radius);
+}
+dialog .dialog-close,
+.report-dialog .dialog-close {
+  top: var(--space-4);
+  right: var(--space-4);
+}
+dialog .dialog-close svg,
+.activity-heading #activity-close svg,
+.jobs-launcher > .activity-icon {
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+@media (max-width: 700px) {
+  :root {
+    --overlay-inset: var(--space-5);
+  }
+  :where(.shell, dialog) :is(input:not([type='checkbox']):not([type='radio']), select) {
+    font-size: max(1rem, 16px);
+  }
+  .dialog-footer {
+    flex-wrap: wrap;
+  }
+  .page-title > .page-title-actions {
+    max-width: 100%;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+  .policy-dialog-heading,
+  .policy-dialog-body,
+  .report-heading,
+  .report-tab {
+    padding: var(--overlay-inset);
+  }
+  .policy-dialog-heading,
+  .report-heading {
+    padding-inline-end: calc(var(--overlay-inset) + var(--control-height) + var(--space-2));
+  }
+  .home-worklist-row {
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+  }
+  .home-worklist-row > .status-chip,
+  .home-worklist-body {
+    grid-row: 1;
+    align-self: start;
+  }
+  .home-worklist-wait {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .home-worklist-row > button {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: start;
+  }
+}
+@container jobs-workspace (max-width: 540px) {
+  .page-title:has(> .page-title-actions) {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .page-title > .page-title-actions {
+    max-width: 100%;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+}
+@container jobs-workspace (max-width: 700px) {
+  .home-worklist-row {
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+  }
+  .home-worklist-row > .status-chip,
+  .home-worklist-body {
+    grid-row: 1;
+    align-self: start;
+  }
+  .home-worklist-wait {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .home-worklist-row > button {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: start;
+  }
+}
+@media (max-width: 600px) {
+  .direct-assignment .field-grid,
+  .ring-dialog .field-grid {
+    gap: 0;
+  }
+}
+@media (pointer: coarse) {
+  dialog .dialog-close,
+  .report-dialog .dialog-close,
+  .activity-heading #activity-close {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+/* Native file controls share the ordinary button palette in both themes. */
+::file-selector-button {
+  font-family: inherit;
+  font-size: var(--type-body);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-control);
+  min-height: var(--control-height);
+  margin-inline-end: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius);
+  background: var(--control);
+  color: var(--ink);
+  cursor: pointer;
+}
+input:not(:disabled)::file-selector-button:hover {
+  background: var(--hover);
+  border-color: var(--info);
+}
+input:disabled::file-selector-button {
+  cursor: not-allowed;
+}
+
+/* Shared console chrome: empty lists, card and table frames, section tabs and row actions.
+   Rules start with :root so they win over page stylesheets of equal specificity that load later. */
+
+/* One empty-list design. In a card the empty title is body size, so the card
+   title stays the only 16 px line; outside a card the empty state is a normal card. */
+:root .shell .panel .empty strong {
+  font-size: var(--type-body);
+  font-weight: var(--weight-semibold);
+}
+:root .shell .empty {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 24px;
+}
+:root .shell .panel .empty {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: var(--space-4) 0 var(--space-2);
+}
+
+/* A table inside a card keeps its header band but not a second rounded frame. */
+:root #main .panel > :is(.table-wrap, .table-scroll) {
+  border: 0;
+  border-radius: 0;
+}
+/* A card that holds nothing but a table lets the table fill it edge to edge, like Applications. */
+:root #main .panel:has(> :is(.table-wrap, .table-scroll):only-child) {
+  padding: 0;
+  overflow: hidden;
+}
+:root
+  #main
+  .panel:has(> :is(.table-wrap, .table-scroll):only-child)
+  > :is(.table-wrap, .table-scroll) {
+  margin: 0;
+}
+:root #main .panel:has(> :is(.table-wrap, .table-scroll):only-child) tr > :first-child {
+  padding-left: 24px;
+}
+:root #main .panel:has(> :is(.table-wrap, .table-scroll):only-child) tr > :last-child {
+  padding-right: 24px;
+}
+
+/* A one-sentence page description fits on one line at 1700 px, and a description
+   that still wraps never leaves one word alone. Long help text keeps the 75ch reading width. */
+:root :where(.shell) .page-title p {
+  max-width: min(100%, 150ch);
+  text-wrap: pretty;
+}
+:root :where(.shell) :is(.panel > p, .panel-title-copy p) {
+  max-width: 110ch;
+  text-wrap: pretty;
+}
+
+/* The last row of a table has no bottom rule under any cell, including row headers. */
+:root .shell tbody tr:last-child > th {
+  border-bottom: 0;
+}
+
+/* Every card title row has the height of a control, with or without a button. */
+:root .shell :is(.panel-title, .panel-heading) {
+  min-height: var(--control-height);
+  align-items: center;
+}
+
+/* Checkboxes and radio buttons are 20 px everywhere, the smallest size that is easy to hit. */
+:root :is(.shell, dialog) input:is([type='checkbox'], [type='radio']) {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--ink);
+}
+:root
+  :is(.shell, dialog)
+  :is(.intune-apps-table, .library-table, .catalogue-results, .source-product)
+  input[type='checkbox'] {
+  accent-color: var(--accent-indicator);
+}
+
+/* The section tabs are one underline bar in both appearances, and second-level tabs are never
+   heavier than the first level. */
+:root .shell .workspace nav.section-tabs {
+  width: 100%;
+  max-width: 100%;
+  gap: var(--space-1);
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+}
+:root .shell .section-tabs > a {
+  padding-inline: 14px;
+  border-radius: 0;
+  font-weight: var(--weight-regular);
+}
+:root .shell .section-tabs > a[aria-current='page'] {
+  background: transparent;
+  font-weight: var(--weight-semibold);
+}
+:root .shell :is(.application-tabs, .package-tabs, .retention-tabs) > :is(a, button) {
+  font-weight: var(--weight-regular);
+}
+:root
+  .shell
+  :is(.application-tabs, .package-tabs, .retention-tabs)
+  > :is([aria-current='page'], [aria-selected='true']) {
+  font-weight: var(--weight-semibold);
+}
+
+/* File locations: the three paths and the note sit on one full-width card. */
+:root .shell .file-locations-panel {
+  grid-column: 1 / -1;
+}
+
+/* Card inside a card: a table wrapper that is itself a panel loses its own inset and fill. */
+:root #main .panel > .panel:is(.table-wrap, .table-scroll) {
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* The primary action keeps the trailing edge; "Checked … · Refresh" sits before it. */
+:root .shell .page-title-actions > .storage-checked {
+  order: -1;
+}
+
+/* Tables one level deeper (Installed software, Risk insight): no second frame either. */
+:root #main .panel > #software-results > .table-scroll,
+:root #main .panel > #risk-results > .risk-table,
+:root #main .panel > #risk-results > .risk-mappings > .risk-mappings-table {
+  border: 0;
+  border-radius: 0;
+}
+
+/* The visible action of a table row is the same quiet text action in every table (it used to be
+   outlined, bold ink or link blue depending on the page). No inline padding, so the label lines up
+   with the "Actions" heading whichever way the column is aligned; each button keeps its own height,
+   so no row changes height. The binding matrix cells are status cells, not row actions, and keep
+   their own design; items inside a row menu (a popover in the same cell) are excluded too. */
+:root
+  #main
+  table:not(.binding-readiness-matrix)
+  > tbody
+  > tr
+  > td:last-child:not([colspan], :first-child)
+  :is(button, a.button):not(
+    .primary,
+    .row-menu-trigger,
+    .link-button,
+    .table-link,
+    .table-sort,
+    .catalogue-row-action,
+    [popover] *
+  ) {
+  padding-inline: 0;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--link);
+  font-size: var(--type-body);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+}
+:root
+  #main
+  table:not(.binding-readiness-matrix)
+  > tbody
+  > tr
+  > td:last-child:not([colspan], :first-child)
+  :is(button, a.button):not(
+    .primary,
+    .row-menu-trigger,
+    .link-button,
+    .table-link,
+    .table-sort,
+    .catalogue-row-action,
+    [popover] *
+  ):hover {
+  border-color: transparent;
+  background: transparent;
+  text-decoration: underline;
+}
+:root
+  #main
+  table:not(.binding-readiness-matrix)
+  > tbody
+  > tr
+  > td:last-child:not([colspan], :first-child)
+  button.danger:not(.primary, .row-menu-trigger, [popover] *) {
+  color: var(--red);
+}
+:root
+  #main
+  table:not(.binding-readiness-matrix)
+  > tbody
+  > tr
+  > td:last-child:not([colspan], :first-child)
+  :is(button, a.button):not(
+    .primary,
+    .row-menu-trigger,
+    .link-button,
+    .table-link,
+    .table-sort,
+    .catalogue-row-action,
+    [popover] *
+  ):disabled {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+/* A column of text actions is headed "Actions", and the heading is aligned like the actions under
+   it. Tables inside dialogs are unchanged. */
+:root #main table > thead > tr > th.row-action-heading {
+  padding-inline-start: 0;
+  text-align: end;
+  white-space: nowrap;
+}
+:root #main .job-history-table > tbody > tr > td:last-child:not([colspan], :first-child) {
+  text-align: end;
+}
+:root
+  #main
+  table:has(> thead > tr > th.row-action-heading)
+  > tbody
+  > tr
+  > td:last-child
+  :is(.ux-row-actions, .report-row-actions) {
+  justify-content: flex-end;
+}
+:root #main .catalogue-results .catalogue-row-action {
+  min-width: 0;
+  padding-inline: 0;
+}
+:root #main .catalogue-results > tbody > tr > td:last-child {
+  padding-inline-end: var(--space-6);
+}
+:root #main .custom-source-actions > button {
+  margin: 0;
+}
+
+/* Dialogs, menus and messages. */
+
+/* Plain dialogs scroll the body and keep its last action row and the close button in view. */
+:root
+  #modal[open]:has(.dialog-footer):not(
+    .application-dialog,
+    .deployment-dialog,
+    .report-dialog,
+    :has(
+      .delivery-dialog,
+      .ring-dialog,
+      .inheritance-panel,
+      .update-policy-dialog,
+      #installer-settings-form,
+      #context-policy-form,
+      .github-tracker
+    )
+  ) {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - var(--space-6) * 2);
+  overflow: clip;
+  padding: 0;
+}
+:root
+  #modal[open]:has(.dialog-footer):not(
+    .application-dialog,
+    .deployment-dialog,
+    .report-dialog,
+    :has(
+      .delivery-dialog,
+      .ring-dialog,
+      .inheritance-panel,
+      .update-policy-dialog,
+      #installer-settings-form,
+      #context-policy-form,
+      .github-tracker
+    )
+  )
+  > #modal-body {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--overlay-inset);
+  scroll-padding-block-end: calc(var(--control-height) + var(--space-4));
+}
+:root
+  #modal[open]:has(.dialog-footer):not(
+    .application-dialog,
+    .deployment-dialog,
+    .report-dialog,
+    :has(
+      .delivery-dialog,
+      .ring-dialog,
+      .inheritance-panel,
+      .update-policy-dialog,
+      #installer-settings-form,
+      #context-policy-form,
+      .github-tracker
+    )
+  )
+  .dialog-footer {
+  position: sticky;
+  bottom: calc(-1 * var(--overlay-inset));
+  z-index: 1;
+  background: var(--raised);
+  padding-block-end: var(--space-2);
+}
+:root
+  #modal[open]:has(.dialog-footer):not(
+    .application-dialog,
+    .deployment-dialog,
+    .report-dialog,
+    :has(
+      .delivery-dialog,
+      .ring-dialog,
+      .inheritance-panel,
+      .update-policy-dialog,
+      #installer-settings-form,
+      #context-policy-form,
+      .github-tracker
+    )
+  )
+  > #close-modal {
+  z-index: 2;
+  background: var(--raised);
+}
+
+/* Align paired actions and group any secondary actions on the start edge. */
+:root
+  #modal:not(.application-dialog):not(
+    :has(.update-policy-dialog, #installer-settings-form, #context-policy-form)
+  )
+  .dialog-footer,
+:root dialog.confirm-dialog .dialog-footer {
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+:root
+  #modal:not(.application-dialog):not(
+    :has(.update-policy-dialog, #installer-settings-form, #context-policy-form)
+  )
+  .dialog-footer
+  :is(button, a.button),
+:root dialog.confirm-dialog .dialog-footer > button {
+  min-height: var(--control-height);
+}
+:root #modal .dialog-footer > .footer-secondary {
+  margin-inline-end: auto;
+}
+:root #modal .dialog-footer > div.footer-secondary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Leave the trailing dismiss action in place when a job has no secondary actions. */
+:root #modal #job-other-actions:empty {
+  display: none;
+}
+
+/* Package actions expand in the body and use the same height, weight and gap. */
+:root #modal .delivery-dialog .dialog-footer {
+  align-items: center;
+}
+:root #modal .package-other-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  scroll-margin-block-end: var(--space-3);
+}
+:root #modal .package-other-buttons :is(button, a.button) {
+  display: inline-flex;
+  align-items: center;
+  font-weight: var(--weight-semibold);
+}
+
+/* Keep the Intune editor's heading, tabs and footer outside the scroll region. */
+:root #modal.deployment-dialog {
+  height: min(900px, calc(100dvh - var(--space-6) * 2));
+  max-height: calc(100dvh - var(--space-6) * 2);
+  overflow: hidden;
+}
+:root #modal.deployment-dialog > #modal-body {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+:root #modal.deployment-dialog > #modal-body > :not(.deployment-panel-body) {
+  flex: none;
+}
+:root #modal .deployment-panel-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  padding-inline-end: var(--space-2);
+}
+:root #modal .deployment-panel {
+  min-height: 0;
+}
+
+/* Use the full GitHub tracker width for fields and align the footer to their edge. */
+:root #modal .github-tracker {
+  max-width: none;
+  margin: 0;
+}
+:root #modal .github-tracker-content {
+  padding-inline-end: 0;
+}
+
+/* Keep the same outline and spacing as the selection changes. */
+:root .delivery-dialog .purpose-options {
+  gap: var(--space-2);
+}
+:root .delivery-dialog .purpose-options label {
+  border: 1px solid var(--control-line);
+  border-radius: var(--space-2);
+}
+:root .delivery-dialog .purpose-options label:has(input:checked) {
+  border-color: var(--ink);
+  background: var(--selected-surface);
+  box-shadow: none;
+}
+
+/* Use the ink outline for both themes and provide a 28 px dismiss control. */
+:root #toast {
+  bottom: var(--space-8);
+  max-width: min(500px, calc(100vw - var(--space-8) * 2));
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--space-2);
+  background: var(--raised);
+  color: var(--ink);
+}
+:root #toast.error {
+  border-color: var(--red);
+  color: var(--red);
+}
+:root #toast:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+:root #toast .toast-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+  color: inherit;
+  border-color: transparent;
+  background: transparent;
+}
+
+/* Frame scrollable code blocks within dialogs. */
+:root
+  #modal:not(.application-dialog):not(
+    :has(.update-policy-dialog, #installer-settings-form, #context-policy-form)
+  )
+  pre {
+  max-height: 420px;
+  margin-block: var(--space-2);
+  padding: var(--space-3);
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--space-2);
+  background: var(--paper);
+}
+
+/* Use the ink disabled opacity and keep the control outline. */
+:root
+  #modal:not(.application-dialog):not(
+    :has(.update-policy-dialog, #installer-settings-form, #context-policy-form)
+  )
+  .dialog-footer
+  button:disabled,
+:root dialog.confirm-dialog .dialog-footer button:disabled {
+  opacity: 0.84;
+  border-color: var(--control-line);
+}
+
+/* Put the separated destructive command after the published app's other actions. */
+:root .row-menu hr[role='separator'] {
+  margin: var(--space-1) var(--space-2);
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+:root .row-menu [data-menu-destructive] {
+  color: var(--red);
+  border-top: 0;
+  margin-top: 0;
+  border-radius: var(--space-1);
+}
+:root .library-table .table-column-actions [data-action] {
+  white-space: normal;
+}
+
+/* Align saved views, Columns and Save this view within one menu. */
+:root #application-saved-views {
+  display: contents;
+}
+:root #application-view-menu > button,
+:root #application-saved-views > button {
+  justify-content: flex-start;
+  padding-inline: var(--space-2);
+  border-color: transparent;
+  background: transparent;
+  text-align: start;
+}
+:root #application-view-menu > button:hover,
+:root #application-saved-views > button:hover {
+  background: var(--hover);
+}
+
+/* Form dialogs in the customers, automation, settings and report areas. */
+
+/* Anchor the report heading, tabs and footer around the scrolling tab panel. */
+:root #modal.report-dialog {
+  height: min(940px, calc(100dvh - 48px));
+  max-height: calc(100dvh - 48px);
+  padding: 0;
+  overflow: hidden;
+  background: var(--raised);
+}
+:root #modal.report-dialog > #modal-body {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+:root #modal.report-dialog .report-tab {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+:root #modal.report-dialog .report-footer {
+  position: static;
+  flex: none;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: var(--space-3) var(--space-6);
+  gap: var(--space-2);
+}
+
+/* Moving a package to Shared and the open registration checklist use the wide frame. */
+:root #modal:has([data-wide-dialog], .customer-prerequisites[open]) {
+  width: min(var(--dialog-wide-width), 94vw);
+}
+:root #modal #vm-config-form input {
+  min-width: 0;
+}
+@media (min-width: 960px) {
+  :root
+    #modal
+    :is(
+      #health-form > .field-grid,
+      #vm-config-form > .field-grid,
+      #transition-ring-editor .field-grid,
+      .transition-policy-fields,
+      #evidence-form .field-grid,
+      .ring-timing
+    ) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: end;
+  }
+  :root #modal #customer-connection-form:has(.customer-prerequisites[open]) .dialog-content {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: var(--space-3) var(--space-6);
+  }
+  :root #modal #customer-connection-form:has(.customer-prerequisites[open]) .dialog-content > p {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Line up picker controls and class selects, and separate stage creation from defaults. */
+:root #modal .guided-deployment .flow-exclusions {
+  padding: 0;
+  border-top: 0;
+}
+:root #modal .guided-deployment .flow-group-pickers .group-picker {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+:root #modal .guided-deployment .flow-exclusions > p {
+  margin-block: var(--space-2) 0;
+}
+:root #modal .guided-deployment .flow-group-pickers [data-picker-more] {
+  align-self: flex-start;
+  justify-self: start;
+  margin-inline-start: 0;
+}
+:root #modal .report-class-grid {
+  align-items: end;
+}
+:root #modal #onboarding-ring-add {
+  margin-block-end: var(--space-5);
+}
+
+/* Show the controlled row only when its associated disclosure is open. */
+:root .recipe-evidence-panel tr:not(:has(.recipe-evidence[open])) + .recipe-evidence-row {
+  display: none;
+}
+:root #main .recipe-evidence-panel .recipe-evidence-row > td {
+  padding: var(--space-4);
+  text-align: start;
+}
+:root .recipe-evidence-panel .recipe-evidence-row .code-block {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  max-height: 420px;
+  overflow: auto;
+  padding: var(--space-3);
+  white-space: pre;
+}
+
+/* Fit the blocker and its actions in the standard short dialog. */
+:root #modal .guided-blocked .flow-blocker {
+  padding: var(--space-4);
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+:root #modal .guided-blocked .flow-blocker p {
+  margin-block: var(--space-2);
+}
+
+/* Keep profile targeting in the ring editor's scrolling inset. */
+:root #modal .ring-targeting-preview {
+  margin-block: var(--space-4);
+}
+
+/* The logo actions remain with the logo editor inside the reporting settings body. */
+:root #modal #report-logo-form > .dialog-footer {
+  position: static;
+}
+
+/* Give both script listings the dialog width and allow long lines to wrap. */
+:root #modal .remediation-script-list {
+  display: grid;
+  gap: var(--space-6);
+}
+:root #modal .remediation-script-list > section {
+  min-width: 0;
+}
+:root #modal .remediation-script-list .mono {
+  overflow-wrap: anywhere;
+}
+:root #modal .remediation-script-source,
+:root #modal .remediation-script-source code {
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 960px) {
+  :root #modal .remediation-script-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Align each search field and button and group its removable selections. */
+:root #modal :is(.intune-profile-pickers, .intune-profile-selected) {
+  display: grid;
+  gap: var(--space-3);
+}
+:root #modal .intune-profile-pickers {
+  gap: var(--space-6);
+  align-items: start;
+}
+:root #modal .intune-profile-pickers fieldset {
+  min-inline-size: 0;
+  margin-block: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+:root #modal .intune-profile-search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+}
+:root #modal .intune-profile-search label {
+  margin: 0;
+}
+:root #modal .intune-profile-selected {
+  margin-block: var(--space-3);
+}
+:root #modal .intune-profile-selection {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+@media (min-width: 960px) {
+  :root #modal .intune-profile-pickers {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* The sentence below a field that needs correcting, and the quiet page notice. */
+.field-error {
+  display: block;
+  margin-top: var(--space-1);
+  color: var(--red);
+  font-size: var(--type-supporting);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-body);
+}
+:root :is(.shell, dialog, .login-page) :is(input, select, textarea)[aria-invalid='true'] {
+  border-color: var(--red);
+}
+.slow-notice {
+  margin: var(--space-4) 40px 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--info-line);
+  border-radius: var(--radius);
+  background: var(--info-surface);
+  color: var(--ink);
+  font-size: var(--type-supporting);
+}
+@media (max-width: 1000px) {
+  .slow-notice {
+    margin-inline: 24px;
+  }
+}
+@media (max-width: 700px) {
+  .slow-notice {
+    margin-inline: 16px;
+  }
+}
+@media (min-width: 1281px) {
+  .workspace.jobs-open > .slow-notice {
+    margin-inline-end: calc(var(--jobs-width) + 40px);
+  }
+}
+.slow-notice[hidden] {
+  display: none;
+}
+
+/* The main toolbar, account popover and console search share both appearances. */
+#console-search,
+#account {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 36px;
+  padding: 6px var(--space-3);
+  border-radius: var(--radius);
+  font-weight: var(--weight-regular);
+}
+#console-search {
+  width: 22rem;
+  color: var(--muted);
+  background: var(--surface);
+}
+#console-search:hover,
+#account:hover,
+#account:has(+ :popover-open) {
+  color: var(--ink);
+  background: var(--hover);
+}
+#console-search kbd {
+  margin-inline-start: auto;
+  padding-inline-start: var(--space-2);
+  border-inline-start: 1px solid var(--control-line);
+  font: inherit;
+  font-size: var(--type-metadata);
+}
+#account {
+  justify-content: center;
+  min-width: 40px;
+  padding-inline: var(--space-2);
+}
+:is(#account, #console-search, .console-query) .activity-icon {
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+#account-menu {
+  position: fixed;
+  inset: 56px var(--space-8) auto auto;
+  margin: 0;
+  width: min(20rem, 94vw);
+  max-height: calc(100dvh - 64px);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--menu-shadow);
+  background: var(--surface);
+  color: var(--ink);
+}
+#customer-menu {
+  position: fixed;
+  inset: calc(var(--picker-bottom) + var(--space-2)) auto auto
+    min(var(--picker-left), 100vw - 420px - var(--space-4));
+  margin: 0;
+  width: 420px;
+  max-height: calc(100dvh - var(--picker-bottom) - var(--space-6));
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--menu-shadow);
+  background: var(--surface);
+  color: var(--ink);
+}
+#customer-menu:popover-open {
+  display: flex;
+  flex-direction: column;
+}
+#customer-search {
+  position: relative;
+  flex: none;
+  padding: 6px 6px 10px;
+}
+#customer-search > .activity-icon {
+  position: absolute;
+  top: calc(50% - 10px);
+  left: 18px;
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+  pointer-events: none;
+}
+#customer-query {
+  width: 100%;
+  margin: 0;
+  padding-inline: 34px 40px;
+}
+#customer-query::-webkit-search-cancel-button {
+  display: none;
+}
+#customer-menu #customer-clear {
+  position: absolute;
+  inset: 6px 6px 10px auto;
+  width: 36px;
+  min-height: 0;
+  padding: 0;
+  color: var(--muted);
+  text-align: center;
+}
+#customer-clear .activity-icon {
+  width: 16px;
+  height: 16px;
+  vertical-align: middle;
+}
+#customer-options {
+  min-height: 0;
+  max-height: min(420px, 55dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+#customer-options [role='option'] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 64px;
+  padding: 10px;
+}
+#customer-menu button {
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink);
+  text-align: start;
+  outline-offset: -2px;
+}
+#customer-menu button:hover {
+  background: var(--hover);
+}
+#customer-menu [aria-selected='true'] {
+  background: var(--nav-selected);
+}
+/* What Enter opens: an edge, as in the console search. The active customer has the check. */
+#customer-menu:has(#customer-query:focus) [data-default] {
+  box-shadow: inset 3px 0 var(--focus);
+}
+#customer-menu:has(#customer-query:focus) [data-default]:not([aria-selected='true']) {
+  background: var(--hover);
+}
+@media (forced-colors: active) {
+  #customer-menu:has(#customer-query:focus) [data-default] {
+    outline: 2px solid Highlight;
+  }
+}
+#customer-options [role='option'] > span:not(.badge) {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#customer-options strong {
+  font-weight: var(--weight-semibold);
+}
+#customer-options small {
+  color: var(--muted);
+  font-size: var(--type-supporting);
+  font-weight: var(--weight-regular);
+}
+#customer-options .mono {
+  font-size: var(--type-metadata);
+}
+#customer-options mark {
+  background: transparent;
+  color: var(--ink);
+  font-weight: var(--weight-semibold);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+#customer-options .badge {
+  flex: none;
+}
+/* The building sits in a tile, the check does not. */
+#customer-options .nav-icon:first-child {
+  box-sizing: content-box;
+  padding: 9px;
+  border-radius: 8px;
+  background: var(--hover);
+  color: var(--muted);
+}
+#customer-none {
+  margin: 0;
+  padding: var(--space-4) var(--space-3);
+  color: var(--muted);
+  font-size: var(--type-supporting);
+}
+#customer-none:empty {
+  display: none;
+}
+#customer-actions {
+  display: grid;
+  flex: none;
+  margin-block-start: 6px;
+  padding-block-start: 6px;
+  border-block-start: 1px solid var(--line);
+}
+#customer-actions button {
+  min-height: var(--control-height);
+  padding-inline: 10px;
+  font-weight: var(--weight-regular);
+}
+#account-parts {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  min-width: 0;
+  font-size: var(--type-supporting);
+  overflow-wrap: anywhere;
+}
+.account-identity .operator {
+  display: block;
+  font-size: var(--type-body);
+  font-weight: var(--weight-semibold);
+}
+#operator-access {
+  color: var(--muted);
+}
+#console-finder {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  max-height: 82dvh;
+}
+#modal:has(#console-finder) {
+  width: min(680px, 94vw);
+  margin-block-start: min(12vh, 7rem);
+  padding: 0;
+  border-radius: var(--radius);
+  overflow: clip;
+}
+#modal:has(#console-finder) #close-modal {
+  top: var(--space-2);
+  right: var(--space-2);
+}
+.console-query {
+  position: relative;
+  border-bottom: 1px solid var(--line);
+}
+.console-query .activity-icon {
+  position: absolute;
+  left: var(--space-4);
+  top: 19px;
+  color: var(--muted);
+  pointer-events: none;
+}
+#console-query {
+  margin: 0;
+  width: 100%;
+  min-height: 56px;
+  padding-inline: 48px 56px;
+  font-size: var(--type-section);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  outline-offset: -2px;
+}
+@media (forced-colors: none) {
+  #console-query:focus-visible {
+    outline: none;
+    box-shadow: inset 0 -2px var(--focus);
+  }
+}
+#console-query::-webkit-search-cancel-button {
+  display: none;
+}
+#console-results {
+  padding: var(--space-2);
+  max-height: min(52dvh, 32rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#console-results:empty {
+  display: none;
+}
+#console-results h3 {
+  margin: var(--space-2) var(--space-3) var(--space-1);
+  color: var(--muted);
+  font-size: var(--type-metadata);
+  font-weight: var(--weight-semibold);
+}
+#console-results [data-result] {
+  display: grid;
+  grid-template-columns: var(--icon-size) minmax(0, auto) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 38px;
+  padding: var(--space-1) var(--space-3);
+  margin: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  text-align: start;
+  color: var(--ink);
+  scroll-margin: var(--space-2);
+}
+#console-results [data-result]:is(:focus-visible, :hover) {
+  background: var(--hover);
+  text-decoration: none;
+}
+#console-finder:has(#console-query:focus) #console-results [data-default] {
+  background: var(--nav-selected);
+  box-shadow: inset 3px 0 var(--focus);
+}
+@media (forced-colors: active) {
+  #console-finder:has(#console-query:focus) #console-results [data-default] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+#console-results strong {
+  font-weight: var(--weight-medium);
+  overflow-wrap: anywhere;
+}
+#console-results .nav-icon {
+  color: var(--muted);
+}
+#console-results span {
+  font-size: var(--type-supporting);
+  font-weight: var(--weight-regular);
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.console-search-foot {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-5);
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--type-supporting);
+  overflow-wrap: anywhere;
+}
+.console-search-foot > div:has(#console-search-status:empty) {
+  display: none;
+}
+#console-search-status {
+  color: var(--ink);
+}
+.console-keys kbd {
+  padding: 0 5px;
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius);
+  font: inherit;
+}
+.console-keys kbd:nth-child(n + 3) {
+  margin-inline-start: var(--space-2);
+}
+@media (max-width: 1000px) {
+  #console-search {
+    width: auto;
+  }
+  #console-search kbd {
+    display: none;
+  }
+  #account-menu {
+    right: var(--space-6);
+  }
+}
+@media (max-width: 860px) {
+  #console-search-label,
+  #activity-toggle > span:first-of-type {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+@media (max-width: 700px) {
+  #console-search,
+  #activity-toggle {
+    justify-content: center;
+    padding-inline: var(--space-2);
+    min-width: 44px;
+    min-height: 44px;
+    background: var(--control);
+  }
+  .shell > aside .workspace-breadcrumb {
+    padding: 0;
+    border: 0;
+    color: var(--muted);
+  }
+  #customer-picker {
+    min-height: 44px;
+  }
+  #customer-menu {
+    inset-inline: var(--space-4);
+    width: auto;
+  }
+  #customer-query {
+    min-height: 46px;
+    padding-inline-end: 48px;
+    font-size: 16px;
+  }
+  #customer-menu #customer-clear {
+    width: 46px;
+  }
+  #customer-actions button {
+    min-height: 44px;
+  }
+  #menu-account .appearance-icon {
+    width: 44px;
+    height: 44px;
+  }
+  #menu-account .appearance-option input:checked + .appearance-icon {
+    background: var(--raised);
+    color: var(--ink);
+  }
+  #menu-account {
+    padding-block: var(--space-3);
+    border-block: 1px solid var(--control-line);
+  }
+  #account-password,
+  #logout,
+  #console-results [data-result] {
+    min-height: 44px;
+  }
+  #account-password {
+    display: flex;
+    align-items: center;
+  }
+  .console-keys {
+    display: none;
+  }
+  #console-results [data-result] {
+    gap: var(--space-2);
+  }
+}
+@media (max-width: 500px) {
+  .shell > aside .brand-wordmark {
+    display: none;
+  }
+}
+
+#modal .source-issue-heading:focus {
+  outline: none;
+}
+
+.source-installers {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0;
+}
+
+.source-installers > li {
+  display: grid;
+  grid-template-columns: minmax(12rem, 0.8fr) minmax(0, 2fr) auto;
+  align-items: start;
+  gap: 0.5rem 1rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.source-installers span {
+  display: block;
+  color: var(--muted);
+}
+
+.source-installers p {
+  margin: 0;
+}
+
+@media (max-width: 640px) {
+  .source-installers > li {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
+}

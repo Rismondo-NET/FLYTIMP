@@ -1,0 +1,46 @@
+# Allow-list: only application source is versioned. Everything else in the working
+# directory (runtime data, customer records, credentials, release staging, evidence,
+# local notes and tool state) stays private by default.
+/*
+!/.gitignore
+!/.gitattributes
+!/.github/
+!/LICENSE
+!/README.md
+!/CONTRIBUTING.md
+!/SECURITY.md
+!/SUPPORT.md
+!/AGENTS.md
+!/CLAUDE.md
+# Shared agent definitions; the rest of .claude (settings, worktrees) stays private.
+!/.claude/
+/.claude/*
+!/.claude/agents/
+!/package.json
+!/package-lock.json
+!/catalog/
+!/docs/
+!/powershell/
+!/public/
+!/server/
+!/test/
+!/tools/
+!/.prettierrc.json
+!/.prettierignore
+
+# Never version dependencies, secrets or local data, even inside source folders.
+node_modules/
+data/
+artifacts/
+.env
+*.pfx
+*.p12
+*.pem
+*.key
+*.sqlite
+*.sqlite-*
+*.log
+
+# Maintained JavaScript type-checking configuration and shared declarations.
+!/tsconfig*.json
+!/types/

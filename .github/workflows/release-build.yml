@@ -1,0 +1,185 @@
+name: Release build
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    outputs:
+      plan: ${{ steps.partition.outputs.plan }}
+      windows: ${{ steps.partition.outputs.windows }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Plan all Windows tests
+        id: partition
+        run: node tools/ci-partition.mjs release
+
+  validate:
+    name: Validate the tag and source
+    runs-on: windows-2025
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Check out the triggering tagged commit
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          clean: true
+          persist-credentials: false
+
+      - name: Set up the packaged Node.js version
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version: '24.14.0'
+          package-manager-cache: false
+
+      - name: Require a clean tag and matching version
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+          RELEASE_COMMIT: ${{ github.sha }}
+        run: |
+          node tools/release-build.mjs source $env:RELEASE_TAG $env:RELEASE_COMMIT
+          if ($LASTEXITCODE -ne 0) { throw 'Release source validation failed.' }
+
+      - name: Install locked dependencies for validation
+        run: npm ci --no-fund --no-audit
+
+      - name: Check documentation
+        run: npm run docs:check
+
+      - name: Run completed quality gates
+        run: node tools/release-build.mjs quality
+
+  # Always the whole suite. The release build never reuses the result of another run.
+  tests:
+    env:
+      FACTORY_REQUIRE_RUNTIME: '1'
+    name: Tests ${{ matrix.shard }}
+    needs: plan
+    runs-on: windows-2025
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.windows) }}
+    steps:
+      - name: Check out the triggering tagged commit
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Prepare the test environment
+        uses: ./.github/actions/test-environment
+
+      - name: Run tests and record results
+        shell: pwsh
+        env:
+          TEST_GROUP: ${{ matrix.shard }}
+          TEST_PLAN: ${{ toJSON(fromJSON(needs.plan.outputs.plan)[matrix.shard]) }}
+        run: node tools/ci-partition.mjs run
+
+      - name: Upload test counts
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7
+        with:
+          name: counts-${{ matrix.shard }}
+          path: ${{ runner.temp }}/${{ matrix.shard }}.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 2
+
+  counts:
+    needs: [plan, tests]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Download test counts
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: counts-*
+          merge-multiple: true
+          path: ci-reports
+
+      - name: Verify the complete partition
+        env:
+          TEST_PLAN: ${{ needs.plan.outputs.plan }}
+          COMPLETE: 'true'
+        run: node tools/ci-partition.mjs check
+
+  package:
+    name: FLYTIMP release / Windows / Node.js 24
+    needs: [validate, tests, counts]
+    runs-on: windows-2025
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Check out the triggering tagged commit
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          clean: true
+          persist-credentials: false
+
+      - name: Set up the packaged Node.js version
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version: '24.14.0'
+          package-manager-cache: false
+
+      - name: Stage dependencies and verify the archive offline
+        id: package
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+          RELEASE_COMMIT: ${{ github.sha }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $source = node tools/release-build.mjs source $env:RELEASE_TAG $env:RELEASE_COMMIT | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { throw 'Release source validation failed.' }
+          $buildRoot = Join-Path $env:RUNNER_TEMP ('flytimp-release-' + [guid]::NewGuid().ToString('N'))
+          $stage = Join-Path $buildRoot 'stage'
+          $output = Join-Path $buildRoot 'artifacts'
+          node tools/package-release.mjs $stage
+          if ($LASTEXITCODE -ne 0) { throw 'Release packaging failed.' }
+          ./tools/Build-ReleaseArchive.ps1 -Stage $stage -Version $source.version -Commit $env:RELEASE_COMMIT -Output $output
+          "version=$($source.version)" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          "zip=$output/FLYTIMP-$($source.version).zip" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          "checksum=$output/FLYTIMP-$($source.version).zip.sha256" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          "bootstrap=$output/Get-FLYTIMP.ps1" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          "bootstrapChecksum=$output/Get-FLYTIMP.ps1.sha256" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+
+      - name: Upload verified ZIP, bootstrap and checksums
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: FLYTIMP-${{ steps.package.outputs.version }}
+          path: |
+            ${{ steps.package.outputs.zip }}
+            ${{ steps.package.outputs.checksum }}
+            ${{ steps.package.outputs.bootstrap }}
+            ${{ steps.package.outputs.bootstrapChecksum }}
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30

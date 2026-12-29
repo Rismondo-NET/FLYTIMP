@@ -1,0 +1,73 @@
+#modal.wide-dialog:has(.stopped-update) {
+  width: min(var(--dialog-wide-width), calc(100vw - var(--space-8)));
+  height: fit-content;
+}
+#modal-body:has(> .stopped-update) {
+  height: auto;
+}
+.stopped-update.delivery-dialog {
+  height: auto;
+  max-height: calc(100dvh - var(--space-8));
+}
+.stopped-update .table-scroll {
+  max-height: 36dvh;
+  overflow: auto;
+}
+.stopped-update table {
+  table-layout: fixed;
+  width: 100%;
+}
+.stopped-update table :is(th, td) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.stopped-update tbody tr:last-child th {
+  border-bottom: 0;
+}
+.stopped-update th:last-child {
+  width: 48%;
+}
+.stopped-update fieldset {
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  border: none;
+  min-width: 0;
+}
+.stopped-update legend {
+  margin-bottom: var(--space-2);
+  font-weight: 600;
+}
+.stopped-update.delivery-dialog label {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  margin: 0;
+  padding: var(--space-3);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.stopped-update label:hover {
+  background: var(--hover);
+}
+.stopped-update label:has(input:checked) {
+  background: var(--selected-surface);
+  color: var(--selected-ink);
+}
+.stopped-update label:focus-within {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+.stopped-update label small {
+  display: block;
+  color: inherit;
+  font-size: var(--type-body);
+}
+.stopped-update input[type='radio'] {
+  flex: none;
+  margin: var(--space-1) 0 0;
+}
+.stopped-update .dialog-footer button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

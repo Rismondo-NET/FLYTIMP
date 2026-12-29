@@ -1,0 +1,17 @@
+name: Suggest an improvement
+description: Describe a task that FLYTIMP should make possible or easier.
+body:
+  - type: textarea
+    id: task
+    attributes:
+      label: What do you want to get done?
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: How do you do it today?
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help?

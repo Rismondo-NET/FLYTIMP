@@ -1,0 +1,13 @@
+[
+  { "input": "*Mozilla*", "error": true },
+  { "input": "Foo*", "error": true },
+  { "input": "*Foo", "error": true },
+  { "input": "CN=Foo, O=Foo,*", "error": true },
+  { "input": "*", "error": true },
+  { "input": "CN=Foo, O=Foo", "output": "CN=Foo, O=Foo" },
+  {
+    "input": "CN=\"Example, Inc.\", O=\"Example, Inc.\"",
+    "output": "CN=\"Example, Inc.\", O=\"Example, Inc.\""
+  },
+  { "input": "Foo", "output": "Foo" }
+]

@@ -1,0 +1,3 @@
+png.js in this package carries a second notice under the same MIT license:
+
+Copyright (c) 2011 Devon Govett

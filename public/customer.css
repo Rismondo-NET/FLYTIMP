@@ -1,0 +1,122 @@
+.customer-prerequisites p,
+.customer-prerequisites li,
+.customer-prerequisites ol {
+  max-width: var(--measure);
+  font-size: var(--type-supporting);
+  line-height: 1.6;
+}
+.customer-prerequisites code {
+  overflow-wrap: anywhere;
+}
+.connection-outcome {
+  background: var(--hover);
+  border-left: 3px solid var(--green);
+  padding: 16px 20px;
+  margin: 24px 0;
+}
+.connection-outcome h3 {
+  margin: 0 0 8px;
+  font-size: var(--type-section);
+}
+.connection-outcome p {
+  margin: 0;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.connection-outcome p + p {
+  margin-top: 12px;
+}
+.connection-failed {
+  border-color: var(--red);
+}
+#customer-save-status:empty {
+  display: none;
+}
+.registration-guide,
+.registration-coverage {
+  margin: 24px 0;
+  overflow-wrap: anywhere;
+}
+.registration-guide li,
+.registration-guide p,
+.registration-coverage p {
+  line-height: 1.6;
+}
+.registration-permissions {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0;
+}
+.registration-permissions li {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.registration-permissions code {
+  font-size: var(--type-metadata);
+  overflow-wrap: anywhere;
+}
+.registration-permissions p {
+  margin: 4px 0 0;
+}
+.registration-coverage {
+  padding: 16px;
+  background: var(--hover);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+#modal-body:has(> #customer-connection-form) > h2 {
+  margin: 0 0 var(--space-2);
+}
+#modal-body:has(> #customer-connection-form) > p {
+  max-width: var(--measure);
+  margin: 0 0 var(--space-5);
+}
+#customer-connection-form .field-grid > label {
+  margin-bottom: 0;
+}
+#customer-connection-form > .dialog-footer {
+  flex-wrap: wrap;
+  margin-top: var(--space-4);
+}
+@media (max-width: 700px) {
+  #customer-connection-form .dialog-footer > button:not(.row-menu-trigger) {
+    flex: 1 1 auto;
+  }
+}
+
+#fleet-customers-results .table-link {
+  min-height: 32px;
+  color: var(--link);
+  text-align: start;
+}
+#fleet-customers-results td {
+  vertical-align: middle;
+}
+.binding-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-block-start: var(--space-4);
+}
+.binding-pagination:not(:has(button)) {
+  display: none;
+}
+.app-set-table td:last-child {
+  width: 16rem;
+}
+.shared-recipe-identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+#campaign-form .campaign-customers {
+  max-height: none;
+  overflow: visible;
+}
+[data-workspace-page='msp'] a:not(.console-figure, .section-tabs a) {
+  color: var(--link);
+}
+[data-workspace-page='customers'] > .panel > .table-wrap {
+  border: 0;
+  border-radius: 0;
+}

@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://packagefactory.invalid/schemas/desired-configuration-v1.json",
+  "title": "Portable desired configuration v1",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "fields": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "value": {},
+          "owner": {
+            "type": "string",
+            "enum": [
+              "shared",
+              "customer",
+              "platform"
+            ]
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    "resources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "reference": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,99}$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "assignment",
+              "dependency",
+              "category",
+              "scopeTag",
+              "esp"
+            ]
+          },
+          "value": {}
+        },
+        "required": [
+          "reference",
+          "kind"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 200,
+      "default": []
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "reference": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,99}$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "group",
+              "filter",
+              "dependency",
+              "category",
+              "scopeTag",
+              "esp",
+              "profileValue"
+            ]
+          },
+          "field": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "reference",
+          "kind"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 500,
+      "default": []
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "fields"
+  ],
+  "additionalProperties": false
+}

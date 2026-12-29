@@ -1,0 +1,156 @@
+/* One compact semantic chip system for legacy badges and current status chips. */
+.status-chip[class],
+.badge[class] {
+  --chip-tone: var(--muted);
+  --chip-text: var(--chip-tone);
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  width: max-content;
+  max-width: 100%;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--chip-text) 25%, var(--surface));
+  background: color-mix(in srgb, var(--chip-text) 9%, var(--surface));
+  color: var(--chip-text);
+  font-size: var(--type-metadata);
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+  vertical-align: middle;
+  font-variant-numeric: tabular-nums;
+  box-shadow: none;
+}
+.status-chip::before,
+.badge::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+.status-chip.success,
+.status-chip.good,
+.badge.configured,
+.badge.ready,
+.badge.enabled,
+.badge.recovered,
+.badge.succeeded,
+.badge.success,
+.badge.completed,
+.badge.installed,
+.badge.assigned,
+.badge.connected,
+.badge.passed,
+.badge.valid,
+.badge.available,
+.badge.accepted,
+.badge.applied,
+.badge.approved,
+.badge.verified,
+.badge.published,
+.badge.already-completed,
+.badge.package-built,
+.badge.endpoint-lifecycle-tested,
+.badge.recipe-complete,
+.badge.updated,
+.badge.clean {
+  --chip-tone: var(--success);
+}
+.status-chip.warning,
+.badge.pending,
+.badge.queued,
+.badge.untested,
+.badge.interrupted,
+.badge.missing,
+.badge.not-tested,
+.badge.blocked,
+.badge.notsigned,
+.badge.waiting,
+.badge.paused,
+.badge.partial,
+.badge.attention,
+.badge.degraded,
+.badge.planned,
+.badge.pending-retry,
+.badge.not-discovered,
+.badge.signature-required,
+.badge.action-required {
+  --chip-tone: var(--orange);
+}
+.status-chip.error,
+.status-chip.critical,
+.badge.failed,
+.badge.error,
+.badge.uninstallfailed,
+.badge.invalid,
+.badge.disconnected,
+.badge.hashmismatch,
+.badge.notsupportedfileformat,
+.badge.incompatible,
+.badge.notsafe,
+.badge.nottrusted,
+.badge.unknownerror,
+.badge.unsupported,
+.badge.unhealthy,
+.badge.failures,
+.badge.rejected {
+  --chip-tone: var(--red);
+}
+.status-chip.info,
+.status-chip.in-progress,
+.badge.running,
+.badge.active,
+.badge.installpending,
+.badge.uninstallpending,
+.badge.in-progress,
+.badge.downloading,
+.badge.proposed,
+.badge.reviewed,
+.badge.source-discovered,
+.badge.staged,
+.badge.scheduled,
+.badge.collecting {
+  --chip-tone: var(--info);
+}
+.status-chip.stale,
+.status-chip.neutral,
+.badge.disabled,
+.badge.cancelled,
+.badge.offline,
+.badge.simulated,
+.badge.local,
+.badge.unknown,
+.badge.skipped,
+.badge.dismissed,
+.badge.notinstalled,
+.badge.notapplicable,
+.badge.replaced,
+.badge.superseded,
+.badge.archived {
+  --chip-tone: var(--muted);
+}
+.status-chip.stale::before {
+  background: transparent;
+  border: 1px solid currentColor;
+  width: 6px;
+  height: 6px;
+}
+:root:not([data-theme='light'])
+  :is(.status-chip.error, .status-chip.critical, .badge.failed, .badge.error) {
+  background: var(--error-surface);
+}
+:root[data-theme='light'] :is(.status-chip[class], .badge[class]) {
+  --chip-text: color-mix(in srgb, var(--chip-tone) 80%, var(--ink));
+}
+@media (forced-colors: active) {
+  .status-chip[class],
+  .badge[class] {
+    border-color: CanvasText;
+    color: CanvasText;
+    forced-color-adjust: auto;
+  }
+}

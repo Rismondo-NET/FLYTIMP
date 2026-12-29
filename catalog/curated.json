@@ -1,0 +1,168 @@
+[
+  {
+    "id": "chrome",
+    "sources": [
+      {
+        "provider": "evergreen",
+        "id": "GoogleChrome"
+      },
+      {
+        "provider": "winget",
+        "id": "Google.Chrome"
+      }
+    ],
+    "publisherIdentity": "Google LLC (Authenticode)",
+    "switches": "Enterprise MSI via PSADT Start-ADTMsiProcess; Windows Installer quiet mode /qn /norestart.",
+    "documentation": [
+      "https://support.google.com/chrome/a/answer/7650247?hl=en",
+      "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/msiexec"
+    ],
+    "limitations": "Chrome endpoint install, upgrade, uninstall, running-app and signing scenarios remain unverified. Catalogue membership is not certification.",
+    "history": [
+      {
+        "level": "package-built",
+        "validationMode": "local",
+        "testedOn": "2026-09-09",
+        "version": "153.0.8010.37",
+        "architecture": "x64",
+        "packageSha256": "423AEE0DD4C33C83F1B1183388E282586489813D7995B8F9EE265F45BD3AE6E0",
+        "summary": "Real MSI build on the production server. No endpoint installer execution. Exact recipe/script provenance not present in the historical document; not eligible for policy."
+      }
+    ]
+  },
+  {
+    "id": "7zip",
+    "sources": [
+      {
+        "provider": "evergreen",
+        "id": "7zip"
+      },
+      {
+        "provider": "winget",
+        "id": "7zip.7zip"
+      }
+    ],
+    "publisherIdentity": "Igor Pavlov; unsigned MSI accepted only with independently supplied SHA256",
+    "switches": "Maintained MSI path via PSADT quiet Windows Installer invocation. Vendor also documents /S for its EXE; that EXE path is not validated here.",
+    "documentation": [
+      "https://7-zip.org/faq.html",
+      "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/msiexec"
+    ],
+    "limitations": "MSI builds and local shortcut fixtures passed; full endpoint lifecycle and signed execution remain unverified.",
+    "history": [
+      {
+        "level": "package-built",
+        "validationMode": "local",
+        "testedOn": "2026-09-11",
+        "version": "26.03",
+        "architecture": "x64",
+        "installerSha256": "C0680064D698A62DD4A5A47F403DB356A6531A5473E4C4B1D090EA2590513926",
+        "packageSha256": "C80BEF63D42BC6FDD49CE0B4781DA2EA7F632BF7DE62E4FB294B83CA80650500",
+        "summary": "Real 0.8 PSADT build with shortcut cleanup; installer not executed. Historical report only, without full revision binding."
+      }
+    ]
+  },
+  {
+    "id": "firefox",
+    "sources": [
+      {
+        "provider": "evergreen",
+        "id": "MozillaFirefox"
+      },
+      {
+        "provider": "winget",
+        "id": "Mozilla.Firefox"
+      }
+    ],
+    "publisherIdentity": "Mozilla Corporation (Authenticode)",
+    "switches": "MSI wrapper via PSADT; application uninstall helper.exe /S. File-version detection is required; MSI registration does not prove Firefox installation.",
+    "documentation": [
+      "https://support.mozilla.org/en-US/kb/deploy-firefox-msi-installers",
+      "https://firefox-source-docs.mozilla.org/browser/installer/windows/installer/MSI.html"
+    ],
+    "limitations": "Historical SYSTEM install and direct detector execution do not prove the repaired package's full Intune lifecycle. Uninstall, upgrade, running-app and signing remain unverified.",
+    "history": [
+      {
+        "level": "package-built",
+        "validationMode": "local",
+        "testedOn": "2026-09-10",
+        "version": "155.0.1",
+        "architecture": "x64",
+        "packageSha256": "761BD572534C1DA8AFAE4563C6F3E083DC751B54D2F0A13DCBF9B1F57F096652",
+        "summary": "Repaired MSI wrapper built. Partial endpoint observations are recorded separately; no full lifecycle label."
+      },
+      {
+        "level": "endpoint-observation",
+        "validationMode": "endpoint",
+        "testedOn": "2026-09-10",
+        "scenario": "detection",
+        "result": "passed",
+        "summary": "Published detector executed directly on an endpoint: Installed / exit 0; equal-version update requirement False. Exact complete provenance unavailable; not eligible for policy. Next Intune SYSTEM evaluation was not established."
+      }
+    ]
+  },
+  {
+    "id": "vscode",
+    "sources": [
+      {
+        "provider": "evergreen",
+        "id": "MicrosoftVisualStudioCode"
+      },
+      {
+        "provider": "winget",
+        "id": "Microsoft.VisualStudioCode"
+      }
+    ],
+    "publisherIdentity": "Microsoft Corporation (Authenticode)",
+    "switches": "System Inno Setup EXE: /VERYSILENT /NORESTART /MERGETASKS=!runcode; uninstall /VERYSILENT /NORESTART. Preserve configured tasks and deployment hooks.",
+    "documentation": [
+      "https://code.visualstudio.com/docs/setup/windows",
+      "https://jrsoftware.org/ishelp/topic_setupcmdline.htm"
+    ],
+    "limitations": "Use the system installer. The historical EXE build did not execute install, update or uninstall on an endpoint.",
+    "history": [
+      {
+        "level": "package-built",
+        "validationMode": "local",
+        "testedOn": "2026-09-09",
+        "version": "1.136.2",
+        "architecture": "x64",
+        "installerSha256": "BD0D3C683F2004BCAE7245855E1980C4B0EA7E3C1A4239EFB45B6927808BE6D7",
+        "packageSha256": "9C12727714443122897276ED8ABECCB436DDC49A885ED362EC0670C41204A65D",
+        "summary": "Real local Windows EXE package build with valid Microsoft signature; not endpoint tested. Historical report lacks full revision binding."
+      }
+    ]
+  },
+  {
+    "id": "greenshot",
+    "sources": [
+      {
+        "provider": "evergreen",
+        "id": "Greenshot"
+      },
+      {
+        "provider": "winget",
+        "id": "Greenshot.Greenshot"
+      }
+    ],
+    "publisherIdentity": "Thomas Braun (Authenticode), not a signer named Greenshot",
+    "switches": "Existing maintained Inno recipe: /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- /ALLUSERS /NORUN. Registered-location uninstall uses /VERYSILENT /SUPPRESSMSGBOXES /NORESTART.",
+    "documentation": [
+      "https://github.com/greenshot/greenshot",
+      "https://jrsoftware.org/ishelp/topic_setupcmdline.htm"
+    ],
+    "limitations": "x86 release; vendor thank-you URL and running-app handling need a pilot. Inno documents ALLUSERS (conditional on installer configuration); NORUN is an existing application-specific default. Neither is newly endpoint-verified here.",
+    "history": [
+      {
+        "level": "package-built",
+        "validationMode": "local",
+        "testedOn": "2026-09-10",
+        "version": "1.3.315",
+        "architecture": "x86",
+        "installerSha256": "9BB4971E729A2AD1612E8AA2FA490B69C33AF7F42515F9B642C7D0F80F8C0FD3",
+        "packageSha256": "F2B6F5FB4B7BFA916C649F013632F851B5E48760223CE4FFFCB61BAEA8C433C1",
+        "summary": "Real package build; uninstall block exercised with mocked registry/process calls only. Installer never executed. Historical report lacks complete revision binding."
+      }
+    ]
+  }
+]

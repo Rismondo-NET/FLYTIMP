@@ -1,0 +1,111 @@
+/* Every colour stands for one result on every page. Each chart also names its values in text. */
+:root {
+  --chart-good: #34b97c;
+  --chart-bad: #d64550;
+  --chart-open: #5b8def;
+  --chart-quiet: #8b97a3;
+  --chart-tint: #232a32;
+}
+:root[data-theme='light'] {
+  --chart-good: #1f9d6c;
+  --chart-bad: #a81f33;
+  --chart-open: #3565c4;
+  --chart-quiet: #5f6b77;
+  --chart-tint: #eef1f4;
+}
+/* The results that need no work share one grey. Their pattern tells them apart, also without
+   colour: hatched, solid, dotted, outlined. */
+.chart-ink {
+  fill: var(--chart-quiet);
+}
+.chart-tint {
+  fill: var(--chart-tint);
+}
+.chart-unknown {
+  fill: url('#chart-hatch');
+}
+.chart-installed {
+  fill: var(--chart-good);
+}
+.chart-failed {
+  fill: var(--chart-bad);
+}
+.chart-waiting {
+  fill: var(--chart-open);
+}
+.chart-notInstalled {
+  fill: var(--chart-quiet);
+}
+.chart-notChosen {
+  fill: url('#chart-dots');
+}
+.chart-notApplicable {
+  fill: var(--surface);
+  stroke: var(--chart-quiet);
+  stroke-width: 2.5px;
+}
+.chart-bar {
+  display: block;
+  border-radius: 4px;
+}
+/* The gap between two parts is drawn in the colour of the surface. */
+.chart-gap {
+  fill: var(--surface);
+  transform: translateX(-2px);
+}
+.chart-key {
+  flex: none;
+}
+.chart-key .chart-notApplicable {
+  x: 0.75px;
+  y: 0.75px;
+  width: 10.5px;
+  height: 10.5px;
+  stroke-width: 1.5px;
+}
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.chart-legend > li,
+.chart-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.chart-legend strong {
+  font-variant-numeric: tabular-nums;
+}
+.chart-legend + p {
+  margin-block-start: var(--space-3);
+}
+.chart-filters {
+  gap: var(--space-2);
+}
+.chart-filter {
+  min-height: 36px;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink);
+  font-weight: var(--weight-regular);
+}
+.chart-filter:hover {
+  background: var(--hover);
+}
+.chart-filter[aria-pressed='true'] {
+  border-color: var(--control-line);
+  background: var(--selected-surface);
+  color: var(--selected-ink);
+  box-shadow: inset 0 -2px var(--accent-indicator);
+}
+@media (forced-colors: active) {
+  .chart-filter[aria-pressed='true'] {
+    border-color: Highlight;
+  }
+}

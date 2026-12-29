@@ -1,0 +1,181 @@
+{
+  "note": "Product identities used to look up free risk feeds. Keys are normalised publisher|product names. A product without an entry is reported as not assessed rather than guessed.",
+  "publisherAliases": {
+    "adobe systems": "adobe",
+    "adobe systems software ireland": "adobe",
+    "microsoftteams": "microsoft",
+    "purslane tech pte.": "rustdesk",
+    "purslane tech pte": "rustdesk"
+  },
+  "products": {
+    "google|chrome": {
+      "label": "Google Chrome",
+      "eol": "chrome",
+      "cpe": "cpe:2.3:a:google:chrome",
+      "kev": [["google", "chrome"]]
+    },
+    "mozilla|firefox": {
+      "label": "Mozilla Firefox",
+      "eol": "firefox",
+      "cpe": "cpe:2.3:a:mozilla:firefox",
+      "kev": [["mozilla", "firefox"]]
+    },
+    "mozilla|thunderbird": {
+      "label": "Mozilla Thunderbird",
+      "aliases": ["Thunderbird ESR", "Mozilla Thunderbird ESR"],
+      "cpe": "cpe:2.3:a:mozilla:thunderbird",
+      "kev": [["mozilla", "thunderbird"]]
+    },
+    "microsoft|edge": {
+      "label": "Microsoft Edge",
+      "cpe": "cpe:2.3:a:microsoft:edge_chromium",
+      "kev": [
+        ["microsoft", "edge"],
+        ["microsoft", "edge_chromium"]
+      ]
+    },
+    "adobe|acrobat reader": {
+      "label": "Adobe Acrobat Reader",
+      "aliases": ["Acrobat Reader DC", "Adobe Acrobat Reader DC"],
+      "cpe": "cpe:2.3:a:adobe:acrobat_reader_dc",
+      "kev": [
+        ["adobe", "acrobat reader"],
+        ["adobe", "acrobat and reader"]
+      ]
+    },
+    "brave software|brave": {
+      "label": "Brave",
+      "aliases": ["Brave Browser"],
+      "cpe": "cpe:2.3:a:brave:browser"
+    },
+    "microsoft|powertoys": {
+      "label": "Microsoft PowerToys",
+      "cpe": "cpe:2.3:a:microsoft:powertoys"
+    },
+    "microsoft|teams": {
+      "label": "Microsoft Teams",
+      "aliases": ["Microsoft Teams", "Microsoft Teams classic"],
+      "cpe": "cpe:2.3:a:microsoft:teams"
+    },
+    "rustdesk|rustdesk": { "label": "RustDesk", "cpe": "cpe:2.3:a:rustdesk:rustdesk" },
+    "jgraph|draw.io": {
+      "label": "draw.io Desktop",
+      "aliases": ["draw.io", "drawio"],
+      "cpe": "cpe:2.3:a:jgraph:drawio"
+    },
+    "devolutions|remote desktop manager": {
+      "label": "Remote Desktop Manager",
+      "cpe": "cpe:2.3:a:devolutions:remote_desktop_manager"
+    },
+    "adobe|acrobat": {
+      "label": "Adobe Acrobat",
+      "cpe": "cpe:2.3:a:adobe:acrobat_dc",
+      "kev": [["adobe", "acrobat"]]
+    },
+    "igor pavlov|7-zip": {
+      "label": "7-Zip",
+      "cpe": "cpe:2.3:a:7-zip:7-zip",
+      "kev": [["7-zip", "7-zip"]]
+    },
+    "videolan|vlc media player": {
+      "label": "VLC media player",
+      "cpe": "cpe:2.3:a:videolan:vlc_media_player",
+      "kev": [["videolan", "vlc media player"]]
+    },
+    "notepad++|notepad++": {
+      "label": "Notepad++",
+      "cpe": "cpe:2.3:a:notepad-plus-plus:notepad\\+\\+"
+    },
+    "zoom|zoom": { "label": "Zoom", "cpe": "cpe:2.3:a:zoom:zoom", "kev": [["zoom", "zoom"]] },
+    "oracle|java": {
+      "label": "Oracle Java",
+      "eol": "oracle-jdk",
+      "cpe": "cpe:2.3:a:oracle:jre",
+      "kev": [["oracle", "java se"]]
+    },
+    "eclipse adoptium|temurin": {
+      "label": "Eclipse Temurin",
+      "eol": "eclipse-temurin",
+      "cpe": "cpe:2.3:a:oracle:jdk"
+    },
+    "openjs foundation|node.js": {
+      "label": "Node.js",
+      "eol": "nodejs",
+      "cpe": "cpe:2.3:a:nodejs:node.js"
+    },
+    "python software foundation|python": {
+      "label": "Python",
+      "eol": "python",
+      "cpe": "cpe:2.3:a:python:python"
+    },
+    "git|git": { "label": "Git", "cpe": "cpe:2.3:a:git-scm:git", "kev": [["git", "git"]] },
+    "putty|putty": { "label": "PuTTY", "cpe": "cpe:2.3:a:putty:putty" },
+    "microsoft|visual studio code": {
+      "label": "Visual Studio Code",
+      "cpe": "cpe:2.3:a:microsoft:visual_studio_code"
+    },
+    "microsoft|powershell": {
+      "label": "PowerShell",
+      "eol": "powershell",
+      "cpe": "cpe:2.3:a:microsoft:powershell"
+    },
+    "microsoft|.net": {
+      "label": "Microsoft .NET",
+      "eol": "dotnet",
+      "cpe": "cpe:2.3:a:microsoft:.net"
+    },
+    "libreoffice|libreoffice": {
+      "label": "LibreOffice",
+      "eol": "libreoffice",
+      "cpe": "cpe:2.3:a:libreoffice:libreoffice"
+    },
+    "the document foundation|libreoffice": {
+      "label": "LibreOffice",
+      "eol": "libreoffice",
+      "cpe": "cpe:2.3:a:libreoffice:libreoffice"
+    },
+    "nextcloud|nextcloud desktop": {
+      "label": "Nextcloud Desktop",
+      "aliases": ["Nextcloud", "Desktop"],
+      "cpe": "cpe:2.3:a:nextcloud:desktop"
+    },
+    "greenshot|greenshot": { "label": "Greenshot", "cpe": "cpe:2.3:a:greenshot:greenshot" },
+    "keepass|keepass": {
+      "label": "KeePass",
+      "cpe": "cpe:2.3:a:keepass:keepass",
+      "kev": [["keepass", "keepass"]]
+    },
+    "win.rar gmbh|winrar": {
+      "label": "WinRAR",
+      "cpe": "cpe:2.3:a:rarlab:winrar",
+      "kev": [["rarlab", "winrar"]]
+    },
+    "rarlab|winrar": {
+      "label": "WinRAR",
+      "cpe": "cpe:2.3:a:rarlab:winrar",
+      "kev": [["rarlab", "winrar"]]
+    },
+    "teamviewer|teamviewer": { "label": "TeamViewer", "cpe": "cpe:2.3:a:teamviewer:teamviewer" },
+    "slack technologies|slack": { "label": "Slack", "cpe": "cpe:2.3:a:slack:slack" },
+    "citrix|workspace": {
+      "label": "Citrix Workspace",
+      "cpe": "cpe:2.3:a:citrix:workspace_app",
+      "kev": [["citrix", "workspace app"]]
+    },
+    "vmware|horizon client": {
+      "label": "VMware Horizon Client",
+      "cpe": "cpe:2.3:a:vmware:horizon_client"
+    },
+    "wireshark foundation|wireshark": {
+      "label": "Wireshark",
+      "cpe": "cpe:2.3:a:wireshark:wireshark"
+    },
+    "apache|openoffice": { "label": "Apache OpenOffice", "cpe": "cpe:2.3:a:apache:openoffice" },
+    "audacity|audacity": { "label": "Audacity", "cpe": "cpe:2.3:a:audacityteam:audacity" },
+    "gimp|gimp": { "label": "GIMP", "cpe": "cpe:2.3:a:gimp:gimp" },
+    "inkscape|inkscape": { "label": "Inkscape", "cpe": "cpe:2.3:a:inkscape:inkscape" },
+    "docker|docker desktop": { "label": "Docker Desktop", "cpe": "cpe:2.3:a:docker:desktop" },
+    "postman|postman": { "label": "Postman", "cpe": "cpe:2.3:a:postman:postman" },
+    "royal apps|royal ts": { "label": "Royal TS", "cpe": "cpe:2.3:a:royalapps:royal_ts" }
+  }
+}

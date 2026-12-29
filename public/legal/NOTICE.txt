@@ -1,0 +1,55 @@
+FLYTIMP
+Copyright (C) 2026 Alexander Rismondo (Rismondo.NET)
+
+FLYTIMP is free software: you can redistribute it and/or modify it under the terms of version 3
+of the GNU Affero General Public License as published by the Free Software Foundation, with the
+additional permission below.
+
+FLYTIMP is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even
+the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero
+General Public License for more details.
+
+The license is in LICENSE.txt next to this file and at https://www.gnu.org/licenses/.
+The source code is at https://github.com/Rismondo-NET/FLYTIMP.
+
+License identifier: AGPL-3.0-only, with the additional permission below
+
+
+ADDITIONAL PERMISSION FOR GENERATED PACKAGES
+
+This is an additional permission under section 7 of the GNU Affero General Public License,
+version 3.
+
+"Generated Output" means the application packages, scripts, detection and requirement rules,
+configuration, documents and reports that FLYTIMP produces when it runs, including every part of
+FLYTIMP that FLYTIMP itself copies into them in the course of its normal operation.
+
+You may use, copy, modify and convey Generated Output under terms of your choice, and you may do
+so without providing its source code. The GNU Affero General Public License does not apply to
+Generated Output merely because it contains parts of FLYTIMP.
+
+This permission does not cover FLYTIMP itself, or a program that you make by combining those parts
+into something other than Generated Output. It does not change the terms of third-party material in
+Generated Output, such as PSAppDeployToolkit, which stays under the GNU Lesser General Public
+License, or the application installer, which stays under its vendor's terms.
+
+When you convey a modified version of FLYTIMP, you may keep this permission or remove it from your
+version.
+
+
+NAMES AND ARTWORK
+
+As section 7(e) of the license allows, no right is granted under trademark law to use the names FLYTIMP and Rismondo.NET or the
+imp mark in a way that suggests that a modified version or another product comes from, or is
+endorsed by, the FLYTIMP project.
+
+FLYTIMP is an independent project. It is not affiliated with, endorsed by or sponsored by
+Microsoft, Patch My PC, the PSAppDeployToolkit team, or the vendors of the applications in its
+catalogue. Their names and marks belong to their owners and identify their products only.
+
+
+THIRD-PARTY SOFTWARE AND DATA
+
+Third-party material remains under its own terms. THIRD-PARTY-NOTICES.txt lists software and
+data included with FLYTIMP. Tools and modules that a server downloads during setup come from
+their publishers under their own terms and are not part of FLYTIMP.

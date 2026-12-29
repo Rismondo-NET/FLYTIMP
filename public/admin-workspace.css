@@ -1,0 +1,1085 @@
+/* Administration shares the console's typography, insets and native controls. */
+#main:is(
+  [data-workspace-section='reports'],
+  [data-workspace-section='customers'],
+  [data-workspace-section='automation'],
+  [data-workspace-section='settings']
+) {
+  --admin-inset: var(--space-6);
+  --admin-section-gap: var(--space-6);
+}
+#main:is(
+    [data-workspace-section='reports'],
+    [data-workspace-section='customers'],
+    [data-workspace-section='automation'],
+    [data-workspace-section='settings']
+  )
+  .panel:where(:not(.platform-update-panel, .platform-update-idle)) {
+  padding: var(--admin-inset, var(--space-6));
+}
+#main:is(
+    [data-workspace-section='reports'],
+    [data-workspace-section='customers'],
+    [data-workspace-section='automation'],
+    [data-workspace-section='settings']
+  )
+  :is(.panel, .ux-section)
+  > h2 {
+  margin: 0 0 var(--space-4);
+}
+#main:is(
+    [data-workspace-section='reports'],
+    [data-workspace-section='customers'],
+    [data-workspace-section='automation'],
+    [data-workspace-section='settings']
+  )
+  .panel
+  > p:first-child {
+  margin-top: 0;
+}
+#main:is(
+    [data-workspace-section='reports'],
+    [data-workspace-section='customers'],
+    [data-workspace-section='automation'],
+    [data-workspace-section='settings']
+  )
+  :is(.table-scroll, .table-wrap, .ux-table-scroll) {
+  max-width: 100%;
+  min-width: 0;
+  overscroll-behavior-inline: contain;
+}
+#main:is(
+    [data-workspace-section='reports'],
+    [data-workspace-section='customers'],
+    [data-workspace-section='automation'],
+    [data-workspace-section='settings']
+  )
+  .panel
+  :is(th, td):first-child {
+  padding-inline-start: var(--space-2);
+}
+#main:is(
+    [data-workspace-section='reports'],
+    [data-workspace-section='customers'],
+    [data-workspace-section='automation'],
+    [data-workspace-section='settings']
+  )
+  .panel
+  :is(th, td):last-child {
+  padding-inline-end: var(--space-2);
+}
+
+/* Reporting facts are filters, not a second set of dashboard cards. */
+#main[data-workspace-page='reporting'] .report-summary {
+  gap: var(--space-4);
+  margin: 0 0 var(--space-3);
+  border-block: 1px solid var(--line);
+}
+#main[data-workspace-page='reporting'] .report-summary > button {
+  grid-template-columns: max-content auto;
+  justify-content: start;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-4) 0;
+  border-color: transparent;
+  border-radius: 0;
+  background: transparent;
+}
+#main[data-workspace-page='reporting'] .report-summary > button:hover {
+  background: var(--hover);
+}
+#main[data-workspace-page='reporting'] .report-summary > button[aria-pressed='true'] {
+  color: var(--ink);
+  box-shadow: inset 0 -2px var(--accent-indicator);
+}
+@media (forced-colors: active) {
+  #main[data-workspace-page='reporting'] .report-summary > button[aria-pressed='true'] {
+    border-block-end: 2px solid Highlight;
+  }
+}
+#main[data-workspace-page='reporting'] .report-summary .status-chip {
+  justify-self: start;
+}
+#main[data-workspace-page='reporting'] .report-summary strong {
+  font-size: var(--type-section);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-title);
+}
+#main[data-workspace-page='reporting'] .report-summary small {
+  grid-column: 1 / -1;
+  font-size: var(--type-supporting);
+  line-height: var(--leading-body);
+}
+.report-filters {
+  gap: var(--space-4);
+  margin: 0 0 var(--space-4);
+}
+.report-filters :is(input, select) {
+  margin-top: var(--space-2);
+}
+.report-filters label {
+  font-size: var(--type-supporting);
+  line-height: var(--leading-body);
+}
+.report-row-actions > button,
+.report-footer button {
+  min-height: var(--control-height);
+  font-size: var(--type-body);
+}
+#main[data-workspace-page='reporting'] .report-row-actions .row-menu-trigger {
+  min-width: var(--control-height);
+  padding: var(--space-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+#main[data-workspace-page='reporting'] #reporting-empty {
+  padding: var(--space-3) 0;
+  border: 0;
+  text-align: left;
+  background: transparent;
+}
+.report-dialog .report-context {
+  font-size: var(--type-supporting);
+}
+.report-dialog .report-confidence {
+  border-left-width: 1px;
+  padding: var(--space-4);
+}
+.report-dialog .report-issue-list li {
+  padding: var(--space-4) 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+}
+
+/* Keep reporting periods and the evidence they filter on one rhythm. */
+#customer-report-results > .panel {
+  margin-bottom: var(--space-6);
+}
+#main[data-workspace-page='customer-reports'] .customer-report-facts {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-6);
+  margin-block: var(--space-5);
+  padding-block: var(--space-4);
+  border-block: 1px solid var(--line);
+}
+#main[data-workspace-page='customer-reports'] .customer-report-facts .metric {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+#main[data-workspace-page='customer-reports'] .customer-report-facts .metric strong {
+  margin: var(--space-1) 0 0;
+  font-size: var(--type-section);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-title);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Customer totals share one fact strip above the existing delivery table. */
+#main[data-workspace-page='msp'] .msp-banner {
+  gap: var(--space-4) var(--space-6);
+  margin-bottom: var(--space-6);
+  padding: var(--admin-inset);
+  border-radius: var(--radius);
+}
+:root:not([data-theme='light']) #main[data-workspace-page='msp'] .msp-banner {
+  box-shadow: var(--card-shadow);
+}
+#main[data-workspace-page='msp'] .msp-banner strong {
+  margin-top: 0;
+  font-size: var(--type-section);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-title);
+  letter-spacing: 0;
+}
+#main[data-workspace-page='msp'] .msp-banner p {
+  margin-bottom: 0;
+  font-size: var(--type-supporting);
+  line-height: var(--leading-body);
+}
+#main[data-workspace-page='msp'] .metrics {
+  gap: var(--space-4) var(--space-6);
+  margin-bottom: var(--space-6);
+  padding-block: var(--space-4);
+  border-block: 1px solid var(--line);
+}
+#main[data-workspace-page='msp'] .metric {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+#main[data-workspace-page='msp'] .metric strong {
+  margin: var(--space-2) 0;
+  font-size: var(--type-section);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-title);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+#main[data-workspace-page='msp'] .metric :is(.label, small) {
+  font-size: var(--type-supporting);
+  line-height: var(--leading-body);
+}
+
+/* One settings surface; fields and branding are separated by headings and rules. */
+#main[data-workspace-page='settings'] .settings-form-layout {
+  container: admin-settings / inline-size;
+  padding: var(--admin-inset);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
+}
+#main[data-workspace-page='settings'] .settings-intro {
+  margin-bottom: var(--space-6);
+}
+#main[data-workspace-page='settings'] .settings-build-impact {
+  max-width: var(--measure);
+  color: var(--muted);
+  margin-bottom: 0;
+}
+#main[data-workspace-page='settings'] .settings-columns {
+  gap: var(--space-8);
+}
+#main[data-workspace-page='settings'] .settings-stack {
+  gap: var(--space-6);
+}
+#main[data-workspace-page='settings'] .settings-card {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+#main[data-workspace-page='settings'] .settings-card legend {
+  padding: 0;
+  margin-bottom: var(--space-4);
+  font-size: var(--type-section);
+  font-weight: var(--weight-semibold);
+}
+#main[data-workspace-page='settings'] .settings-card .field-grid {
+  gap: var(--space-4) var(--space-6);
+}
+#main[data-workspace-page='settings'] .panel fieldset {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+#main[data-workspace-page='settings'] .settings-card.ux-details {
+  border-top: 1px solid var(--line);
+  padding-top: var(--space-4);
+}
+#main[data-workspace-page='settings'] .settings-columns .psadt-branding {
+  padding-inline-start: var(--space-6);
+  border-inline-start: 1px solid var(--line);
+}
+#main[data-workspace-page='settings'] .settings-columns .psadt-branding-assets {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: var(--space-6) var(--space-4);
+  padding-top: var(--space-5);
+  margin-top: var(--space-5);
+  border-top: 1px solid var(--line);
+}
+#main[data-workspace-page='settings'] .settings-columns .psadt-branding-asset {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+#main[data-workspace-page='settings'] .settings-columns .psadt-branding-asset input {
+  font-size: var(--type-body);
+}
+#main:is([data-workspace-page='settings'], [data-workspace-page='notifications']) .settings-save {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin-top: var(--space-6);
+  justify-content: flex-end;
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+
+/* Native fieldsets remain useful groups without repeating the panel container. */
+#automation-create-form fieldset {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+#automation-create-form fieldset legend {
+  padding: 0;
+  margin-bottom: var(--space-4);
+  font-size: var(--type-section);
+  font-weight: var(--weight-semibold);
+}
+#automation-create-form fieldset {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2) var(--space-6);
+}
+#software-schedule {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-4);
+}
+#software-schedule label {
+  margin: 0;
+}
+#software-schedule label:has([type='checkbox']) {
+  align-self: center;
+}
+#software-schedule input[type='number'] {
+  max-width: 12rem;
+}
+#automation-create-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-6);
+}
+#automation-create-form > :is(fieldset, p),
+#automation-create-form > label:has([name='name']) {
+  grid-column: 1 / -1;
+}
+#automation-create-form > label {
+  margin: 0;
+}
+#automation-create-form > button {
+  justify-self: start;
+}
+#customer-connection-form .registration-coverage {
+  padding: var(--space-4) 0;
+  border: 0;
+  border-block: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+}
+#customer-connection-form .registration-permissions li {
+  border-color: var(--line);
+}
+.connection-outcome {
+  border-left-width: 1px;
+  border-left-style: solid;
+  background: var(--raised);
+  padding: var(--space-4);
+}
+
+#main[data-workspace-page='storage-retention'] .retention-workspace {
+  gap: var(--admin-section-gap);
+}
+
+@container admin-settings (max-width: 900px) {
+  #main[data-workspace-page='settings'] .settings-columns {
+    grid-template-columns: 1fr;
+  }
+  #main[data-workspace-page='settings'] .settings-columns .psadt-branding {
+    padding: var(--space-6) 0 0;
+    border-inline-start: 0;
+    border-top: 1px solid var(--line);
+  }
+}
+@media (max-width: 700px) {
+  #main:is(
+    [data-workspace-section='reports'],
+    [data-workspace-section='customers'],
+    [data-workspace-section='automation'],
+    [data-workspace-section='settings']
+  ) {
+    --admin-inset: var(--space-5);
+  }
+  #main[data-workspace-page='reporting'] .report-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 var(--space-4);
+  }
+  #automation-create-form {
+    grid-template-columns: 1fr;
+  }
+  #main[data-workspace-page='customer-reports'] .customer-report-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #automation-create-form fieldset {
+    grid-template-columns: 1fr;
+  }
+  #main:is(
+      [data-workspace-section='reports'],
+      [data-workspace-section='customers'],
+      [data-workspace-section='automation'],
+      [data-workspace-section='settings']
+    )
+    :is(input:not([type='checkbox']):not([type='radio']), select),
+  #automation-create-form :is(input, select) {
+    font-size: max(1rem, 16px);
+  }
+  #main[data-workspace-page='settings'] .settings-columns .psadt-branding-asset input {
+    font-size: max(1rem, 16px);
+  }
+}
+
+/* Administration pages. */
+
+/* Align descriptions and actions across app-set rows. */
+:root .app-set-table th[scope='row'] small {
+  display: block;
+  margin-block-start: var(--space-1);
+  color: var(--muted);
+  font-weight: var(--weight-regular);
+}
+:root .app-set-table td:last-child {
+  width: 18rem;
+}
+:root :is(.app-set-table, .admin-trailing-table) :is(th, td):last-child {
+  text-align: end;
+}
+:root :is(.app-set-table, .admin-trailing-table) td:last-child .actions {
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+}
+:root .app-set-table td:last-child .actions > button {
+  white-space: nowrap;
+}
+:root .admin-trailing-table :is(th, td):last-child {
+  width: 1%;
+  white-space: nowrap;
+}
+:root .admin-trailing-table td:last-child .actions {
+  width: max-content;
+  margin-inline-start: auto;
+}
+:root .admin-trailing-table td:last-child .actions > button {
+  white-space: nowrap;
+}
+:root .admin-trailing-table th:last-child .table-sort {
+  margin-inline-start: auto;
+}
+/* Leave room where a row has no secondary action so Edit access stays aligned. */
+:root .operator-table td:last-child .actions:not(:has(.row-menu-trigger)) {
+  padding-inline-end: calc(var(--control-height) + var(--space-2));
+}
+
+/* Title-row status follows the existing storage control. */
+:root .page-title-actions .storage-checked {
+  flex: none;
+  justify-content: flex-end;
+  white-space: nowrap;
+}
+:root .page-title-actions:has(.storage-checked) {
+  flex-wrap: wrap;
+}
+:root .storage-checked .link-button:focus-visible {
+  outline-offset: var(--space-1);
+}
+
+/* The signing policy uses one wide card with its own footer. */
+:root #signing-form {
+  grid-column: 1 / -1;
+}
+:root #signing-form > .muted {
+  max-width: 130ch;
+}
+:root #signing-form .signing-fields {
+  align-items: start;
+  gap: var(--space-4) var(--space-6);
+}
+:root #signing-form label.check-row {
+  min-height: var(--control-height);
+  margin: 0 0 var(--space-2);
+  font-size: var(--type-body);
+}
+:root #signing-form label.check-row input {
+  margin: 0;
+}
+:root #signing-form .signing-certificate {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--space-2);
+}
+:root #signing-form .signing-certificate label {
+  margin: 0;
+}
+:root #signing-form .signing-certificate small {
+  grid-column: 1 / -1;
+  font-size: var(--type-metadata);
+}
+:root #signing-form #signing-refresh {
+  margin: 0;
+}
+:root #signing-form #signing-status:empty {
+  margin: 0;
+}
+:root #signing-form .signing-save {
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-block-start: var(--space-4);
+  margin-block-start: var(--space-4);
+  border-block-start: 1px solid var(--line);
+}
+:root #signing-form .signing-save > p {
+  flex: 1 1 30rem;
+  max-width: 118ch;
+  margin: 0;
+  font-size: var(--type-supporting);
+}
+:root #signing-form .signing-save > .actions {
+  margin-inline-start: auto;
+  justify-content: flex-end;
+}
+@media (min-width: 1101px) {
+  :root #signing-form .signing-fields > :last-child {
+    padding-block-start: calc(var(--control-height) + var(--space-2));
+  }
+}
+@media (max-width: 1100px) {
+  :root #signing-form .signing-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 550px) {
+  :root #signing-form .signing-certificate {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :root #signing-form #signing-refresh {
+    justify-self: start;
+  }
+}
+
+/* Place Open review on the field baseline. */
+:root #automation-review-lookup .field-grid {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr) auto;
+  align-items: end;
+}
+:root #automation-review-lookup label {
+  margin: 0;
+}
+@media (max-width: 1050px) {
+  :root #automation-review-lookup .field-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  :root #automation-review-lookup button {
+    justify-self: start;
+  }
+}
+@media (max-width: 650px) {
+  :root #automation-review-lookup .field-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Keep the file picker's native label quieter than the field label. */
+:root .psadt-branding-asset input[type='file'] {
+  color: var(--muted);
+  font-weight: var(--weight-regular);
+}
+
+/* Inline retention controls share the label's centre line. */
+:root .storage-records label {
+  margin: 0;
+  font-size: var(--type-body);
+  font-weight: var(--weight-regular);
+}
+:root .storage-records :is(input, button) {
+  margin: 0;
+  height: var(--control-height);
+}
+
+/* Use the native triangle and the standard panel inset. */
+:root .platform-update-hero {
+  padding: var(--update-inset);
+}
+:root .platform-update-technical.ux-details {
+  padding: var(--space-3) var(--update-inset);
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+:root .platform-update-technical.ux-details > summary {
+  display: list-item;
+  align-content: center;
+  list-style: revert;
+  color: var(--ink);
+}
+:root .platform-update-technical.ux-details > summary::before {
+  content: none;
+}
+:root .platform-update-technical.ux-details > summary::-webkit-details-marker {
+  display: revert;
+}
+
+/* API access & reviews */
+:root .automation-table td small {
+  display: block;
+}
+.automation-grant + .automation-grant {
+  margin-block-start: var(--space-1);
+}
+:root .automation-table .automation-grant small {
+  display: inline;
+  color: var(--muted);
+}
+:root .automation-table small.warning {
+  color: var(--orange);
+}
+.automation-quiet {
+  color: var(--muted);
+}
+:is(.automation-ended, .automation-lookup) {
+  margin-block-start: var(--space-3);
+}
+:is(.automation-ended, .automation-lookup) > summary {
+  width: fit-content;
+  min-height: var(--control-height);
+  align-content: center;
+  color: var(--muted);
+  cursor: pointer;
+}
+:root #main :is(.automation-ended, #automation-request-list) > .table-wrap {
+  border: 0;
+  border-radius: 0;
+}
+/* Delete all sits on the line of the summary. */
+.automation-ended-actions {
+  display: flex;
+  justify-content: flex-end;
+  width: fit-content;
+  margin-inline-start: auto;
+  margin-block: calc(-1 * var(--control-height)) var(--space-2);
+}
+:root #automation-review-lookup {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: var(--space-4);
+  padding-block-start: var(--space-2);
+}
+/* Who and for how long on the left, what it may do on the right. */
+:root #modal #automation-create-form,
+:root #modal #automation-create-form > .dialog-content {
+  display: block;
+}
+:root #modal .automation-form {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+  align-items: start;
+  gap: var(--space-8);
+}
+:root #modal :is(.automation-who, .automation-what) {
+  display: grid;
+  gap: var(--space-4);
+}
+:root #modal .automation-form label {
+  margin: 0;
+}
+:root #modal .automation-limits {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-4);
+}
+:root #modal .automation-form input[name='expiryDate'] {
+  margin-block-start: var(--space-2);
+}
+:root #modal :is(.automation-form small, #automation-platform-note) {
+  display: block;
+  margin: 0;
+  color: var(--muted);
+}
+/* It stays next to Create, also while a long form scrolls. */
+:root #modal #automation-create-form .dialog-footer {
+  flex-wrap: wrap;
+  align-items: center;
+}
+:root #modal #automation-platform-note:not([hidden]) {
+  flex: 1 1 26rem;
+}
+:root #modal #automation-expiry-note:not(:empty) {
+  margin-block-start: var(--space-1);
+}
+:root :is(#modal, #main) .automation-area {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  align-items: center;
+  gap: var(--space-4);
+  padding-block: var(--space-2);
+}
+:root :is(#modal, #main) .automation-area + .automation-area {
+  border-block-start: 1px solid var(--line);
+}
+:root :is(#modal, #main) .automation-area-actions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-1) var(--space-2);
+}
+:root #modal #automation-selected-customers:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 var(--space-3);
+  max-height: 16rem;
+  margin-block-start: calc(-1 * var(--space-2));
+  overflow: auto;
+}
+:root :is(#modal, #main) .automation-check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  font-weight: var(--weight-regular);
+}
+:root :is(#modal, #main) .automation-check input {
+  flex: none;
+  margin: 0;
+}
+:root #modal #automation-new-token {
+  font-family: var(--font-mono);
+}
+@media (max-width: 960px) {
+  :root #modal .automation-form,
+  :root #automation-review-lookup {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  :root :is(#modal, #main) .automation-area {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :root :is(#modal, #main) .automation-area-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Notifications and the notification hub */
+:root #main .panel-title-copy > p,
+:root #main .panel-title:last-child {
+  margin: 0;
+}
+:root
+  #main
+  .panel
+  > :is(.table-wrap, .table-scroll):last-child:has(
+    > .notification-destinations,
+    > .notification-history
+  ) {
+  margin-block-end: 0;
+}
+:root .notification-destinations td small {
+  max-width: 46ch;
+}
+/* The way out of a state looks like the actions of its row. */
+:root #main .notification-destinations small > button {
+  min-height: var(--space-6);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--link);
+  font-size: var(--type-body);
+  text-align: start;
+}
+:root #main .notification-destinations small > button:hover {
+  text-decoration: underline;
+}
+/* What is sent needs the room; when it is sent is a short column beside it. */
+:root :is(#main, #modal) .notification-rules {
+  display: grid;
+  grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+  align-items: start;
+  gap: var(--space-8);
+}
+:root :is(#main, #modal) .notification-rules .automation-area {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  align-items: start;
+}
+:root :is(#main, #modal) .notification-rules .automation-area > div:first-child {
+  padding-block-start: var(--space-2);
+}
+:root :is(#main, #modal) .notification-rules .automation-area small {
+  display: block;
+  color: var(--muted);
+}
+:root :is(#main, #modal) .notification-rules .automation-area-actions {
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+}
+:root :is(#main, #modal) .notification-rules label {
+  margin: 0;
+  font-size: var(--type-supporting);
+}
+.notification-critical {
+  display: inline-block;
+  color: var(--red);
+  font-size: var(--type-metadata);
+}
+.notification-line,
+.notification-line > span:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-3);
+}
+.notification-line {
+  margin-block: var(--space-1);
+}
+.notification-line > span:not([hidden]) {
+  gap: var(--space-1) var(--space-2);
+  font-size: var(--type-supporting);
+}
+.notification-line .field-error {
+  flex-basis: 100%;
+}
+:root .notification-line input[type='time'] {
+  width: auto;
+  margin: 0;
+}
+:root :is(#main, #modal) .notification-rules .timezone-picker {
+  margin-block-start: var(--space-3);
+}
+:root #notification-config .settings-save {
+  align-items: center;
+}
+#notification-save-error {
+  flex: 1 1 16rem;
+  margin: 0;
+}
+/* Without changes there is nothing to save, so the bar does not cover the settings. */
+:root #main #notification-config .settings-save:has([type='submit']:disabled) {
+  position: static;
+}
+.notification-setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.notification-setting + .notification-setting {
+  margin-block-start: var(--space-3);
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--line);
+}
+:root .notification-setting :is(h2, p) {
+  margin: 0;
+}
+:root .notification-setting h2 {
+  font-size: var(--type-body);
+}
+:root .notification-setting p {
+  color: var(--muted);
+}
+:root .notification-setting button {
+  flex: none;
+}
+/* Dialogs: one column, one gap. */
+:root #modal .notification-form:not([hidden]) {
+  display: grid;
+  gap: var(--space-4);
+}
+:root #modal .notification-form :is(label, p, .field-grid) {
+  margin: 0;
+}
+:root #modal .notification-form label {
+  font-size: var(--type-supporting);
+}
+:root #modal .notification-form fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+:root #modal .notification-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-6);
+}
+:root #modal .notification-form legend {
+  padding: 0 0 var(--space-1);
+  font-weight: var(--weight-semibold);
+}
+:root #modal .notification-form :is(small, .automation-check small) {
+  display: block;
+  color: var(--muted);
+}
+.notification-hint,
+.notification-test-line {
+  display: flex;
+  align-items: end;
+  gap: var(--space-3);
+}
+.notification-hint {
+  align-items: center;
+  justify-content: space-between;
+}
+.notification-test-line > label {
+  flex: 1;
+  margin: 0;
+}
+.notification-success {
+  color: var(--success);
+}
+:root #modal .notification-checks:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+}
+:root #modal .notification-checks label {
+  margin: 0;
+  font-size: var(--type-supporting);
+}
+@media (max-width: 960px) {
+  :root :is(#main, #modal) .notification-rules {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  :root #main .notification-destinations :is(th, td) {
+    padding-inline: 5px;
+  }
+}
+@media (max-width: 600px) {
+  :root :is(#main, #modal) .notification-rules .automation-area {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* API access & reviews */
+:root .automation-table td small {
+  display: block;
+}
+.automation-grant + .automation-grant {
+  margin-block-start: var(--space-1);
+}
+:root .automation-table .automation-grant small {
+  display: inline;
+  color: var(--muted);
+}
+:root .automation-table small.warning {
+  color: var(--orange);
+}
+.automation-quiet {
+  color: var(--muted);
+}
+:is(.automation-ended, .automation-lookup) {
+  margin-block-start: var(--space-3);
+}
+:is(.automation-ended, .automation-lookup) > summary {
+  width: fit-content;
+  min-height: var(--control-height);
+  align-content: center;
+  color: var(--muted);
+  cursor: pointer;
+}
+:root #main :is(.automation-ended, #automation-request-list) > .table-wrap {
+  border: 0;
+  border-radius: 0;
+}
+/* Delete all sits on the line of the summary. */
+.automation-ended-actions {
+  display: flex;
+  justify-content: flex-end;
+  width: fit-content;
+  margin-inline-start: auto;
+  margin-block: calc(-1 * var(--control-height)) var(--space-2);
+}
+:root #automation-review-lookup {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: var(--space-4);
+  padding-block-start: var(--space-2);
+}
+/* Who and for how long on the left, what it may do on the right. */
+:root #modal #automation-create-form,
+:root #modal #automation-create-form > .dialog-content {
+  display: block;
+}
+:root #modal .automation-form {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+  align-items: start;
+  gap: var(--space-8);
+}
+:root #modal :is(.automation-who, .automation-what) {
+  display: grid;
+  gap: var(--space-4);
+}
+:root #modal .automation-form label {
+  margin: 0;
+}
+:root #modal .automation-limits {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-4);
+}
+:root #modal .automation-form input[name='expiryDate'] {
+  margin-block-start: var(--space-2);
+}
+:root #modal :is(.automation-form small, #automation-platform-note) {
+  display: block;
+  margin: 0;
+  color: var(--muted);
+}
+/* It stays next to Create, also while a long form scrolls. */
+:root #modal #automation-create-form .dialog-footer {
+  flex-wrap: wrap;
+  align-items: center;
+}
+:root #modal #automation-platform-note:not([hidden]) {
+  flex: 1 1 26rem;
+}
+:root #modal #automation-expiry-note:not(:empty) {
+  margin-block-start: var(--space-1);
+}
+:root #modal .automation-area {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  align-items: center;
+  gap: var(--space-4);
+  padding-block: var(--space-2);
+}
+:root #modal .automation-area + .automation-area {
+  border-block-start: 1px solid var(--line);
+}
+:root #modal .automation-area-actions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-1) var(--space-2);
+}
+:root #modal #automation-selected-customers:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 var(--space-3);
+  max-height: 16rem;
+  margin-block-start: calc(-1 * var(--space-2));
+  overflow: auto;
+}
+:root #modal .automation-check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  font-weight: var(--weight-regular);
+}
+:root #modal .automation-check input {
+  flex: none;
+  margin: 0;
+}
+:root #modal #automation-new-token {
+  font-family: var(--font-mono);
+}
+@media (max-width: 960px) {
+  :root #modal .automation-form,
+  :root #automation-review-lookup {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  :root #modal .automation-area {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :root #modal .automation-area-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

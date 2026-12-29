@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security problem
+    url: https://github.com/Rismondo-NET/FLYTIMP/security/policy
+    about: Report a suspected vulnerability privately, not in an issue.
+  - name: Documentation
+    url: https://github.com/Rismondo-NET/FLYTIMP/tree/main/docs
+    about: Setup, operation and troubleshooting guides.

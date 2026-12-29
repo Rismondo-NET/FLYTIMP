@@ -1,0 +1,3484 @@
+{
+  "schemaVersion": 1,
+  "classes": {
+    "reaches-no-device": {
+      "title": "Update reaches no device",
+      "meaning": "Intune skips the update on every reporting device. The new package targets a different installation than the previous package."
+    },
+    "transient": {
+      "title": "Temporary installation condition",
+      "meaning": "Let Intune retry after the temporary condition clears."
+    },
+    "detection": {
+      "title": "Detection failure",
+      "meaning": "The expected application was not detected after installation."
+    },
+    "installer": {
+      "title": "Installer failure",
+      "meaning": "The installer log is needed to establish the cause."
+    },
+    "environment": {
+      "title": "Environment refusal",
+      "meaning": "A device, policy or deployment condition blocked the operation."
+    },
+    "timeout": {
+      "title": "Monitoring timeout",
+      "meaning": "Intune stopped monitoring before the process finished."
+    },
+    "reboot": {
+      "title": "Restart pending",
+      "meaning": "A restart completes a successful installation."
+    },
+    "unknown": {
+      "title": "Unknown code",
+      "meaning": "The available evidence does not establish a failure class."
+    },
+    "waiting": {
+      "title": "Update waiting",
+      "meaning": "The update is waiting: the application is open, or a protective condition is not met; the package log on the device names the reason. Waiting is not installation success."
+    },
+    "no-signed-in-user": {
+      "title": "No signed-in work account",
+      "meaning": "This app installs per user. Intune checked these devices without a signed-in work account and skipped the app. It can install after a user signs in to Windows with a work account. For devices that never use a work account, deploy the profile for all users if the installer supports it."
+    }
+  },
+  "entries": [
+    {
+      "id": "installation-deferred",
+      "match": {
+        "exitCodes": [1602],
+        "errorHex": ["0x80070642"]
+      },
+      "class": "waiting",
+      "title": "Update waiting",
+      "explanation": "The update is waiting: the application is open, or a protective condition is not met; the package log on the device names the reason. Packages built with the updated waiting-outcome helpers use 1602 for deferred or skipped updates and protective refusals such as unavailable learned discovery or relaunch blocking without administrator rights. Older packages used 1618 for waiting. Intune treats 1618 as a retry code; after its retries the device reports failed (0x80070652) and Update health raises a transient issue immediately, without the waiting threshold. Older content built before this version keeps raising that issue while an application stays open; rebuilt content waits quietly. Windows Installer also uses 1602 for user cancellation. The code alone cannot prove that an application is open, that files are in use, or that the installation succeeded. Review package evidence if waiting persists.",
+      "remedy": "wait",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/msi/error-codes"]
+    },
+    {
+      "id": "hresult-access-denied",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80070005"]
+      },
+      "class": "unknown",
+      "title": "Access denied (0x80070005)",
+      "explanation": "Windows error 5 means access denied. Intune also reports an installer exit code of 5 in this form. Inno Setup uses 5 when the user cancels during installation or chooses Abort; files in use can lead to such an abort. The code alone cannot establish whether this was a permissions problem, an in-use file, a security block or a user cancellation. Review the installer log.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": [
+        "https://learn.microsoft.com/windows/win32/debug/system-error-codes--0-499-",
+        "https://jrsoftware.org/ishelp/topic_setupexitcodes.htm"
+      ]
+    },
+    {
+      "id": "intune-detection",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D1041C"]
+      },
+      "class": "detection",
+      "title": "Application not detected",
+      "explanation": "Intune could not detect the application after the installer finished: the detection rule did not match.",
+      "remedy": "revision",
+      "basis": "official",
+      "sources": [
+        "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+        "https://learn.microsoft.com/troubleshoot/mem/intune/app-management/troubleshoot-win32-app-install"
+      ],
+      "clientEvidence": {
+        "imeVersion": "1.108.101.0"
+      }
+    },
+    {
+      "id": "msi-fatal",
+      "match": {
+        "exitCodes": [1603],
+        "errorHex": ["0x80070643"]
+      },
+      "class": "installer",
+      "title": "Fatal installer error",
+      "explanation": "Windows Installer reported a fatal error; the cause needs the installer log.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/msi/error-codes"]
+    },
+    {
+      "id": "msi-busy",
+      "match": {
+        "exitCodes": [1618],
+        "errorHex": ["0x80070652"]
+      },
+      "class": "transient",
+      "title": "Another installation is in progress",
+      "explanation": "Windows Installer reports 1618 when another installation is already in progress. Intune retries a retry return code. This code does not prove that the target application is running or that files are in use. Older packages used 1618 for waiting. Intune treats 1618 as a retry code; after its retries the device reports failed (0x80070652) and Update health raises a transient issue immediately, without the waiting threshold. Older content built before this version keeps raising that issue while an application stays open; rebuilt content waits quietly. Package logs distinguish legacy waiting from genuine concurrency.",
+      "remedy": "wait",
+      "basis": "official",
+      "sources": [
+        "https://learn.microsoft.com/windows/win32/msi/error-codes",
+        "https://learn.microsoft.com/intune/app-management/deployment/add-win32"
+      ]
+    },
+    {
+      "id": "msi-reboot-required",
+      "match": {
+        "exitCodes": [3010],
+        "errorHex": ["0x80070BC2"]
+      },
+      "class": "reboot",
+      "title": "Restart required",
+      "explanation": "Installation succeeded; a restart completes the install. This code is not a failure.",
+      "remedy": "wait",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/msi/error-codes"]
+    },
+    {
+      "id": "msi-reboot-started",
+      "match": {
+        "exitCodes": [1641],
+        "errorHex": ["0x80070669"]
+      },
+      "class": "reboot",
+      "title": "Restart initiated",
+      "explanation": "Installation succeeded and initiated a restart. This code is not a failure.",
+      "remedy": "wait",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/msi/error-codes"]
+    },
+    {
+      "id": "intune-timeout",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D300C9"]
+      },
+      "class": "timeout",
+      "title": "Install monitoring timed out",
+      "explanation": "The app process exceeded the time Intune allowed for it. Review the command, configured install time and installer log.",
+      "remedy": "investigate",
+      "basis": "support-answer",
+      "sources": ["https://learn.microsoft.com/answers/a/1863512"],
+      "clientEvidence": {
+        "imeVersion": "1.108.101.0"
+      }
+    },
+    {
+      "id": "factory-detection",
+      "match": {
+        "exitCodes": [69050],
+        "errorHex": ["0x00010DBA", "0x80070DBA"]
+      },
+      "class": "detection",
+      "title": "Package verification did not detect the application",
+      "explanation": "The package installed but did not detect the target version after its own check.",
+      "remedy": "revision",
+      "basis": "factory",
+      "sources": []
+    },
+    {
+      "id": "factory-identity",
+      "match": {
+        "exitCodes": [69041],
+        "errorHex": ["0x00010DB1", "0x80070DB1"]
+      },
+      "class": "environment",
+      "title": "User identity guard refused installation",
+      "explanation": "The user-context identity guard refused installation.",
+      "remedy": "investigate",
+      "basis": "factory",
+      "sources": []
+    },
+    {
+      "id": "factory-hkcu",
+      "match": {
+        "exitCodes": [69042],
+        "errorHex": ["0x00010DB2", "0x80070DB2"]
+      },
+      "class": "environment",
+      "title": "Elevated HKCU uninstall refused",
+      "explanation": "The package refused an elevated HKCU uninstall.",
+      "remedy": "investigate",
+      "basis": "factory",
+      "sources": []
+    },
+    {
+      "id": "ime-87d1041d",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D1041D"]
+      },
+      "class": "installer",
+      "title": "Application still detected after uninstall",
+      "explanation": "Intune still detected the application after the uninstall command completed. Review the uninstall and detection evidence.",
+      "remedy": "investigate",
+      "basis": "client",
+      "sources": [],
+      "clientEvidence": {
+        "imeVersion": "1.108.101.0"
+      }
+    },
+    {
+      "id": "ime-87d30000",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D30000"]
+      },
+      "class": "unknown",
+      "title": "Unspecified Intune client error",
+      "explanation": "The Intune Management Extension reported an unspecified error. Review the app-specific client log.",
+      "remedy": "investigate",
+      "basis": "client",
+      "sources": [],
+      "clientEvidence": {
+        "imeVersion": "1.108.101.0"
+      }
+    },
+    {
+      "id": "ime-87d30001",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D30001"]
+      },
+      "class": "installer",
+      "title": "Detection rule is empty",
+      "explanation": "Intune received an empty detection rule. Add a detection condition so the client can check whether the application is installed.",
+      "remedy": "revision",
+      "basis": "client",
+      "sources": [],
+      "clientEvidence": {
+        "imeVersion": "1.108.101.0"
+      }
+    },
+    {
+      "id": "ime-87d30002",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D30002"]
+      },
+      "class": "installer",
+      "title": "Detection type could not be read",
+      "explanation": "Intune could not parse the detection rule's type. Check the rule type in the published app definition and recreate the rule if its format is incorrect.",
+      "remedy": "revision",
+      "basis": "client",
+      "sources": [],
+      "clientEvidence": {
+        "imeVersion": "1.108.101.0"
+      }
+    },
+    {
+      "id": "ime-87d30003",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D30003"]
+      },
+      "class": "installer",
+      "title": "Detection type is unset",
+      "explanation": "The detection rule specifies no detection type. Choose the kind of check the client should perform before publishing the rule again.",
+      "remedy": "revision",
+      "basis": "client",
+      "sources": [],
+      "clientEvidence": {
+        "imeVersion": "1.108.101.0"
+      }
+    },
+    {
+      "id": "ime-87d30004",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D30004"]
+      },
+      "class": "installer",
+      "title": "Unrecognized detection type",
+      "explanation": "Intune did not recognize the detection rule's type. Check whether the installed client supports the selected rule type.",
+      "remedy": "revision",
+      "basis": "client",
+      "sources": [],
+      "clientEvidence": {
+        "imeVersion": "1.108.101.0"
+      }
+    },
+    {
+      "id": "ime-87d30005",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D30005"]
+      },
+      "class": "installer",
+      "title": "Detection rule value is missing",
+      "explanation": "The detection rule did not supply a value. Specify the value the client should compare with the device result.",
+      "remedy": "revision",
+      "basis": "client",
+      "sources": [],
+      "clientEvidence": {
+        "imeVersion": "1.108.101.0"
+      }
+    },
+    {
+      "id": "ime-87d30006",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D30006"]
+      },
+      "class": "installer",
+      "title": "Invalid detection rule value",
+      "explanation": "Intune rejected the value in the detection rule. Check that the expected value matches the data type used by the comparison.",
+      "remedy": "revision",
+      "basis": "client",
+      "sources": [],
+      "clientEvidence": {
+        "imeVersion": "1.108.101.0"
+      }
+    },
+    {
+      "id": "ime-87d30007",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D30007"]
+      },
+      "class": "installer",
+      "title": "Detection could not read product version",
+      "explanation": "Intune could not obtain the product version needed by the detection rule. Review the published rule and the installed product on the device.",
+      "remedy": "investigate",
+      "basis": "client",
+      "sources": [],
+      "clientEvidence": {
+        "imeVersion": "1.108.101.0"
+      }
+    },
+    {
+      "id": "ime-87d30008",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D30008"]
+      },
+      "class": "installer",
+      "title": "Detection operator could not be read",
+      "explanation": "Intune could not parse the comparison operator in the detection rule. Review how the comparison is encoded in the published rule.",
+      "remedy": "revision",
+      "basis": "client",
+      "sources": [],
+      "clientEvidence": {
+        "imeVersion": "1.108.101.0"
+      }
+    },
+    {
+      "id": "ime-87d30009",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D30009"]
+      },
+      "class": "installer",
+      "title": "Unrecognized detection operator",
+      "explanation": "Intune did not recognize the comparison operator in the detection rule. Choose a comparison that the client recognizes for this data type.",
+      "remedy": "revision",
+      "basis": "client",
+      "sources": [],
+      "clientEvidence": {
+        "imeVersion": "1.108.101.0"
+      }
+    },
+    {
+      "id": "ime-87d3000a",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D3000A"]
+      },
+      "class": "installer",
+      "title": "Malformed detection rule",
+      "explanation": "The detection rule was in a format Intune could not use. Check the required fields and their data types in the published app definition.",
+      "remedy": "revision",
+      "basis": "client",
+      "sources": [],
+      "clientEvidence": {
+        "imeVersion": "1.108.101.0"
+      }
+    },
+    {
+      "id": "ime-87d3000b",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D3000B"]
+      },
+      "class": "installer",
+      "title": "Requirement rule is empty",
+      "explanation": "Intune received an empty requirement rule. Add a requirement condition so the client can check whether the device qualifies for the application.",
+      "remedy": "revision",
+      "basis": "client",
+      "sources": [],
+      "clientEvidence": {
+        "imeVersion": "1.108.101.0"
+      }
+    },
+    {
+      "id": "ime-87d3000c",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D3000C"]
+      },
+      "class": "installer",
+      "title": "Requirement type could not be read",
+      "explanation": "Intune could not parse the requirement rule's type. Check the rule type in the published app definition and recreate the rule if its format is incorrect.",
+      "remedy": "revision",
+      "basis": "client",
+      "sources": [],
+      "clientEvidence": {
+        "imeVersion": "1.108.101.0"
+      }
+    },
+    {
+      "id": "ime-87d3000d",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D3000D"]
+      },
+      "class": "installer",
+      "title": "Requirement type is unset",
+      "explanation": "The requirement rule specifies no requirement type. Choose the kind of check the client should perform before publishing the rule again.",
+      "remedy": "revision",
+      "basis": "client",
+      "sources": [],
+      "clientEvidence": {
+        "imeVersion": "1.108.101.0"
+      }
+    },
+    {
+      "id": "ime-87d3000f",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D3000F"]
+      },
+      "class": "installer",
+      "title": "Requirement rule value is missing",
+      "explanation": "The requirement rule did not supply a value. Specify the value the client should compare with the device result.",
+      "remedy": "revision",
+      "basis": "client",
+      "sources": [],
+      "clientEvidence": {
+        "imeVersion": "1.108.101.0"
+      }
+    },
+    {
+      "id": "ime-87d30010",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D30010"]
+      },
+      "class": "installer",
+      "title": "Invalid requirement rule value",
+      "explanation": "Intune rejected the value in the requirement rule. Check that the expected value matches the data type used by the comparison.",
+      "remedy": "revision",
+      "basis": "client",
+      "sources": [],
+      "clientEvidence": {
+        "imeVersion": "1.108.101.0"
+      }
+    },
+    {
+      "id": "ime-87d30011",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D30011"]
+      },
+      "class": "installer",
+      "title": "Requirement could not read product version",
+      "explanation": "Intune could not obtain the product version needed by the requirement rule. Review the published rule and the installed product on the device.",
+      "remedy": "investigate",
+      "basis": "client",
+      "sources": [],
+      "clientEvidence": {
+        "imeVersion": "1.108.101.0"
+      }
+    },
+    {
+      "id": "ime-87d30012",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D30012"]
+      },
+      "class": "installer",
+      "title": "Requirement operator could not be read",
+      "explanation": "Intune could not parse the comparison operator in the requirement rule. Review how the comparison is encoded in the published rule.",
+      "remedy": "revision",
+      "basis": "client",
+      "sources": [],
+      "clientEvidence": {
+        "imeVersion": "1.108.101.0"
+      }
+    },
+    {
+      "id": "ime-87d30013",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D30013"]
+      },
+      "class": "installer",
+      "title": "Unrecognized requirement operator",
+      "explanation": "Intune did not recognize the comparison operator in the requirement rule. Choose a comparison that the client recognizes for this data type.",
+      "remedy": "revision",
+      "basis": "client",
+      "sources": [],
+      "clientEvidence": {
+        "imeVersion": "1.108.101.0"
+      }
+    },
+    {
+      "id": "ime-87d30014",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D30014"]
+      },
+      "class": "installer",
+      "title": "Malformed requirement rule",
+      "explanation": "The requirement rule was in a format Intune could not use. Check the required fields and their data types in the published app definition.",
+      "remedy": "revision",
+      "basis": "client",
+      "sources": [],
+      "clientEvidence": {
+        "imeVersion": "1.108.101.0"
+      }
+    },
+    {
+      "id": "ime-87d30015",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D30015"]
+      },
+      "class": "environment",
+      "title": "File required by rule is missing",
+      "explanation": "Intune could not find a file referenced by the requirement rule. Check the device and the published path.",
+      "remedy": "investigate",
+      "basis": "client",
+      "sources": [],
+      "clientEvidence": {
+        "imeVersion": "1.108.101.0"
+      }
+    },
+    {
+      "id": "ime-87d30016",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D30016"]
+      },
+      "class": "installer",
+      "title": "Unsupported requirement operator",
+      "explanation": "Intune does not support the comparison operator used in the requirement rule. Choose a supported comparison for the selected requirement type.",
+      "remedy": "revision",
+      "basis": "client",
+      "sources": [],
+      "clientEvidence": {
+        "imeVersion": "1.108.101.0"
+      }
+    },
+    {
+      "id": "ime-87d30017",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D30017"]
+      },
+      "class": "environment",
+      "title": "WinGet package not found",
+      "explanation": "Intune could not find the requested WinGet package. Check the package identifier and source availability.",
+      "remedy": "investigate",
+      "basis": "client",
+      "sources": [],
+      "clientEvidence": {
+        "imeVersion": "1.108.101.0"
+      }
+    },
+    {
+      "id": "ime-87d30018",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D30018"]
+      },
+      "class": "timeout",
+      "title": "WinGet process timed out",
+      "explanation": "Intune reported that the WinGet process exceeded its time limit. Review the WinGet and Intune logs.",
+      "remedy": "investigate",
+      "basis": "client",
+      "sources": [],
+      "clientEvidence": {
+        "imeVersion": "1.108.101.0"
+      }
+    },
+    {
+      "id": "ime-87d30065",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D30065"]
+      },
+      "class": "transient",
+      "title": "Intune could not get content information",
+      "explanation": "Intune could not retrieve the app's content information. One observed cause was Intune service throttling (HTTP 429). Intune controls the retry schedule and can offer a required app again in about 24 hours.",
+      "remedy": "wait",
+      "basis": "client",
+      "sources": ["https://learn.microsoft.com/intune/app-management/deployment/add-win32"],
+      "clientEvidence": {
+        "imeVersion": "1.108.101.0"
+      }
+    },
+    {
+      "id": "ime-87d30066",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D30066"]
+      },
+      "class": "transient",
+      "title": "Intune could not download app content",
+      "explanation": "The Intune Management Extension did not complete the app content download. Intune controls the retry schedule and can offer a required app again in about 24 hours.",
+      "remedy": "wait",
+      "basis": "client",
+      "sources": ["https://learn.microsoft.com/intune/app-management/deployment/add-win32"],
+      "clientEvidence": {
+        "imeVersion": "1.108.101.0"
+      }
+    },
+    {
+      "id": "ime-87d30067",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D30067"]
+      },
+      "class": "installer",
+      "title": "Intune could not unpack app content",
+      "explanation": "Intune could not extract the downloaded content. Review the staging error before changing the package. Intune controls the retry schedule and can offer a required app again in about 24 hours.",
+      "remedy": "investigate",
+      "basis": "client",
+      "sources": ["https://learn.microsoft.com/intune/app-management/deployment/add-win32"],
+      "clientEvidence": {
+        "imeVersion": "1.108.101.0"
+      }
+    },
+    {
+      "id": "ime-87d30068",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D30068"]
+      },
+      "class": "transient",
+      "title": "Intune content download failed",
+      "explanation": "The Intune Management Extension reported an unspecified download failure. Intune controls the retry schedule and can offer a required app again in about 24 hours.",
+      "remedy": "wait",
+      "basis": "client",
+      "sources": ["https://learn.microsoft.com/intune/app-management/deployment/add-win32"],
+      "clientEvidence": {
+        "imeVersion": "1.108.101.0"
+      }
+    },
+    {
+      "id": "ime-87d30069",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D30069"]
+      },
+      "class": "transient",
+      "title": "Delivery Optimization download timed out",
+      "explanation": "The Delivery Optimization job for the content exceeded its time limit. Intune controls the retry schedule and can offer a required app again in about 24 hours.",
+      "remedy": "wait",
+      "basis": "client",
+      "sources": ["https://learn.microsoft.com/intune/app-management/deployment/add-win32"],
+      "clientEvidence": {
+        "imeVersion": "1.108.101.0"
+      }
+    },
+    {
+      "id": "ime-87d3006a",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D3006A"]
+      },
+      "class": "transient",
+      "title": "Intune CDN download timed out",
+      "explanation": "The download from Intune's content delivery network exceeded its time limit. Intune controls the retry schedule and can offer a required app again in about 24 hours.",
+      "remedy": "wait",
+      "basis": "client",
+      "sources": ["https://learn.microsoft.com/intune/app-management/deployment/add-win32"],
+      "clientEvidence": {
+        "imeVersion": "1.108.101.0"
+      }
+    },
+    {
+      "id": "ime-87d3006b",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D3006B"]
+      },
+      "class": "environment",
+      "title": "Invalid Intune download mode",
+      "explanation": "The Intune Management Extension reported an invalid content download mode. Check the client log for the requested mode. Intune controls the retry schedule and can offer a required app again in about 24 hours.",
+      "remedy": "investigate",
+      "basis": "client",
+      "sources": ["https://learn.microsoft.com/intune/app-management/deployment/add-win32"],
+      "clientEvidence": {
+        "imeVersion": "1.108.101.0"
+      }
+    },
+    {
+      "id": "ime-87d3006c",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D3006C"]
+      },
+      "class": "transient",
+      "title": "Delivery Optimization job failed or was cancelled",
+      "explanation": "The Delivery Optimization job for this content ended in error or cancellation. Intune controls the retry schedule and can offer a required app again in about 24 hours.",
+      "remedy": "wait",
+      "basis": "client",
+      "sources": ["https://learn.microsoft.com/intune/app-management/deployment/add-win32"],
+      "clientEvidence": {
+        "imeVersion": "1.108.101.0"
+      }
+    },
+    {
+      "id": "ime-87d300ca",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D300CA"]
+      },
+      "class": "installer",
+      "title": "Intune app execution failed",
+      "explanation": "The Intune Management Extension reported an unspecified execution error. Review the client and installer logs.",
+      "remedy": "investigate",
+      "basis": "client",
+      "sources": [],
+      "clientEvidence": {
+        "imeVersion": "1.108.101.0"
+      }
+    },
+    {
+      "id": "ime-87d300cb",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D300CB"]
+      },
+      "class": "installer",
+      "title": "Intune app command line is empty",
+      "explanation": "Intune had no command line to run for the app operation. Check the install and uninstall commands on the published app before retrying.",
+      "remedy": "revision",
+      "basis": "client",
+      "sources": [],
+      "clientEvidence": {
+        "imeVersion": "1.108.101.0"
+      }
+    },
+    {
+      "id": "ime-87d300cc",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D300CC"]
+      },
+      "class": "installer",
+      "title": "Invalid Intune install operation",
+      "explanation": "The client reported an invalid install operation. Review the Intune app definition and the client log.",
+      "remedy": "investigate",
+      "basis": "client",
+      "sources": [],
+      "clientEvidence": {
+        "imeVersion": "1.108.101.0"
+      }
+    },
+    {
+      "id": "ime-87d300cd",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D300CD"]
+      },
+      "class": "transient",
+      "title": "User signed out during app processing",
+      "explanation": "The user signed out while Intune was processing an app in that user's context. Let Intune retry when the required user session is available.",
+      "remedy": "wait",
+      "basis": "client",
+      "sources": [],
+      "clientEvidence": {
+        "imeVersion": "1.108.101.0"
+      }
+    },
+    {
+      "id": "ime-87d300ce",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D300CE"]
+      },
+      "class": "unknown",
+      "title": "Intune log file exceeds upload size limit",
+      "explanation": "Intune log collection exceeded the upload file size limit. Review the diagnostic upload separately from the app install result.",
+      "remedy": "investigate",
+      "basis": "client",
+      "sources": [],
+      "clientEvidence": {
+        "imeVersion": "1.108.101.0"
+      }
+    },
+    {
+      "id": "ime-87d300cf",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D300CF"]
+      },
+      "class": "environment",
+      "title": "Another dependency chain references the app",
+      "explanation": "Intune could not remove the app because another app dependency chain still references it. Review the deployment relationships.",
+      "remedy": "investigate",
+      "basis": "client",
+      "sources": [],
+      "clientEvidence": {
+        "imeVersion": "1.108.101.0"
+      }
+    },
+    {
+      "id": "ime-87d300d0",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D300D0"]
+      },
+      "class": "environment",
+      "title": "Circular app dependency",
+      "explanation": "Intune could not process the app because the dependency chain contains a cycle. Review the deployment relationships.",
+      "remedy": "investigate",
+      "basis": "client",
+      "sources": [],
+      "clientEvidence": {
+        "imeVersion": "1.108.101.0"
+      }
+    },
+    {
+      "id": "ime-87d300d1",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D300D1"]
+      },
+      "class": "unknown",
+      "title": "No valid Intune log files to upload",
+      "explanation": "Intune log collection found no valid files for the diagnostic upload. Check the app install result separately.",
+      "remedy": "investigate",
+      "basis": "client",
+      "sources": [],
+      "clientEvidence": {
+        "imeVersion": "1.108.101.0"
+      }
+    },
+    {
+      "id": "ime-87d300d3",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D300D3"]
+      },
+      "class": "unknown",
+      "title": "Invalid Intune log upload public key",
+      "explanation": "Intune log collection could not use the public key for the diagnostic upload. Check the app install result separately.",
+      "remedy": "investigate",
+      "basis": "client",
+      "sources": [],
+      "clientEvidence": {
+        "imeVersion": "1.108.101.0"
+      }
+    },
+    {
+      "id": "ime-87d300d4",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D300D4"]
+      },
+      "class": "unknown",
+      "title": "Too many Intune log files to upload",
+      "explanation": "Intune log collection exceeded the file count limit for the diagnostic upload. Check the app install result separately.",
+      "remedy": "investigate",
+      "basis": "client",
+      "sources": [],
+      "clientEvidence": {
+        "imeVersion": "1.108.101.0"
+      }
+    },
+    {
+      "id": "ime-87d300d5",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D300D5"]
+      },
+      "class": "unknown",
+      "title": "Intune log upload symmetric encryption failed",
+      "explanation": "The diagnostic upload hit a symmetric-key encryption error. Check the app install result separately.",
+      "remedy": "investigate",
+      "basis": "client",
+      "sources": [],
+      "clientEvidence": {
+        "imeVersion": "1.108.101.0"
+      }
+    },
+    {
+      "id": "ime-87d300d6",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D300D6"]
+      },
+      "class": "unknown",
+      "title": "Intune log archive could not be created",
+      "explanation": "The diagnostic upload hit an error while zipping the logs. Check the app install result separately.",
+      "remedy": "investigate",
+      "basis": "client",
+      "sources": [],
+      "clientEvidence": {
+        "imeVersion": "1.108.101.0"
+      }
+    },
+    {
+      "id": "ime-87d300d7",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D300D7"]
+      },
+      "class": "unknown",
+      "title": "Intune log upload asymmetric encryption failed",
+      "explanation": "The diagnostic upload hit an asymmetric-key encryption error. Check the app install result separately.",
+      "remedy": "investigate",
+      "basis": "client",
+      "sources": [],
+      "clientEvidence": {
+        "imeVersion": "1.108.101.0"
+      }
+    },
+    {
+      "id": "msi-13",
+      "match": {
+        "exitCodes": [13],
+        "errorHex": []
+      },
+      "class": "unknown",
+      "title": "Invalid data (13)",
+      "explanation": "Windows Installer uses code 13 for invalid data. Check the installer log to determine what returned this code.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/msi/error-codes"]
+    },
+    {
+      "id": "msi-87",
+      "match": {
+        "exitCodes": [87],
+        "errorHex": ["0x80070057"]
+      },
+      "class": "unknown",
+      "title": "Invalid argument (87)",
+      "explanation": "Windows Installer and Windows app deployment use code 87 for an invalid argument. Check the operation and its log for the argument that failed.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": [
+        "https://learn.microsoft.com/windows/win32/msi/error-codes",
+        "https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"
+      ]
+    },
+    {
+      "id": "msi-120",
+      "match": {
+        "exitCodes": [120],
+        "errorHex": []
+      },
+      "class": "installer",
+      "title": "Installer function unavailable",
+      "explanation": "Windows Installer uses this code when a custom action calls an unavailable function.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/msi/error-codes"]
+    },
+    {
+      "id": "msi-1259",
+      "match": {
+        "exitCodes": [1259],
+        "errorHex": []
+      },
+      "class": "environment",
+      "title": "Installer blocked by compatibility check",
+      "explanation": "Windows Installer determined that the product might be incompatible with the current operating system.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/msi/error-codes"]
+    },
+    {
+      "id": "msi-1601",
+      "match": {
+        "exitCodes": [1601],
+        "errorHex": []
+      },
+      "class": "environment",
+      "title": "Windows Installer service is inaccessible",
+      "explanation": "Windows Installer could not access its service. Check the service on the device.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/msi/error-codes"]
+    },
+    {
+      "id": "msi-1604",
+      "match": {
+        "exitCodes": [1604],
+        "errorHex": []
+      },
+      "class": "installer",
+      "title": "Windows Installer operation incomplete",
+      "explanation": "Windows Installer suspended the installation before it finished.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/msi/error-codes"]
+    },
+    {
+      "id": "msi-1605",
+      "match": {
+        "exitCodes": [1605],
+        "errorHex": []
+      },
+      "class": "installer",
+      "title": "Windows Installer product is absent",
+      "explanation": "The operation requires an installed product that Windows Installer could not find.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": [
+        "https://learn.microsoft.com/windows/win32/msi/error-codes",
+        "https://learn.microsoft.com/intune/configmgr/tenant-attach/app-install-error-reference"
+      ]
+    },
+    {
+      "id": "msi-1606",
+      "match": {
+        "exitCodes": [1606],
+        "errorHex": []
+      },
+      "class": "installer",
+      "title": "Windows Installer feature is unregistered",
+      "explanation": "Windows Installer did not find the requested feature identifier.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/msi/error-codes"]
+    },
+    {
+      "id": "msi-1607",
+      "match": {
+        "exitCodes": [1607],
+        "errorHex": []
+      },
+      "class": "installer",
+      "title": "Windows Installer component is unregistered",
+      "explanation": "Windows Installer did not find the requested component identifier.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/msi/error-codes"]
+    },
+    {
+      "id": "msi-1608",
+      "match": {
+        "exitCodes": [1608],
+        "errorHex": []
+      },
+      "class": "installer",
+      "title": "Unknown Windows Installer property",
+      "explanation": "Windows Installer did not recognize the requested property.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/msi/error-codes"]
+    },
+    {
+      "id": "msi-1609",
+      "match": {
+        "exitCodes": [1609],
+        "errorHex": []
+      },
+      "class": "installer",
+      "title": "Invalid Windows Installer handle state",
+      "explanation": "Windows Installer could not use the handle in its current state.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/msi/error-codes"]
+    },
+    {
+      "id": "msi-1610",
+      "match": {
+        "exitCodes": [1610],
+        "errorHex": []
+      },
+      "class": "installer",
+      "title": "Windows Installer product configuration is corrupt",
+      "explanation": "Windows Installer reported corrupt configuration data for the installed product.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/msi/error-codes"]
+    },
+    {
+      "id": "msi-1611",
+      "match": {
+        "exitCodes": [1611],
+        "errorHex": []
+      },
+      "class": "installer",
+      "title": "Windows Installer component qualifier is absent",
+      "explanation": "Windows Installer did not find the requested component qualifier.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/msi/error-codes"]
+    },
+    {
+      "id": "msi-1612",
+      "match": {
+        "exitCodes": [1612],
+        "errorHex": []
+      },
+      "class": "installer",
+      "title": "Windows Installer source is unavailable",
+      "explanation": "Windows Installer could not access the source for this product. Check the source path and permissions.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/msi/error-codes"]
+    },
+    {
+      "id": "msi-1613",
+      "match": {
+        "exitCodes": [1613],
+        "errorHex": []
+      },
+      "class": "environment",
+      "title": "Windows Installer version is incompatible",
+      "explanation": "The installed Windows Installer service cannot process this package.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/msi/error-codes"]
+    },
+    {
+      "id": "msi-1614",
+      "match": {
+        "exitCodes": [1614],
+        "errorHex": []
+      },
+      "class": "installer",
+      "title": "Windows Installer product was uninstalled",
+      "explanation": "Windows Installer reported that the product has been removed.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/msi/error-codes"]
+    },
+    {
+      "id": "msi-1615",
+      "match": {
+        "exitCodes": [1615],
+        "errorHex": []
+      },
+      "class": "installer",
+      "title": "Invalid Windows Installer query",
+      "explanation": "Windows Installer rejected the SQL query syntax.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/msi/error-codes"]
+    },
+    {
+      "id": "msi-1616",
+      "match": {
+        "exitCodes": [1616],
+        "errorHex": []
+      },
+      "class": "installer",
+      "title": "Windows Installer record field is absent",
+      "explanation": "Windows Installer could not find the requested field in the record.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/msi/error-codes"]
+    },
+    {
+      "id": "msi-1619",
+      "match": {
+        "exitCodes": [1619],
+        "errorHex": []
+      },
+      "class": "installer",
+      "title": "Windows Installer package could not be opened",
+      "explanation": "Windows Installer could not open the MSI. Verify its path and accessibility.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/msi/error-codes"]
+    },
+    {
+      "id": "msi-1620",
+      "match": {
+        "exitCodes": [1620],
+        "errorHex": []
+      },
+      "class": "installer",
+      "title": "Invalid Windows Installer package",
+      "explanation": "Windows Installer did not accept the file as a valid MSI package.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/msi/error-codes"]
+    },
+    {
+      "id": "msi-1621",
+      "match": {
+        "exitCodes": [1621],
+        "errorHex": []
+      },
+      "class": "installer",
+      "title": "Windows Installer user interface failed",
+      "explanation": "Windows Installer could not start its installation interface.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/msi/error-codes"]
+    },
+    {
+      "id": "msi-1622",
+      "match": {
+        "exitCodes": [1622],
+        "errorHex": []
+      },
+      "class": "environment",
+      "title": "Windows Installer could not open its log",
+      "explanation": "Verify that the log directory exists and that the install account can write there.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/msi/error-codes"]
+    },
+    {
+      "id": "msi-1623",
+      "match": {
+        "exitCodes": [1623],
+        "errorHex": []
+      },
+      "class": "environment",
+      "title": "Windows Installer package language is unsupported",
+      "explanation": "The device does not support the language of this MSI package.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/msi/error-codes"]
+    },
+    {
+      "id": "msi-1624",
+      "match": {
+        "exitCodes": [1624],
+        "errorHex": []
+      },
+      "class": "installer",
+      "title": "Windows Installer transform failed",
+      "explanation": "Windows Installer could not apply a transform. Check the transform file and path.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/msi/error-codes"]
+    },
+    {
+      "id": "msi-1625",
+      "match": {
+        "exitCodes": [1625],
+        "errorHex": []
+      },
+      "class": "environment",
+      "title": "Windows Installer package blocked by policy",
+      "explanation": "Device policy prohibits this installation.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/msi/error-codes"]
+    },
+    {
+      "id": "msi-1626",
+      "match": {
+        "exitCodes": [1626],
+        "errorHex": []
+      },
+      "class": "installer",
+      "title": "Windows Installer function could not run",
+      "explanation": "Windows Installer did not execute the requested function.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/msi/error-codes"]
+    },
+    {
+      "id": "msi-1627",
+      "match": {
+        "exitCodes": [1627],
+        "errorHex": []
+      },
+      "class": "installer",
+      "title": "Windows Installer function failed",
+      "explanation": "An invoked Windows Installer function reported failure.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/msi/error-codes"]
+    },
+    {
+      "id": "msi-1628",
+      "match": {
+        "exitCodes": [1628],
+        "errorHex": []
+      },
+      "class": "installer",
+      "title": "Invalid Windows Installer table",
+      "explanation": "Windows Installer did not recognize the requested table or could not use it.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/msi/error-codes"]
+    },
+    {
+      "id": "msi-1629",
+      "match": {
+        "exitCodes": [1629],
+        "errorHex": []
+      },
+      "class": "installer",
+      "title": "Windows Installer data type mismatch",
+      "explanation": "Windows Installer received data of an unexpected type.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/msi/error-codes"]
+    },
+    {
+      "id": "msi-1630",
+      "match": {
+        "exitCodes": [1630],
+        "errorHex": []
+      },
+      "class": "installer",
+      "title": "Unsupported Windows Installer data type",
+      "explanation": "Windows Installer cannot use the supplied data type.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/msi/error-codes"]
+    },
+    {
+      "id": "msi-1631",
+      "match": {
+        "exitCodes": [1631],
+        "errorHex": []
+      },
+      "class": "environment",
+      "title": "Windows Installer service failed to start",
+      "explanation": "Windows Installer could not start its service on the device.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/msi/error-codes"]
+    },
+    {
+      "id": "msi-1632",
+      "match": {
+        "exitCodes": [1632],
+        "errorHex": []
+      },
+      "class": "environment",
+      "title": "Windows Installer temporary folder is unwritable",
+      "explanation": "Windows Installer could not use the temporary folder. Check free space and access.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/msi/error-codes"]
+    },
+    {
+      "id": "msi-1633",
+      "match": {
+        "exitCodes": [1633],
+        "errorHex": []
+      },
+      "class": "environment",
+      "title": "Windows Installer package is unsupported on this platform",
+      "explanation": "The selected MSI package does not support the target platform. Check its architecture and system requirements.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": [
+        "https://learn.microsoft.com/windows/win32/msi/error-codes",
+        "https://learn.microsoft.com/intune/configmgr/tenant-attach/app-install-error-reference"
+      ]
+    },
+    {
+      "id": "msi-1634",
+      "match": {
+        "exitCodes": [1634],
+        "errorHex": []
+      },
+      "class": "installer",
+      "title": "Windows Installer component is unused",
+      "explanation": "Windows Installer reported that this component is not used on the device.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/msi/error-codes"]
+    },
+    {
+      "id": "msi-1635",
+      "match": {
+        "exitCodes": [1635],
+        "errorHex": []
+      },
+      "class": "installer",
+      "title": "Windows Installer patch could not be opened",
+      "explanation": "Windows Installer could not open the patch file. Check its path and accessibility.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/msi/error-codes"]
+    },
+    {
+      "id": "msi-1636",
+      "match": {
+        "exitCodes": [1636],
+        "errorHex": []
+      },
+      "class": "installer",
+      "title": "Invalid Windows Installer patch",
+      "explanation": "Windows Installer did not accept the file as a valid patch.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/msi/error-codes"]
+    },
+    {
+      "id": "msi-1637",
+      "match": {
+        "exitCodes": [1637],
+        "errorHex": []
+      },
+      "class": "environment",
+      "title": "Windows Installer cannot process the patch",
+      "explanation": "The installed version of Windows Installer does not support this patch package.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/msi/error-codes"]
+    },
+    {
+      "id": "msi-1638",
+      "match": {
+        "exitCodes": [1638],
+        "errorHex": []
+      },
+      "class": "environment",
+      "title": "Another version is already installed",
+      "explanation": "Windows Installer blocked the operation because the device already has a different version of the product.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": [
+        "https://learn.microsoft.com/windows/win32/msi/error-codes",
+        "https://learn.microsoft.com/intune/configmgr/tenant-attach/app-install-error-reference"
+      ]
+    },
+    {
+      "id": "msi-1639",
+      "match": {
+        "exitCodes": [1639],
+        "errorHex": []
+      },
+      "class": "installer",
+      "title": "Invalid Windows Installer command line",
+      "explanation": "Windows Installer rejected a command-line argument. Check the exact command that ran.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/msi/error-codes"]
+    },
+    {
+      "id": "msi-1640",
+      "match": {
+        "exitCodes": [1640],
+        "errorHex": []
+      },
+      "class": "environment",
+      "title": "Windows Installer blocked the client session",
+      "explanation": "The current user does not have permission to install from this server client session.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/msi/error-codes"]
+    },
+    {
+      "id": "msi-1642",
+      "match": {
+        "exitCodes": [1642],
+        "errorHex": []
+      },
+      "class": "environment",
+      "title": "Windows Installer patch target is missing",
+      "explanation": "The patch could not find a compatible installed product or version.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": [
+        "https://learn.microsoft.com/windows/win32/msi/error-codes",
+        "https://learn.microsoft.com/intune/configmgr/tenant-attach/app-install-error-reference"
+      ]
+    },
+    {
+      "id": "msi-1643",
+      "match": {
+        "exitCodes": [1643],
+        "errorHex": []
+      },
+      "class": "environment",
+      "title": "Windows Installer patch blocked by policy",
+      "explanation": "Device policy prohibits this patch package.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/msi/error-codes"]
+    },
+    {
+      "id": "msi-1644",
+      "match": {
+        "exitCodes": [1644],
+        "errorHex": []
+      },
+      "class": "environment",
+      "title": "Windows Installer customization blocked by policy",
+      "explanation": "Device policy prohibits at least one of the proposed customizations.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/msi/error-codes"]
+    },
+    {
+      "id": "msi-1645",
+      "match": {
+        "exitCodes": [1645],
+        "errorHex": []
+      },
+      "class": "environment",
+      "title": "Windows Installer blocked Remote Desktop installation",
+      "explanation": "Windows Installer does not permit this installation from a Remote Desktop session.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/msi/error-codes"]
+    },
+    {
+      "id": "msi-1646",
+      "match": {
+        "exitCodes": [1646],
+        "errorHex": []
+      },
+      "class": "installer",
+      "title": "Windows Installer patch cannot be removed",
+      "explanation": "The patch package does not support removal.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/msi/error-codes"]
+    },
+    {
+      "id": "msi-1647",
+      "match": {
+        "exitCodes": [1647],
+        "errorHex": []
+      },
+      "class": "installer",
+      "title": "Windows Installer patch is not applied",
+      "explanation": "The specified patch is not installed for this product.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/msi/error-codes"]
+    },
+    {
+      "id": "msi-1648",
+      "match": {
+        "exitCodes": [1648],
+        "errorHex": []
+      },
+      "class": "installer",
+      "title": "Windows Installer could not sequence patches",
+      "explanation": "Windows Installer could not determine a valid order for the requested patches.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/msi/error-codes"]
+    },
+    {
+      "id": "msi-1649",
+      "match": {
+        "exitCodes": [1649],
+        "errorHex": []
+      },
+      "class": "environment",
+      "title": "Windows Installer patch removal blocked by policy",
+      "explanation": "Device policy prohibits removing the patch.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/msi/error-codes"]
+    },
+    {
+      "id": "msi-1650",
+      "match": {
+        "exitCodes": [1650],
+        "errorHex": []
+      },
+      "class": "installer",
+      "title": "Invalid Windows Installer patch XML",
+      "explanation": "Windows Installer rejected the patch's XML data.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/msi/error-codes"]
+    },
+    {
+      "id": "msi-1651",
+      "match": {
+        "exitCodes": [1651],
+        "errorHex": []
+      },
+      "class": "environment",
+      "title": "Windows Installer patch requires a different install context",
+      "explanation": "The patch could not be applied to an advertised application in its current user or machine context.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/msi/error-codes"]
+    },
+    {
+      "id": "msi-1652",
+      "match": {
+        "exitCodes": [1652],
+        "errorHex": []
+      },
+      "class": "environment",
+      "title": "Windows Installer is unavailable in Safe Mode",
+      "explanation": "The device is in Safe Mode, where Windows Installer is unavailable.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/msi/error-codes"]
+    },
+    {
+      "id": "msi-1653",
+      "match": {
+        "exitCodes": [1653],
+        "errorHex": []
+      },
+      "class": "environment",
+      "title": "Windows Installer rollback is disabled",
+      "explanation": "The requested multi-package operation needs rollback enabled.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/msi/error-codes"]
+    },
+    {
+      "id": "msi-1654",
+      "match": {
+        "exitCodes": [1654],
+        "errorHex": []
+      },
+      "class": "environment",
+      "title": "Windows version is unsupported by this package",
+      "explanation": "Windows Installer rejected the application because it does not support this version of Windows.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/msi/error-codes"]
+    },
+    {
+      "id": "appx-80070002",
+      "match": {
+        "exitCodes": [2],
+        "errorHex": ["0x80070002"]
+      },
+      "class": "unknown",
+      "title": "File not found (Windows error 2)",
+      "explanation": "Windows reports that a required file or path was missing. Review the failing operation and path in the device log.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": [
+        "https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting",
+        "https://learn.microsoft.com/intune/configmgr/tenant-attach/app-install-error-reference"
+      ]
+    },
+    {
+      "id": "appx-8007000b",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x8007000B"]
+      },
+      "class": "unknown",
+      "title": "Invalid file format (Windows error 11)",
+      "explanation": "Windows app deployment can report this code when the package format or signing identity is invalid. Check which operation returned it.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073cf0",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073CF0"]
+      },
+      "class": "installer",
+      "title": "Windows app package could not be opened",
+      "explanation": "Windows app deployment could not open the package. Check its path, signature and publisher identity.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": [
+        "https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting",
+        "https://learn.microsoft.com/troubleshoot/mem/intune/app-management/app-install-error-codes#other-installation-errors"
+      ]
+    },
+    {
+      "id": "appx-80073cf1",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073CF1"]
+      },
+      "class": "installer",
+      "title": "Windows app package not found",
+      "explanation": "Windows could not find the package referenced by the request. This can occur when removing a package that is absent for the user.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073cf2",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073CF2"]
+      },
+      "class": "installer",
+      "title": "Invalid Windows app package",
+      "explanation": "Windows rejected the app package data.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073cf3",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073CF3"]
+      },
+      "class": "installer",
+      "title": "Windows app package failed validation",
+      "explanation": "The package failed update, dependency or conflict checks. Review the AppX deployment log for the failing check.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": [
+        "https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting",
+        "https://learn.microsoft.com/troubleshoot/mem/intune/app-management/app-install-error-codes#other-installation-errors"
+      ]
+    },
+    {
+      "id": "appx-80073cf4",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073CF4"]
+      },
+      "class": "environment",
+      "title": "Insufficient disk space for Windows app",
+      "explanation": "The device lacks space to install the package.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073cf5",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073CF5"]
+      },
+      "class": "transient",
+      "title": "Windows app package download failed",
+      "explanation": "Windows app deployment could not download the package. Check connectivity if the download keeps failing.",
+      "remedy": "wait",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073cf6",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073CF6"]
+      },
+      "class": "installer",
+      "title": "Windows app registration failed",
+      "explanation": "Windows could not register the package. Review the AppX deployment log.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073cf7",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073CF7"]
+      },
+      "class": "installer",
+      "title": "Windows app deregistration failed",
+      "explanation": "Windows could not unregister the package. Review the AppX deployment log.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073cf8",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073CF8"]
+      },
+      "class": "installer",
+      "title": "Windows app installation was cancelled",
+      "explanation": "Windows reported that the user cancelled the app installation request.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073cf9",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073CF9"]
+      },
+      "class": "installer",
+      "title": "Windows app installation failed",
+      "explanation": "Windows app deployment reported an install failure. Review the AppX deployment log for the cause.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073cfa",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073CFA"]
+      },
+      "class": "installer",
+      "title": "Windows app removal failed",
+      "explanation": "Windows app deployment could not remove the package. Review the AppX deployment log.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073cfb",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073CFB"]
+      },
+      "class": "environment",
+      "title": "Windows app package is already installed",
+      "explanation": "Windows blocked reinstallation because the package is already installed.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": [
+        "https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting",
+        "https://learn.microsoft.com/troubleshoot/mem/intune/app-management/app-install-error-codes#other-installation-errors"
+      ]
+    },
+    {
+      "id": "appx-80073cfc",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073CFC"]
+      },
+      "class": "environment",
+      "title": "Windows app could not start",
+      "explanation": "Windows reported that the installed app needs repair before it can start.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073cfd",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073CFD"]
+      },
+      "class": "environment",
+      "title": "Windows app prerequisite is unmet",
+      "explanation": "Windows could not satisfy an installation prerequisite.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073cfe",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073CFE"]
+      },
+      "class": "environment",
+      "title": "Windows app package repository is corrupt",
+      "explanation": "Windows reported corruption in its local package repository.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073cff",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073CFF"]
+      },
+      "class": "environment",
+      "title": "Windows app sideloading is blocked",
+      "explanation": "The device lacks the policy or entitlement needed to sideload this package.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": [
+        "https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting",
+        "https://learn.microsoft.com/troubleshoot/mem/intune/app-management/app-install-error-codes#other-installation-errors"
+      ]
+    },
+    {
+      "id": "appx-80073d00",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073D00"]
+      },
+      "class": "transient",
+      "title": "Windows app update is in progress",
+      "explanation": "The app cannot start while Windows is updating it.",
+      "remedy": "wait",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073d01",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073D01"]
+      },
+      "class": "environment",
+      "title": "Windows app deployment blocked by policy",
+      "explanation": "Windows device policy blocked deployment of the package.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073d02",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073D02"]
+      },
+      "class": "transient",
+      "title": "Windows app package resources are in use",
+      "explanation": "Windows could not deploy the package while resources it needs to modify were in use.",
+      "remedy": "wait",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073d03",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073D03"]
+      },
+      "class": "environment",
+      "title": "Windows app recovery data is corrupt",
+      "explanation": "Windows could not recover the package because its recovery data was corrupt.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073d04",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073D04"]
+      },
+      "class": "installer",
+      "title": "Invalid staged Windows app signature",
+      "explanation": "Windows rejected the signature for the staged package.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073d05",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073D05"]
+      },
+      "class": "environment",
+      "title": "Windows app data removal failed",
+      "explanation": "Windows could not delete the package's existing application data.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073d06",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073D06"]
+      },
+      "class": "environment",
+      "title": "Windows app downgrade blocked",
+      "explanation": "Windows blocked installation because a newer version is already present.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073d07",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073D07"]
+      },
+      "class": "environment",
+      "title": "Windows system binary needs repair",
+      "explanation": "App deployment detected a system binary error on the device.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073d08",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073D08"]
+      },
+      "class": "environment",
+      "title": "External binary failed an integrity check",
+      "explanation": "Windows app deployment detected a corrupt non-Windows binary on the device.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073d09",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073D09"]
+      },
+      "class": "environment",
+      "title": "Windows app resume data is corrupt",
+      "explanation": "Windows could not resume deployment because the data needed to resume it was corrupt.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073d0a",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073D0A"]
+      },
+      "class": "environment",
+      "title": "Windows Firewall service is stopped",
+      "explanation": "App deployment requires the Windows Firewall service to be running.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073d0b",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073D0B"]
+      },
+      "class": "installer",
+      "title": "Windows app package move failed",
+      "explanation": "Windows could not move the deployed app package.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073d0c",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073D0C"]
+      },
+      "class": "environment",
+      "title": "Windows app deployment volume is not empty",
+      "explanation": "Windows blocked deployment because the target volume needs to be empty.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073d0d",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073D0D"]
+      },
+      "class": "environment",
+      "title": "Windows app deployment volume is offline",
+      "explanation": "The volume required for deployment is offline.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073d0e",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073D0E"]
+      },
+      "class": "environment",
+      "title": "Windows app deployment volume is corrupt",
+      "explanation": "Windows reported corruption on the volume specified for deployment.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073d0f",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073D0F"]
+      },
+      "class": "environment",
+      "title": "Windows app needs registration",
+      "explanation": "The app must be registered before Windows can perform the operation.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073d10",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073D10"]
+      },
+      "class": "environment",
+      "title": "Windows app package targets the wrong architecture",
+      "explanation": "The package processor architecture does not match the device.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073d11",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073D11"]
+      },
+      "class": "environment",
+      "title": "Windows app sideloading limit reached",
+      "explanation": "The device has reached its limit for developer-sideloaded packages.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073d12",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073D12"]
+      },
+      "class": "environment",
+      "title": "Optional Windows app requires its main package",
+      "explanation": "Windows needs the main app package installed before the optional package can be installed.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073d13",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073D13"]
+      },
+      "class": "environment",
+      "title": "Windows app package is unsupported on this filesystem",
+      "explanation": "The target filesystem does not support this package type.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073d14",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073D14"]
+      },
+      "class": "transient",
+      "title": "Windows app package is still streaming",
+      "explanation": "Windows cannot move the package until app streaming completes.",
+      "remedy": "wait",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073d15",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073D15"]
+      },
+      "class": "installer",
+      "title": "Duplicate optional Windows app identifier",
+      "explanation": "The optional package uses the same application ID as another package in the set.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073d16",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073D16"]
+      },
+      "class": "transient",
+      "title": "Windows app staging is on hold",
+      "explanation": "Windows paused this staging session to prioritize another staging operation.",
+      "remedy": "wait",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073d17",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073D17"]
+      },
+      "class": "installer",
+      "title": "Invalid Windows app related-set update",
+      "explanation": "Windows rejected the update because the resulting related set was invalid.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073d18",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073D18"]
+      },
+      "class": "installer",
+      "title": "Main Windows app package lacks full-trust capability",
+      "explanation": "An optional package has a full-trust entry point that its main package does not support.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073d19",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073D19"]
+      },
+      "class": "transient",
+      "title": "User signed out during Windows app deployment",
+      "explanation": "The user signed out during the deployment operation.",
+      "remedy": "wait",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073d1a",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073D1A"]
+      },
+      "class": "environment",
+      "title": "Optional Windows app requires its main package provisioned",
+      "explanation": "Windows requires the main package to be provisioned before provisioning this optional package.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073d1b",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073D1B"]
+      },
+      "class": "environment",
+      "title": "Windows app reputation check failed",
+      "explanation": "The packages did not pass the SmartScreen reputation check.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073d1c",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073D1C"]
+      },
+      "class": "transient",
+      "title": "Windows app reputation check timed out",
+      "explanation": "The SmartScreen reputation check did not finish in time.",
+      "remedy": "wait",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073d1d",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073D1D"]
+      },
+      "class": "installer",
+      "title": "Unsupported Windows app deployment option",
+      "explanation": "Windows does not support the deployment option used by the request.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073d1e",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073D1E"]
+      },
+      "class": "environment",
+      "title": "Windows app activation blocked by update settings",
+      "explanation": "Settings in the app's .appinstaller file blocked activation.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073d1f",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073D1F"]
+      },
+      "class": "environment",
+      "title": "Windows app registration from a remote drive is unsupported",
+      "explanation": "Windows cannot register a package from a remote drive using this path form.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073d20",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073D20"]
+      },
+      "class": "environment",
+      "title": "Windows app package data could not be written",
+      "explanation": "Windows failed to process and save the downloaded package data.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073d21",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073D21"]
+      },
+      "class": "environment",
+      "title": "Windows app blocked by package-family volume policy",
+      "explanation": "A policy for this package family blocks deployment on the target volume.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073d22",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073D22"]
+      },
+      "class": "environment",
+      "title": "Windows app blocked by device volume policy",
+      "explanation": "A device-wide policy blocks deployment on the target volume.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073d23",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073D23"]
+      },
+      "class": "environment",
+      "title": "Windows app blocked by profile policy",
+      "explanation": "Current policy does not allow deployment to this type of user profile.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073d24",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073D24"]
+      },
+      "class": "environment",
+      "title": "Conflicting Windows app package directory",
+      "explanation": "An existing package's mutable directory conflicts with the requested deployment.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073d25",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073D25"]
+      },
+      "class": "environment",
+      "title": "Windows app resource is already active for another user",
+      "explanation": "Windows cannot deploy the package while another active user has its single-instance resource.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073d26",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073D26"]
+      },
+      "class": "environment",
+      "title": "A different version of the packaged service is installed",
+      "explanation": "An existing version of the packaged service conflicts with this deployment.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073d27",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073D27"]
+      },
+      "class": "environment",
+      "title": "The service is already installed outside the package",
+      "explanation": "A non-packaged installation of the service conflicts with this deployment.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073d28",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073D28"]
+      },
+      "class": "environment",
+      "title": "Packaged service requires administrator rights",
+      "explanation": "Windows requires administrator privileges to install the packaged service.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073d29",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073D29"]
+      },
+      "class": "environment",
+      "title": "Windows app default-account redirection is blocked",
+      "explanation": "Windows blocked an operation that would redirect to the default account.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073d2a",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073D2A"]
+      },
+      "class": "installer",
+      "title": "Windows app package lacks a host capability",
+      "explanation": "The package does not declare a capability needed to deploy natively on this host.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073d2b",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073D2B"]
+      },
+      "class": "installer",
+      "title": "Invalid unsigned Windows app content",
+      "explanation": "Windows rejected content that is not valid for an unsigned package.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073d2c",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073D2C"]
+      },
+      "class": "installer",
+      "title": "Invalid publisher namespace for an unsigned Windows app",
+      "explanation": "The publisher is outside the namespace allowed for unsigned packages.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073d2d",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073D2D"]
+      },
+      "class": "installer",
+      "title": "Invalid publisher namespace for a signed Windows app",
+      "explanation": "The publisher is outside the namespace allowed for signed packages.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073d2e",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073D2E"]
+      },
+      "class": "installer",
+      "title": "Windows app package external location is disallowed",
+      "explanation": "Windows rejected the package's external location. Review the AppX deployment log for the failing check.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073d2f",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073D2F"]
+      },
+      "class": "installer",
+      "title": "Windows app host runtime requires full trust in its main package",
+      "explanation": "The host runtime dependency needs the main package to declare the runFullTrust capability.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80073d3f",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80073D3F"]
+      },
+      "class": "environment",
+      "title": "Windows app deployment drive not found",
+      "explanation": "Windows could not find a drive referenced by the deployment.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-800b0100",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x800B0100"]
+      },
+      "class": "installer",
+      "title": "Windows app signature is missing",
+      "explanation": "Windows could not find a signature in the item it was verifying.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-800b0109",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x800B0109"]
+      },
+      "class": "environment",
+      "title": "Windows app signing root is not trusted",
+      "explanation": "The signing certificate chain ended at a root that the device does not trust.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-800b010a",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x800B010A"]
+      },
+      "class": "environment",
+      "title": "Windows app signing chain could not be built",
+      "explanation": "Windows could not build a signing certificate chain to a trusted root.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80080200",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80080200"]
+      },
+      "class": "installer",
+      "title": "Windows app packaging API failed",
+      "explanation": "The Windows app packaging API reported an internal error.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80080201",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80080201"]
+      },
+      "class": "installer",
+      "title": "Windows app package contains interleaved data",
+      "explanation": "Windows rejected the package because its content is interleaved.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80080202",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80080202"]
+      },
+      "class": "installer",
+      "title": "Windows app package contains unsupported relationships",
+      "explanation": "The package contains Open Packaging Conventions relationships that Windows does not allow.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80080203",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80080203"]
+      },
+      "class": "installer",
+      "title": "Windows app package file is missing",
+      "explanation": "Windows could not find a required package file, such as a manifest, block map or signature.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80080204",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80080204"]
+      },
+      "class": "installer",
+      "title": "Invalid Windows app package manifest",
+      "explanation": "Windows rejected the package's AppxManifest.xml.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80080205",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80080205"]
+      },
+      "class": "installer",
+      "title": "Invalid Windows app package block map",
+      "explanation": "Windows rejected the package's AppxBlockMap.xml.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80080206",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80080206"]
+      },
+      "class": "installer",
+      "title": "Windows app package content is corrupt",
+      "explanation": "Windows could not read package content because it was corrupt.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80080207",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80080207"]
+      },
+      "class": "installer",
+      "title": "Windows app package block hash mismatch",
+      "explanation": "The computed hash of a content block differs from the hash in the package block map.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80080208",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80080208"]
+      },
+      "class": "installer",
+      "title": "Windows app package byte range is too large",
+      "explanation": "The requested package data spans more than 4 GB of content blocks.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80080209",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80080209"]
+      },
+      "class": "installer",
+      "title": "Windows app signing data is missing",
+      "explanation": "The data structure passed to the signing operation lacked required fields.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-8008020a",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x8008020A"]
+      },
+      "class": "installer",
+      "title": "Invalid Windows app package key information",
+      "explanation": "Windows rejected key information for the package encryption or decryption operation.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-8008020b",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x8008020B"]
+      },
+      "class": "installer",
+      "title": "Invalid Windows app content group map",
+      "explanation": "Windows rejected the package's content group map.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-8008020c",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x8008020C"]
+      },
+      "class": "installer",
+      "title": "Invalid Windows app installer file",
+      "explanation": "Windows rejected the package's .appinstaller file.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-8008020d",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x8008020D"]
+      },
+      "class": "installer",
+      "title": "Windows app delta package baseline mismatch",
+      "explanation": "The delta package expects a different baseline package version.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-8008020e",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x8008020E"]
+      },
+      "class": "installer",
+      "title": "Windows app delta package lacks a file",
+      "explanation": "The delta package is missing a file from the updated package.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-8008020f",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x8008020F"]
+      },
+      "class": "installer",
+      "title": "Invalid Windows app delta package",
+      "explanation": "Windows rejected the delta package data.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80080210",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80080210"]
+      },
+      "class": "installer",
+      "title": "Windows app delta package format is disallowed",
+      "explanation": "The operation does not allow an appended delta package.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80080211",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80080211"]
+      },
+      "class": "installer",
+      "title": "Invalid Windows app packaging layout",
+      "explanation": "Windows rejected the packaging layout file.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80080212",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80080212"]
+      },
+      "class": "installer",
+      "title": "Invalid Windows app signing configuration",
+      "explanation": "Windows rejected the packageSignConfig file.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80080213",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80080213"]
+      },
+      "class": "installer",
+      "title": "Windows app resource index is disallowed",
+      "explanation": "The package contains a resources.pri file, but the manifest contains no resource elements.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80080214",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80080214"]
+      },
+      "class": "installer",
+      "title": "Windows app package compression mismatch",
+      "explanation": "The baseline and updated packages use different compression for a file.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80080215",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80080215"]
+      },
+      "class": "installer",
+      "title": "Invalid Windows app payload extension",
+      "explanation": "The package targets an older platform that requires .appx payload extensions.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "appx-80080216",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80080216"]
+      },
+      "class": "installer",
+      "title": "Invalid Windows app encryption exclusion list",
+      "explanation": "Windows rejected the encryptionExclusionFileList file.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting"]
+    },
+    {
+      "id": "configmgr-87d00202",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D00202"]
+      },
+      "class": "environment",
+      "title": "Configuration Manager service is shutting down",
+      "explanation": "The Configuration Manager service was shutting down when it handled the operation.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": [
+        "https://learn.microsoft.com/intune/configmgr/tenant-attach/app-install-error-reference"
+      ]
+    },
+    {
+      "id": "configmgr-87d00207",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D00207"]
+      },
+      "class": "installer",
+      "title": "Configuration Manager could not parse data",
+      "explanation": "Configuration Manager reported a parsing error. Check the client log for the data it rejected.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": [
+        "https://learn.microsoft.com/intune/configmgr/tenant-attach/app-install-error-reference"
+      ]
+    },
+    {
+      "id": "configmgr-87d00213",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D00213"]
+      },
+      "class": "timeout",
+      "title": "Configuration Manager operation timed out",
+      "explanation": "A Configuration Manager operation exceeded its time limit. Check the client log for the operation.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": [
+        "https://learn.microsoft.com/intune/configmgr/tenant-attach/app-install-error-reference"
+      ]
+    },
+    {
+      "id": "configmgr-87d00215",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D00215"]
+      },
+      "class": "installer",
+      "title": "Configuration Manager item not found",
+      "explanation": "Configuration Manager could not find a referenced item.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": [
+        "https://learn.microsoft.com/intune/configmgr/tenant-attach/app-install-error-reference"
+      ]
+    },
+    {
+      "id": "configmgr-87d00235",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D00235"]
+      },
+      "class": "installer",
+      "title": "Configuration Manager found a syntax error",
+      "explanation": "Configuration Manager detected invalid syntax while parsing the supplied data.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": [
+        "https://learn.microsoft.com/intune/configmgr/tenant-attach/app-install-error-reference"
+      ]
+    },
+    {
+      "id": "configmgr-87d00244",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D00244"]
+      },
+      "class": "environment",
+      "title": "Configuration Manager component is uninitialized",
+      "explanation": "The Configuration Manager object or subsystem was unavailable because it had not been initialized.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": [
+        "https://learn.microsoft.com/intune/configmgr/tenant-attach/app-install-error-reference"
+      ]
+    },
+    {
+      "id": "configmgr-87d0027c",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D0027C"]
+      },
+      "class": "transient",
+      "title": "Configuration Manager configuration download timed out",
+      "explanation": "Configuration Manager did not finish downloading the configuration item documents in time.",
+      "remedy": "wait",
+      "basis": "official",
+      "sources": [
+        "https://learn.microsoft.com/intune/configmgr/tenant-attach/app-install-error-reference"
+      ]
+    },
+    {
+      "id": "configmgr-87d00289",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D00289"]
+      },
+      "class": "installer",
+      "title": "Configuration Manager could not extract configuration data",
+      "explanation": "Configuration Manager could not decompress its configuration item documents.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": [
+        "https://learn.microsoft.com/intune/configmgr/tenant-attach/app-install-error-reference"
+      ]
+    },
+    {
+      "id": "configmgr-87d00314",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D00314"]
+      },
+      "class": "timeout",
+      "title": "Configuration Manager version lookup timed out",
+      "explanation": "Configuration Manager did not obtain the configuration item version information in time.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": [
+        "https://learn.microsoft.com/intune/configmgr/tenant-attach/app-install-error-reference"
+      ]
+    },
+    {
+      "id": "configmgr-87d00321",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D00321"]
+      },
+      "class": "timeout",
+      "title": "Configuration Manager script timed out",
+      "explanation": "The Configuration Manager script did not finish within its time limit.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": [
+        "https://learn.microsoft.com/intune/configmgr/tenant-attach/app-install-error-reference"
+      ]
+    },
+    {
+      "id": "configmgr-87d00324",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D00324"]
+      },
+      "class": "installer",
+      "title": "Configuration Manager did not detect the installed app",
+      "explanation": "Configuration Manager could not detect the app after installation. Review the detector and the installer outcome.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": [
+        "https://learn.microsoft.com/intune/configmgr/tenant-attach/app-install-error-reference"
+      ]
+    },
+    {
+      "id": "configmgr-87d00325",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D00325"]
+      },
+      "class": "installer",
+      "title": "Configuration Manager still detected the removed app",
+      "explanation": "Configuration Manager still detected the app after uninstall. Review the uninstall and detection evidence.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": [
+        "https://learn.microsoft.com/intune/configmgr/tenant-attach/app-install-error-reference"
+      ]
+    },
+    {
+      "id": "configmgr-87d00327",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D00327"]
+      },
+      "class": "environment",
+      "title": "Configuration Manager script signature is missing",
+      "explanation": "Configuration Manager reported an unsigned script. Review the script and the applicable signature policy.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": [
+        "https://learn.microsoft.com/intune/configmgr/tenant-attach/app-install-error-reference"
+      ]
+    },
+    {
+      "id": "configmgr-87d00329",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D00329"]
+      },
+      "class": "installer",
+      "title": "Configuration Manager requirement or detection check failed",
+      "explanation": "Configuration Manager could not evaluate an application requirement or detector. Check which rule failed in the client log.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": [
+        "https://learn.microsoft.com/intune/configmgr/tenant-attach/app-install-error-reference"
+      ]
+    },
+    {
+      "id": "configmgr-87d00607",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D00607"]
+      },
+      "class": "environment",
+      "title": "Configuration Manager content not found",
+      "explanation": "Configuration Manager could not find the content for the requested operation.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": [
+        "https://learn.microsoft.com/intune/configmgr/tenant-attach/app-install-error-reference"
+      ]
+    },
+    {
+      "id": "configmgr-87d00667",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D00667"]
+      },
+      "class": "environment",
+      "title": "Configuration Manager has no software update service window",
+      "explanation": "Configuration Manager has no scheduled service window for installing the software update.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": [
+        "https://learn.microsoft.com/intune/configmgr/tenant-attach/app-install-error-reference"
+      ]
+    },
+    {
+      "id": "configmgr-87d01106",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D01106"]
+      },
+      "class": "installer",
+      "title": "Configuration Manager could not prepare the executable command",
+      "explanation": "Configuration Manager could not validate the executable or construct the command line.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": [
+        "https://learn.microsoft.com/intune/configmgr/tenant-attach/app-install-error-reference"
+      ]
+    },
+    {
+      "id": "configmgr-87d01107",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D01107"]
+      },
+      "class": "environment",
+      "title": "Configuration Manager program locations are inaccessible",
+      "explanation": "Configuration Manager could not access the supplied program locations. Check paths and permissions.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": [
+        "https://learn.microsoft.com/intune/configmgr/tenant-attach/app-install-error-reference"
+      ]
+    },
+    {
+      "id": "configmgr-87d01201",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D01201"]
+      },
+      "class": "environment",
+      "title": "Configuration Manager has insufficient cache or disk space",
+      "explanation": "Configuration Manager could not download content because its cache or disk lacked free space.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": [
+        "https://learn.microsoft.com/intune/configmgr/tenant-attach/app-install-error-reference"
+      ]
+    },
+    {
+      "id": "configmgr-87d01202",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D01202"]
+      },
+      "class": "environment",
+      "title": "Configuration Manager client cache is too small",
+      "explanation": "The requested content exceeds the total size of the Configuration Manager client cache.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": [
+        "https://learn.microsoft.com/intune/configmgr/tenant-attach/app-install-error-reference"
+      ]
+    },
+    {
+      "id": "configmgr-87d01281",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D01281"]
+      },
+      "class": "environment",
+      "title": "Supported App-V client is missing",
+      "explanation": "Configuration Manager could not find a supported App-V client on the device.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": [
+        "https://learn.microsoft.com/intune/configmgr/tenant-attach/app-install-error-reference"
+      ]
+    },
+    {
+      "id": "configmgr-87d0128f",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D0128F"]
+      },
+      "class": "installer",
+      "title": "App-V command failed",
+      "explanation": "Configuration Manager reports that the App-V sftmime command failed.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": [
+        "https://learn.microsoft.com/intune/configmgr/tenant-attach/app-install-error-reference"
+      ]
+    },
+    {
+      "id": "configmgr-87d01290",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D01290"]
+      },
+      "class": "environment",
+      "title": "App-V WMI provider query failed",
+      "explanation": "Configuration Manager could not query the App-V Windows Management Instrumentation provider.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": [
+        "https://learn.microsoft.com/intune/configmgr/tenant-attach/app-install-error-reference"
+      ]
+    },
+    {
+      "id": "configmgr-87d103e8",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x87D103E8"]
+      },
+      "class": "unknown",
+      "title": "Unspecified application installation error",
+      "explanation": "Microsoft's app installation references describe an unspecified failure. Check the device log for the operation that failed.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": [
+        "https://learn.microsoft.com/intune/configmgr/tenant-attach/app-install-error-reference",
+        "https://learn.microsoft.com/troubleshoot/mem/intune/app-management/app-install-error-codes#other-installation-errors"
+      ]
+    },
+    {
+      "id": "windows-1",
+      "match": {
+        "exitCodes": [1],
+        "errorHex": ["0x80070001"]
+      },
+      "class": "unknown",
+      "title": "Incorrect function (Windows error 1)",
+      "explanation": "Windows uses code 1 for an invalid function. An installer can use the same return value for a different failure. Check the executable and its log.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": [
+        "https://learn.microsoft.com/intune/configmgr/tenant-attach/app-install-error-reference"
+      ]
+    },
+    {
+      "id": "windows-112",
+      "match": {
+        "exitCodes": [112],
+        "errorHex": ["0x80070070"]
+      },
+      "class": "unknown",
+      "title": "Not enough disk space (Windows error 112)",
+      "explanation": "Windows error 112 means that there is not enough space on the disk. Intune also reports an installer exit code of 112 in this form. Check the free space on the device, then review the installer log.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/debug/system-error-codes--0-499-"]
+    },
+    {
+      "id": "windows-1460",
+      "match": {
+        "exitCodes": [1460],
+        "errorHex": ["0x800705B4"]
+      },
+      "class": "unknown",
+      "title": "Operation timed out (Windows error 1460)",
+      "explanation": "Windows error 1460 means that an operation did not finish in time. Intune also reports an installer exit code of 1460 in this form. The code alone does not tell which operation timed out. Review the installer log.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": ["https://learn.microsoft.com/windows/win32/debug/system-error-codes--1300-1699-"]
+    },
+    {
+      "id": "windows-692",
+      "match": {
+        "exitCodes": [692],
+        "errorHex": ["0x800702B4"]
+      },
+      "class": "unknown",
+      "title": "Process terminated by debugger (Windows error 692)",
+      "explanation": "Windows uses code 692 when a debugger terminates a process. Identify what returned the code before taking action.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": [
+        "https://learn.microsoft.com/intune/configmgr/tenant-attach/app-install-error-reference"
+      ]
+    },
+    {
+      "id": "windows-80000003",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80000003"]
+      },
+      "class": "unknown",
+      "title": "Ambiguous Windows status (0x80000003)",
+      "explanation": "Windows NTSTATUS assigns this value to a breakpoint. Configuration Manager lists it as an invalid argument. Identify the originating operation in the device log.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": [
+        "https://learn.microsoft.com/intune/configmgr/tenant-attach/app-install-error-reference",
+        "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-erref/596a1078-e883-4972-9bbc-49e60bebca55"
+      ]
+    },
+    {
+      "id": "windows-80000007",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80000007"]
+      },
+      "class": "unknown",
+      "title": "Ambiguous Windows status (0x80000007)",
+      "explanation": "Windows NTSTATUS assigns this value to a system debugger wake-up. Configuration Manager lists it as an aborted operation. Check which component reported it.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": [
+        "https://learn.microsoft.com/intune/configmgr/tenant-attach/app-install-error-reference",
+        "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-erref/596a1078-e883-4972-9bbc-49e60bebca55"
+      ]
+    },
+    {
+      "id": "windows-80000009",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80000009"]
+      },
+      "class": "unknown",
+      "title": "Access denied in Configuration Manager (0x80000009)",
+      "explanation": "The Configuration Manager app-install reference lists this value as access denied. Determine the source of the code in the device log.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": [
+        "https://learn.microsoft.com/intune/configmgr/tenant-attach/app-install-error-reference"
+      ]
+    },
+    {
+      "id": "windows-80004005",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80004005"]
+      },
+      "class": "unknown",
+      "title": "Unspecified Windows failure",
+      "explanation": "Windows reported a failure without a more specific HRESULT. Review the failing operation in the device log.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": [
+        "https://learn.microsoft.com/intune/configmgr/tenant-attach/app-install-error-reference"
+      ]
+    },
+    {
+      "id": "windows-8000ffff",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x8000FFFF"]
+      },
+      "class": "unknown",
+      "title": "Unexpected Windows failure",
+      "explanation": "Windows reported an unexpected failure during the operation. Check the installation logs for the failing step.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": [
+        "https://learn.microsoft.com/intune/configmgr/tenant-attach/app-install-error-reference",
+        "https://learn.microsoft.com/troubleshoot/mem/intune/app-management/app-install-error-codes#other-installation-errors"
+      ]
+    },
+    {
+      "id": "windows-80040154",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80040154"]
+      },
+      "class": "environment",
+      "title": "Windows class is not registered",
+      "explanation": "Windows could not find the component's registered class. Check the component named in the device log.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": [
+        "https://learn.microsoft.com/intune/configmgr/tenant-attach/app-install-error-reference"
+      ]
+    },
+    {
+      "id": "windows-80091007",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80091007"]
+      },
+      "class": "installer",
+      "title": "Windows hash check failed",
+      "explanation": "The calculated hash did not match the expected value. Check which file or package failed verification.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": [
+        "https://learn.microsoft.com/intune/configmgr/tenant-attach/app-install-error-reference"
+      ]
+    },
+    {
+      "id": "windows-c0000142",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0xC0000142"]
+      },
+      "class": "installer",
+      "title": "Windows DLL initialization failed",
+      "explanation": "A DLL failed to initialize and Windows terminated the process.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": [
+        "https://learn.microsoft.com/intune/configmgr/tenant-attach/app-install-error-reference"
+      ]
+    },
+    {
+      "id": "windows-80041001",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80041001"]
+      },
+      "class": "unknown",
+      "title": "Windows Management Instrumentation operation failed",
+      "explanation": "Windows Management Instrumentation returned a generic error. Check the device log for the query or operation.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": [
+        "https://learn.microsoft.com/intune/configmgr/tenant-attach/app-install-error-reference"
+      ]
+    },
+    {
+      "id": "windows-80041009",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80041009"]
+      },
+      "class": "environment",
+      "title": "Windows Management Instrumentation resource is unavailable",
+      "explanation": "Windows Management Instrumentation reported that the requested resource is unavailable.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": [
+        "https://learn.microsoft.com/intune/configmgr/tenant-attach/app-install-error-reference"
+      ]
+    },
+    {
+      "id": "windows-8004100e",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x8004100E"]
+      },
+      "class": "environment",
+      "title": "Invalid Windows Management Instrumentation namespace",
+      "explanation": "Windows Management Instrumentation did not recognize the requested namespace.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": [
+        "https://learn.microsoft.com/intune/configmgr/tenant-attach/app-install-error-reference"
+      ]
+    },
+    {
+      "id": "windows-80240017",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80240017"]
+      },
+      "class": "environment",
+      "title": "No applicable Windows updates",
+      "explanation": "Windows Update did not perform the operation because the requested update did not apply.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": [
+        "https://learn.microsoft.com/intune/configmgr/tenant-attach/app-install-error-reference"
+      ]
+    },
+    {
+      "id": "windows-80cf201c",
+      "match": {
+        "exitCodes": [],
+        "errorHex": ["0x80CF201C"]
+      },
+      "class": "environment",
+      "title": "Intune app requires sideloading support",
+      "explanation": "Intune reports that the device does not meet the sideloading requirements for the Windows app.",
+      "remedy": "investigate",
+      "basis": "official",
+      "sources": [
+        "https://learn.microsoft.com/troubleshoot/mem/intune/app-management/app-install-error-codes#other-installation-errors"
+      ]
+    }
+  ]
+}

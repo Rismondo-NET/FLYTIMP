@@ -1,0 +1,62 @@
+.desired-review {
+  display: grid;
+  gap: 20px;
+}
+.desired-field {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.desired-field-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.desired-field h3,
+.desired-field h4 {
+  margin: 0;
+}
+.desired-field > p {
+  margin: 6px 0 12px;
+}
+.desired-values {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.desired-values section {
+  min-width: 0;
+}
+.desired-values pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: var(--type-metadata);
+  line-height: 1.5;
+  max-height: 220px;
+  overflow: auto;
+}
+.desired-field details {
+  margin: 8px 0 12px;
+}
+.desired-field code {
+  overflow-wrap: anywhere;
+}
+.desired-field select {
+  width: 100%;
+  max-width: 340px;
+}
+.desired-field > label {
+  display: grid;
+  gap: 6px;
+}
+@media (max-width: 600px) {
+  .desired-values {
+    grid-template-columns: 1fr;
+  }
+  .desired-field {
+    padding: 12px;
+  }
+}

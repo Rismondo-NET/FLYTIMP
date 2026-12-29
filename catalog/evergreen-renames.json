@@ -1,0 +1,8 @@
+[
+  {
+    "from": "NextcloudDesktop",
+    "to": "NextcloudFiles",
+    "since": "v26.11.10.157",
+    "evidence": "Both definitions read the same upstream release feed at https://github.com/nextcloud-releases/desktop."
+  }
+]

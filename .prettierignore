@@ -1,0 +1,45 @@
+# The npm scripts select JS, MJS, CJS, TS, HTML, CSS, JSON and YAML only.
+# Allow maintained source and configuration; root-local files stay private by default.
+/*
+!/.prettierrc.json
+!/tsconfig*.json
+!/types/
+!/package.json
+!/.github/
+!/catalog/
+!/server/
+!/public/
+!/test/
+!/tools/
+
+# Keep byte-hashed generator inputs and reviewed catalogue data out of bulk formatting.
+/powershell/UpdateResilience.ps1
+/public/build-updater-policy.js
+/catalog/desktop-shortcuts.json
+/catalog/updater-policies.json
+/catalog/registered-products.json
+/catalog/installer-failure-signatures.json
+
+# Generated catalogue snapshots, dependency lockfiles and byte-sensitive fixtures.
+/catalog/evergreen.json
+/catalog/winget.json
+/catalog/icons.json
+**/package-lock.json
+/test/golden/
+
+# Static brand and font assets are not application code.
+/public/brand/
+/public/fonts/
+
+# Never format local dependencies, runtime data or generated artifacts.
+**/node_modules/
+**/runtime/
+**/data/
+**/artifacts/
+**/coverage/
+**/dist/
+**/output/
+**/*.min.js
+**/*.min.css
+**/*.map
+**/*.log

@@ -1,0 +1,19 @@
+# 0.18.5 — Rebuilds and publication updates
+
+> **FLYTIMP release record.** Changes and limits apply to this release. Use the [current documentation](README.md) for operating instructions and the [history index](HISTORY.md) for other versions.
+
+Saving application or PSADT settings now provides a concrete route to rebuild. Applications → Manage includes Build/Rebuild for connected customers as well as local packaging. A review compares saved inputs with the latest build, rejects a stale review and offers reuse or an explicit fresh build when the inputs match. Building does not change Intune or assignments.
+
+A completed build opens its job outcome with Publish package available directly. When another build of that version is already published, the operator can update that existing publication or choose a separate app. Updating an existing publication stages content, rechecks the reviewed app and assignments, then activates the package and package-owned settings together. The Intune app ID, assignments, dependencies and unrelated app metadata remain in place. This action is deliberately limited to rebuilding the same application version/profile; new vendor versions continue through the existing deployment/version transition workflows.
+
+The update replaces installation commands, generated detection and requirement rules, minimum Windows/architecture requirements and icon. A configured installer policy also replaces restart behavior, return codes and available-uninstall behavior, preserving other install-experience fields. Custom changes to these package-owned fields in Intune are replaced by the reviewed build. Other metadata, assignments and relationships are not written. Content replacement does not force reinstall on devices which already satisfy detection.
+
+Content staging uses the installed IntuneWin32App upload helpers. It records a content-version/file checkpoint and does not activate the app. Activation uses a package-field PATCH, with an ETag condition when Graph supplies one, after a fresh state comparison. Graph does not provide a transaction spanning assignment reads and content activation; out-of-band administrator changes should not be made during a reviewed update. The console serializes its own conflicting edits and rechecks before writes.
+
+Interrupted updates continue from the same job/checkpoint. A lost activation response is verified without creating another app. An unactivated stopped update can be cancelled and reviewed again; active content must be verified instead. Staging interrupted before its content-version receipt is saved can leave an unused inactive version in Intune; it never creates another app. Runtime activation and generated field validation are covered by simulated Graph tests, not a production device installation test.
+
+Workflow fixes also keep assignment effects and submission controls visible while optional fields scroll, keep application actions visible at ordinary desktop widths, and replace ineffective Continue buttons with Review current settings, Verify stopped upload, or Review completed package as appropriate. Package details and publication details expose their next useful action. Source-check jobs link to the build they queued. Older validation history no longer implies a currently matching package needs rebuilding.
+
+Protocol references: [Microsoft Graph Win32 app update](https://learn.microsoft.com/en-us/graph/api/intune-apps-win32lobapp-update?view=graph-rest-beta), [Microsoft's application content update sample](https://github.com/microsoft/mggraph-intune-samples/blob/main/LOB_Application/Win32_Application_Update.ps1), and the installed [IntuneWin32App module](https://github.com/MSEndpointMgr/IntuneWin32App).
+
+Content replacement was tested with simulated Graph uploads and real PowerShell rule constructors.

@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="en">
+  <head
+    ><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Release asset verification reads this marker verbatim. -->
+    <!-- prettier-ignore -->
+    <meta name="factory-version" content="0.60.5">
+    <title>FLYTIMP · Application delivery</title
+    ><meta
+      name="description"
+      content="FLYTIMP — self-hosted application discovery, PSADT packaging and Microsoft Intune delivery." /><meta
+      property="og:title"
+      content="FLYTIMP — Life's too short to repackage Chrome." /><meta
+      property="og:description"
+      content="Application delivery, from discovery to the next update." /><meta
+      property="og:type"
+      content="website" /><meta property="og:image" content="/brand/social-preview.png" /><meta
+      name="theme-color"
+      content="#080f14" /><meta name="application-name" content="FLYTIMP" /><link
+      rel="icon"
+      type="image/svg+xml"
+      href="/brand/favicon.svg" /><link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="/brand/favicon-32.png" /><link
+      rel="apple-touch-icon"
+      href="/brand/apple-touch-icon.png" /><link
+      rel="manifest"
+      href="/site.webmanifest" /><script src="/theme.js"></script
+    ><link rel="stylesheet" href="/style.css" /><script src="/console-format.js" defer></script
+    ><script src="/report-charts.js" defer></script
+    ><script src="/msp-management-ui.js" defer></script
+    ><script src="/msp-readiness-ui.js" defer></script
+    ><script src="/msp-fleet-ui.js" defer></script
+    ><script src="/onboarding-ui.js" defer></script
+    ><link rel="stylesheet" href="/delivery-lane.css" /><script
+      src="/delivery-lane.js"
+      defer
+    ></script
+    ><script src="/msp-ui.js" defer></script
+    ><script src="/signing-ui.js" defer></script
+    ><script src="/profile-dependencies-ui.js" defer></script
+    ><script src="/deployment-ui.js" defer></script
+    ><script src="/inventory-ui.js" defer></script
+    ><script src="/intune-bulk-ui.js" defer></script
+    ><script src="/customization-ui.js" defer></script>
+    <script src="/shortcut-ui.js" defer></script
+    ><script src="/auth-ui.js" defer></script>
+    <script src="/removal-confirmation.js" defer></script
+    ><script src="/lifecycle-ui.js" defer></script
+    ><script src="/profile-ui.js" defer></script
+    ><script src="/readiness-ui.js" defer></script
+    ><script src="/software-discovery-ui.js" defer></script
+    ><script src="/device-reporting-ui.js" defer></script
+    ><script src="/device-lookup-ui.js" defer></script
+    ><script src="/version-transitions-ui.js" defer></script
+    ><script src="/retention-recovery-ui.js" defer></script
+    ><link rel="stylesheet" href="/timezone-picker.css" />
+    <script src="/notifications-ui.js" defer></script
+    ><script src="/notification-destinations-ui.js" defer></script
+    ><script src="/notification-hub-ui.js" defer></script
+    ><script src="/installation-context-ui.js" defer></script
+    ><script src="/publisher-trust-ui.js" defer></script
+    ><script src="/job-ui.js" defer></script
+    ><link rel="stylesheet" href="/customer.css" /><script src="/customer-ui.js" defer></script
+    ><script src="/delivery-ui.js" defer></script
+    ><script src="/workspace-ui.js" defer></script
+    ><script src="/console-shell-ui.js" defer></script
+    ><script src="/assignment-controls-ui.js" defer></script
+    ><script src="/running-app-ui.js" defer></script
+    ><script src="/intune-configuration-ui.js" defer></script
+    ><script src="/custom-sources-ui.js" defer></script
+    ><script src="/vm-validation-ui.js" defer></script
+    ><script src="/ring-ui.js" defer></script
+    ><script src="/troubleshooting-ui.js" defer></script
+    ><script src="/update-health-ui.js" defer></script
+    ><script src="/health-gates-ui.js" defer></script
+    ><script src="/ux-finish.js" defer></script
+    ><link rel="stylesheet" href="/ux-finish.css" /><script
+      src="/customer-reports-ui.js"
+      defer
+    ></script
+    ><script src="/automation-ui.js" defer></script
+    ><script src="/desired-configuration-ui.js" defer></script
+    ><link rel="stylesheet" href="/desired-configuration.css" /><script
+      src="/psadt-branding-ui.js"
+      defer
+    ></script
+    ><link rel="stylesheet" href="/psadt-branding.css" /><script
+      src="/management-ui.js"
+      defer
+    ></script
+    ><script src="/package-list-ui.js" defer></script
+    ><script src="/table-columns-ui.js" defer></script
+    ><script src="/app-library-ui.js" defer></script
+    ><script src="/github-releases-ui.js" defer></script
+    ><script src="/package-revisions-ui.js" defer></script
+    ><script src="/guided-deployment-ui.js" defer></script
+    ><script src="/stopped-update-ui.js" defer></script
+    ><script src="/home-ui.js" defer></script
+    ><script src="/permissions-ui.js" defer></script
+    ><script src="/application-page-ui.js" defer></script
+    ><script src="/risk-ui.js" defer></script
+    ><script src="/setup-ui.js" defer></script
+    ><script src="/platform-updates-ui.js" defer></script
+    ><script src="/cleanup-history-ui.js" defer></script
+    ><script src="/storage-retention-ui.js" defer></script
+    ><link rel="stylesheet" href="/storage-retention.css" /><script
+      src="/https-ui.js"
+      defer
+    ></script
+    ><script src="/form-errors.js" defer></script
+    ><script src="/notification-navigation.js" defer></script
+    ><script src="/app.js" defer></script
+    ><link rel="stylesheet" href="/workspace.css" /><link
+      rel="stylesheet"
+      href="/update-health.css" /><link rel="stylesheet" href="/package-list.css" /><link
+      rel="stylesheet"
+      href="/app-library.css" /><link rel="stylesheet" href="/delivery-workspace.css" /><link
+      rel="stylesheet"
+      href="/github-releases.css" /><link rel="stylesheet" href="/operations.css" />
+    <link rel="stylesheet" href="/status-chips.css" /><link
+      rel="stylesheet"
+      href="/reporting.css" /><link rel="stylesheet" href="/report-charts.css" /><link
+      rel="stylesheet"
+      href="/setup.css" /><link rel="stylesheet" href="/platform-updates.css" /><link
+      rel="stylesheet"
+      href="/installation-context.css" /><link rel="stylesheet" href="/applications.css" /><link
+      rel="stylesheet"
+      href="/console-components.css" /><link
+      rel="stylesheet"
+      href="/application-workspace.css" /><link
+      rel="stylesheet"
+      href="/delivery-console.css" /><link rel="stylesheet" href="/stopped-update.css" /><link
+      rel="stylesheet"
+      href="/admin-workspace.css"
+  /></head>
+  <body
+    ><a class="skip" href="#main">Skip to content</a>
+    <div id="login" class="login-page" hidden
+      ><fieldset class="appearance-control login-theme"
+        ><legend class="visually-hidden">Appearance</legend
+        ><label class="appearance-option" title="Light"
+          ><input
+            type="radio"
+            name="login-appearance"
+            value="light"
+            data-theme-option
+            aria-label="Light" /><span class="appearance-icon"
+            ><svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2" />
+              <path d="M12 20v2" />
+              <path d="m4.93 4.93 1.41 1.41" />
+              <path d="m17.66 17.66 1.41 1.41" />
+              <path d="M2 12h2" />
+              <path d="M20 12h2" />
+              <path d="m6.34 17.66-1.41 1.41" />
+              <path d="m19.07 4.93-1.41 1.41" /></svg></span></label
+        ><label class="appearance-option" title="Dark"
+          ><input
+            type="radio"
+            name="login-appearance"
+            value="dark"
+            data-theme-option
+            aria-label="Dark" /><span class="appearance-icon"
+            ><svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"
+              /></svg></span></label
+        ><label class="appearance-option" title="System"
+          ><input
+            type="radio"
+            name="login-appearance"
+            value="system"
+            data-theme-option
+            aria-label="System" /><span class="appearance-icon"
+            ><svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect width="20" height="14" x="2" y="3" rx="2" />
+              <line x1="8" x2="16" y1="21" y2="21" />
+              <line x1="12" x2="12" y1="17" y2="21" /></svg></span></label></fieldset
+      ><div class="login-panel"
+        ><span class="brand-lockup" aria-label="FLYTIMP"
+          ><svg class="brand-symbol" viewBox="0 0 128 128" aria-hidden="true">
+            <use href="/brand/imp.svg#imp"></use></svg
+          ><span class="brand-wordmark">FLYT<span>IMP</span></span></span
+        ><h1>Life's too short <br /><span>to repackage Chrome.</span></h1
+        ><div id="login-methods"></div><p id="login-error" role="alert"></p
+        ><p class="login-legal"><a href="/legal/index.html">License and source code</a></p></div
+      ><div class="login-art" aria-hidden="true"><div class="login-scene"></div></div
+    ></div>
+    <svg class="visually-hidden" aria-hidden="true">
+      <defs>
+        <pattern
+          id="chart-hatch"
+          width="5"
+          height="5"
+          patternUnits="userSpaceOnUse"
+          patternTransform="rotate(45)"
+        >
+          <path class="chart-tint" d="M0 0h5v5H0Z" />
+          <path class="chart-ink" d="M0 0h2v5H0Z" />
+        </pattern>
+        <pattern id="chart-dots" width="4" height="4" patternUnits="userSpaceOnUse">
+          <path class="chart-tint" d="M0 0h4v4H0Z" />
+          <circle class="chart-ink" cx="2" cy="2" r="1.1" />
+        </pattern>
+        <path id="nav-icon-jobs" d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+        <path
+          id="nav-icon-building"
+          d="M7 21V4h10v17M7 11H4v10h16V9h-3M10.5 8h3m-3 4h3m-3 4h3M12 21v-2"
+        />
+        <path id="nav-icon-check" d="m5 12.5 4.5 4.5L19 7.5" />
+        <path id="nav-icon-logout" d="M10 4H4v16h6M10 12h11m-5-5 5 5-5 5" />
+        <g id="nav-icon-search" stroke-width="2">
+          <path d="m21 21-4.34-4.34" />
+          <circle cx="11" cy="11" r="8" />
+        </g>
+        <g id="nav-icon-home" stroke-width="2">
+          <rect width="7" height="9" x="3" y="3" rx="1" />
+          <rect width="7" height="5" x="14" y="3" rx="1" />
+          <rect width="7" height="9" x="14" y="12" rx="1" />
+          <rect width="7" height="5" x="3" y="16" rx="1" />
+        </g>
+        <path id="nav-icon-catalogue" d="M4 4h6v6H4Zm10 0h6v6h-6ZM4 14h6v6H4Zm10 0h6v6h-6Z" />
+        <path id="nav-icon-applications" d="M4 5h16v14H4ZM4 9h16M8 5v4" />
+        <path
+          id="nav-icon-rollouts"
+          d="M12 3a9 9 0 1 0 9 9M12 7a5 5 0 1 0 5 5M12 12l8-8m-5 0h5v5"
+        />
+        <path id="nav-icon-reports" d="M4 3v18h17M8 16v-5m5 5V7m5 9v-8" />
+        <path
+          id="nav-icon-customers"
+          d="M8 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM2 21v-2a6 6 0 0 1 12 0v2m2-17a4 4 0 0 1 0 8m1 3a5 5 0 0 1 5 5v1"
+        />
+        <path id="nav-icon-automation" d="m13 2-9 12h7l-1 8 10-13h-8Z" />
+        <g id="nav-icon-settings" stroke-width="2">
+          <path
+            d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"
+          />
+          <circle cx="12" cy="12" r="3" />
+        </g>
+      </defs>
+    </svg>
+    <div id="shell" class="shell" hidden>
+      <aside
+        ><a class="brand" href="#overview" aria-label="FLYTIMP home"
+          ><span class="brand-lockup" aria-label="FLYTIMP"
+            ><svg class="brand-symbol" viewBox="0 0 128 128" aria-hidden="true">
+              <use href="/brand/imp.svg#imp"></use></svg
+            ><span class="brand-wordmark">FLYT<span>IMP</span></span></span
+          ></a
+        ><button
+          id="sidebar-toggle"
+          type="button"
+          aria-controls="workspace-navigation"
+          aria-label="Collapse sidebar"
+          ><svg class="shell-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <rect width="18" height="18" x="3" y="3" rx="2" />
+            <path d="M9 3v18" />
+            <path d="m16 15-3-3 3-3" /></svg></button
+        ><button
+          class="ux-nav-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="nav-drawer"
+          aria-label="Menu"
+          aria-haspopup="dialog"
+          ><svg class="shell-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 5h16" />
+            <path d="M4 12h16" />
+            <path d="M4 19h16" /></svg></button
+        ><dialog id="nav-drawer" aria-label="Navigation"
+          ><button type="button" id="nav-close" aria-label="Close menu" autofocus
+            ><svg class="shell-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" /></svg></button></dialog
+        ><nav id="workspace-navigation" aria-label="Main navigation"
+          ><a href="#overview" data-section="home"
+            ><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <use href="#nav-icon-home"></use></svg
+            ><span class="nav-label">Overview</span></a
+          ><div class="nav-group" role="group" aria-label="Software"
+            ><span class="nav-heading" aria-hidden="true">Software</span>
+            <a href="#discover" data-section="catalogue"
+              ><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <use href="#nav-icon-catalogue"></use></svg
+              ><span class="nav-label">Catalogue</span></a
+            >
+            <a href="#catalog" data-section="applications"
+              ><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <use href="#nav-icon-applications"></use></svg
+              ><span class="nav-label">Applications</span></a
+            ></div
+          ><div class="nav-group" role="group" aria-label="Operations"
+            ><span class="nav-heading" aria-hidden="true">Operations</span>
+            <a href="#rings" data-section="rollouts"
+              ><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <use href="#nav-icon-rollouts"></use></svg
+              ><span class="nav-label">Update rings</span></a
+            >
+            <a href="#reporting" data-section="reports"
+              ><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <use href="#nav-icon-reports"></use></svg
+              ><span class="nav-label">Devices &amp; reports</span></a
+            ></div
+          ><div class="nav-group" role="group" aria-label="Administration"
+            ><span class="nav-heading" aria-hidden="true">Administration</span>
+            <a href="#customers" data-section="customers"
+              ><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <use href="#nav-icon-customers"></use></svg
+              ><span class="nav-label">Customers</span></a
+            >
+            <a href="#notifications" data-section="automation"
+              ><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <use href="#nav-icon-automation"></use></svg
+              ><span class="nav-label">Automation</span></a
+            >
+            <a href="#settings" data-section="settings"
+              ><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <use href="#nav-icon-settings"></use></svg
+              ><span class="nav-label">Settings</span></a
+            ></div
+          ></nav
+        ><section id="menu-account" aria-label="Account and appearance" hidden></section
+        ><footer class="sidebar-footer"
+          ><span class="status-dot" aria-hidden="true"></span>Self-hosted console
+          <span aria-hidden="true">·</span> <span class="sidebar-version">0.60.5</span
+          ><a class="sidebar-legal" href="/legal/index.html">License and source code</a></footer
+        ></aside
+      >
+      <div class="workspace"
+        ><header
+          ><button
+            type="button"
+            id="console-search"
+            aria-haspopup="dialog"
+            aria-keyshortcuts="Control+k Meta+k"
+            disabled
+          >
+            <svg class="activity-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <use href="#nav-icon-search"></use>
+            </svg>
+            <span id="console-search-label">Search</span
+            ><kbd aria-hidden="true">Ctrl K</kbd></button
+          ><div class="workspace-breadcrumb"
+            ><button
+              type="button"
+              id="customer-picker"
+              popovertarget="customer-menu"
+              aria-haspopup="dialog"
+              aria-expanded="false"
+              aria-controls="customer-menu"
+              disabled
+              ><span id="customer-name">Loading workspace…</span
+              ><svg class="activity-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <use href="/icons/jobs.svg#chevron-down"></use></svg></button
+            ><span class="divider" aria-hidden="true">/</span
+            ><a id="workspace-page-parent" hidden></a
+            ><span class="divider parent-divider" aria-hidden="true" hidden>/</span
+            ><strong id="workspace-page-name" aria-current="page"></strong></div
+          ><div class="header-actions"
+            ><button
+              id="activity-toggle"
+              class="jobs-launcher"
+              type="button"
+              aria-expanded="false"
+              aria-controls="activity-dock"
+              aria-label="Jobs"
+              disabled
+              ><svg class="activity-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <use href="/icons/jobs.svg#list"></use></svg
+              ><span>Jobs</span><span id="activity-count" hidden></span
+              ><span id="activity-status" class="visually-hidden" role="status"></span></button
+            ><button
+              type="button"
+              id="account"
+              popovertarget="account-menu"
+              aria-label="Account"
+              title="Account"
+            >
+              <svg class="activity-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="8" r="4" />
+                <path d="M4.5 20.5a7.5 7.5 0 0 1 15 0" /></svg></button
+            ><div id="account-menu" popover>
+              <div id="account-parts">
+                <div class="account-identity"
+                  ><span class="operator"></span><span id="operator-access"></span
+                ></div>
+                <fieldset class="appearance-control"
+                  ><legend class="visually-hidden">Appearance</legend
+                  ><label class="appearance-option" title="Light"
+                    ><input
+                      type="radio"
+                      name="workspace-appearance"
+                      value="light"
+                      data-theme-option
+                      aria-label="Light" /><span class="appearance-icon"
+                      ><svg class="shell-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4" />
+                        <path d="M12 2v2" />
+                        <path d="M12 20v2" />
+                        <path d="m4.93 4.93 1.41 1.41" />
+                        <path d="m17.66 17.66 1.41 1.41" />
+                        <path d="M2 12h2" />
+                        <path d="M20 12h2" />
+                        <path d="m6.34 17.66-1.41 1.41" />
+                        <path d="m19.07 4.93-1.41 1.41" /></svg></span></label
+                  ><label class="appearance-option" title="Dark"
+                    ><input
+                      type="radio"
+                      name="workspace-appearance"
+                      value="dark"
+                      data-theme-option
+                      aria-label="Dark" /><span class="appearance-icon"
+                      ><svg class="shell-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path
+                          d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"
+                        /></svg></span></label
+                  ><label class="appearance-option" title="System"
+                    ><input
+                      type="radio"
+                      name="workspace-appearance"
+                      value="system"
+                      data-theme-option
+                      aria-label="System" /><span class="appearance-icon"
+                      ><svg class="shell-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect width="20" height="14" x="2" y="3" rx="2" />
+                        <line x1="8" x2="16" y1="21" y2="21" />
+                        <line x1="12" x2="12" y1="17" y2="21" /></svg></span></label></fieldset
+                ><a id="account-password" href="#settings/access?focus=password" hidden
+                  >Change password</a
+                >
+                <button id="logout" type="button">Sign out</button>
+              </div></div
+            ></div
+          ></header
+        ><div id="customer-menu" popover role="dialog" aria-label="Choose customer"
+          ><div id="customer-search"
+            ><svg class="activity-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <use href="#nav-icon-search"></use></svg
+            ><input
+              id="customer-query"
+              type="search"
+              aria-label="Search customers"
+              aria-describedby="customer-choice"
+              placeholder="Search name or tenant ID"
+              autocomplete="off"
+              spellcheck="false" /><button
+              id="customer-clear"
+              type="button"
+              aria-label="Clear search"
+              hidden
+              ><svg class="activity-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M18 6 6 18" />
+                <path d="m6 6 12 12" /></svg></button
+            ><span id="customer-choice" class="visually-hidden" role="status"></span></div
+          ><div id="customer-options" role="listbox" aria-label="Customers"></div
+          ><p id="customer-none" role="status"></p
+          ><div id="customer-actions"
+            ><button id="find-by-tag" type="button">Find by tag…</button
+            ><button id="add-customer" type="button">Connect customer</button></div
+          ></div
+        ><p id="slow-notice" class="slow-notice" role="status" hidden></p
+        ><main id="main" tabindex="-1"></main
+      ></div> </div
+    ><dialog id="modal"
+      ><div id="modal-body"></div
+      ><button class="dialog-close" id="close-modal" type="button" aria-label="Close dialog"
+        ><svg class="activity-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <use href="/icons/jobs.svg#x"></use></svg></button></dialog
+    ><div
+      id="toast"
+      class="toast"
+      role="status"
+      aria-live="polite"
+      popover="manual"
+      hidden
+    ></div></body
+></html>

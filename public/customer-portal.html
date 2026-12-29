@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>FLYTIMP · Customer reports</title>
+    <meta
+      name="description"
+      content="FLYTIMP — self-hosted application discovery, PSADT packaging and Microsoft Intune delivery."
+    />
+    <meta property="og:title" content="FLYTIMP — Life's too short to repackage Chrome." />
+    <meta
+      property="og:description"
+      content="Application delivery, from discovery to the next update."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="/brand/social-preview.png" />
+    <meta name="theme-color" content="#080f14" />
+    <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg" />
+    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <script src="/theme.js"></script>
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/workspace.css" />
+    <link rel="stylesheet" href="/console-components.css" />
+    <link rel="stylesheet" href="/admin-workspace.css" />
+    <link rel="stylesheet" href="/status-chips.css" />
+    <link rel="stylesheet" href="/timezone-picker.css" />
+    <link rel="stylesheet" href="/customer-portal.css" />
+    <script src="/console-format.js" defer></script>
+    <script src="/form-errors.js" defer></script>
+    <script src="/customer-reports-ui.js" defer></script>
+    <script src="/notification-navigation.js" defer></script>
+    <script src="/notifications-ui.js" defer></script>
+    <script src="/customer-portal.js" defer></script>
+  </head>
+  <body>
+    <main
+      id="main"
+      class="customer-portal"
+      data-workspace-page="customer-reports"
+      data-workspace-section="reports"
+    >
+      <header class="panel">
+        <div class="portal-brand">
+          <span class="brand-lockup" aria-label="FLYTIMP">
+            <svg class="brand-symbol" viewBox="0 0 128 128" aria-hidden="true">
+              <use href="/brand/imp.svg#imp"></use>
+            </svg>
+            <span class="brand-wordmark">FLYT<span>IMP</span></span>
+          </span>
+          <button id="portal-logout" type="button">Sign out</button>
+        </div>
+        <div class="page-title">
+          <div>
+            <h1>Customer reports</h1>
+            <p>Observed patch outcomes, service targets and approved exclusions.</p>
+          </div>
+        </div>
+        <label id="portal-customer-field" hidden
+          >Customer<select id="portal-customer"></select
+        ></label>
+      </header>
+      <p id="portal-status" role="status">Loading your reports…</p>
+      <div id="portal-report-landing" aria-live="polite" hidden></div>
+      <form id="portal-period" class="panel report-period">
+        <label>Start date<input type="date" name="startDate" required /></label>
+        <label>End date<input type="date" name="endDate" required /></label>
+        <div id="portal-timezone"></div>
+        <button type="submit" class="primary">View period</button>
+      </form>
+      <div id="portal-report"></div>
+      <footer class="portal-legal"><a href="/legal/index.html">License and source code</a></footer>
+    </main>
+  </body>
+</html>

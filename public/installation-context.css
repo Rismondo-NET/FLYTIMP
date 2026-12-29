@@ -1,0 +1,126 @@
+.context-id {
+  display: inline-block;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow-x: auto;
+  vertical-align: bottom;
+  font-family: var(--font-mono, monospace);
+}
+.context-policy-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.context-customer {
+  min-width: 0;
+}
+.context-customer strong,
+.context-customer small {
+  display: block;
+}
+.context-policy-row button {
+  flex-shrink: 0;
+}
+.context-capability {
+  color: var(--muted);
+}
+.context-error {
+  margin-block: 20px;
+}
+.context-options-note {
+  padding: 12px;
+  border-left: 3px solid var(--accent);
+}
+:root:not([data-theme='light']) .context-options-note {
+  border-left-color: var(--info-line);
+}
+.context-evidence {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.context-evidence-values > div {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 16px;
+  margin-block: 8px;
+}
+.context-evidence-values dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.installation-plan pre {
+  overflow-x: auto;
+}
+.context-variants {
+  margin-block: 16px;
+}
+.context-msi-scan table {
+  min-width: 1040px;
+}
+.context-msi-scan th,
+.context-msi-scan td {
+  padding: 12px 8px;
+}
+.context-msi-scan td {
+  vertical-align: top;
+  line-height: 24px;
+}
+.context-msi-scan td > * {
+  vertical-align: top;
+}
+.context-msi-scan td:nth-child(2) {
+  white-space: nowrap;
+}
+.context-scan-profile {
+  display: block;
+  width: 180px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.context-msi-scan button.small {
+  min-height: 24px;
+  padding: 1px 8px;
+  line-height: 20px;
+}
+.context-msi-scan button {
+  white-space: nowrap;
+}
+.context-msi-scan .context-scan-reason {
+  min-width: 230px;
+}
+.context-msi-scan details {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.context-msi-scan summary {
+  padding: 0;
+  line-height: 24px;
+  white-space: nowrap;
+}
+.context-msi-scan details p {
+  margin: 12px 0 0;
+  min-width: 180px;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 900px) {
+  dialog.application-dialog.wide-dialog {
+    width: min(1180px, 94vw);
+  }
+}
+@media (max-width: 600px) {
+  .context-evidence-values > div {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}
+@media (min-width: 900px) {
+  .context-customer strong {
+    display: inline;
+    margin-right: 12px;
+  }
+}

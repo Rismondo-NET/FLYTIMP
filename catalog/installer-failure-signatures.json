@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "engines": [
+    {
+      "engine": "inno",
+      "rollbackClass": "non-transactional-exe",
+      "provenance": [
+        "https://jrsoftware.org/ishelp/topic_filessection.htm",
+        "https://github.com/jrsoftware/issrc/blob/main/Projects/Src/Setup.Install.pas"
+      ],
+      "notes": "English native log. Require a replacement failure and rollback, not merely Restart Manager discovery or exit 5. Synthetic regression preserves the reported failure sequence. Non-transactional EXE class: eligible for independent deletion-recovery copies, without claiming the engine preserves the old installation. Exit 5 plus the terminal failed-delete/abort/rollback sequence is required; a later destination or successful replacement rejects it.",
+      "rules": [
+        {
+          "id": "inno-replace-in-use-rollback",
+          "allOf": [
+            "DeleteFile: The existing file appears to be in use (5). Retrying.",
+            "Defaulting to Abort for suppressed message box",
+            "Rolling back changes."
+          ],
+          "exitCodes": [
+            5
+          ],
+          "terminal": {
+            "start": "DeleteFile: The existing file appears to be in use (5). Retrying.",
+            "end": "Defaulting to Abort for suppressed message box",
+            "after": "Rolling back changes.",
+            "rejectBetween": [
+              "Dest filename: ",
+              "Successfully installed the file.",
+              "DeleteFile succeeded",
+              "Successfully deleted"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "engine": "msi",
+      "rollbackClass": "transactional-msi",
+      "provenance": [
+        "https://learn.microsoft.com/en-us/windows/win32/msi/windows-installer-error-messages",
+        "https://learn.microsoft.com/en-us/windows/win32/msi/rollback-installation"
+      ],
+      "notes": "Native verbose log; exclude generic exit 1603 and Restart Manager session creation. MSI message 1306 and the held-in-use message identify actual conflicts. Transactional MSI class: excluded from factory snapshots; Windows Installer provides default rollback, subject to package authoring and rollback policy. English logs only. Require native 1603, a failed file action and engine return marker; reboot scheduling or another failed action remains native.",
+      "rules": [
+        {
+          "id": "msi-1306",
+          "allOf": [
+            "Error 1306.",
+            "is in use.",
+            "Return value 3.",
+            "MainEngineThread is returning 1603"
+          ],
+          "exitCodes": [
+            1603
+          ],
+          "noneOf": [
+            "Scheduling reboot operation:",
+            "returned actual error code"
+          ],
+          "failureActions": [
+            "InstallFiles",
+            "InstallFinalize"
+          ],
+          "wrapperActions": [
+            "INSTALL",
+            "ExecuteAction"
+          ]
+        },
+        {
+          "id": "msi-held-file",
+          "allOf": [
+            "is being held in use by the following process: Name:",
+            "Return value 3.",
+            "MainEngineThread is returning 1603"
+          ],
+          "exitCodes": [
+            1603
+          ],
+          "noneOf": [
+            "Scheduling reboot operation:",
+            "returned actual error code"
+          ],
+          "failureActions": [
+            "InstallFiles",
+            "InstallFinalize"
+          ],
+          "wrapperActions": [
+            "INSTALL",
+            "ExecuteAction"
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "burn",
+      "rollbackClass": "non-transactional-exe",
+      "provenance": [
+        "https://github.com/wixtoolset/wix/blob/main/src/burn/engine/apply.cpp",
+        "https://learn.microsoft.com/en-us/windows/win32/debug/system-error-codes--0-499-"
+      ],
+      "notes": "Burn error log with HRESULT_FROM_WIN32(ERROR_SHARING_VIOLATION). Generic access denied and MSI busy remain errors/retry. Non-transactional EXE class at the bundle boundary: chained payloads need not share one MSI transaction, so bounded deletion-recovery copies are eligible. Require matching final apply failure/native sharing code and a quoted executable in a guarded machine root; cache-only sharing errors remain native.",
+      "rules": [
+        {
+          "id": "burn-sharing-violation",
+          "allOf": [
+            "Error 0x80070020:",
+            "Apply complete, result: 0x80070020"
+          ],
+          "exitCodes": [
+            -2147024864,
+            32
+          ],
+          "requireGuardedExecutable": true
+        }
+      ]
+    },
+    {
+      "engine": "nullsoft",
+      "rollbackClass": "non-transactional-exe",
+      "provenance": [
+        "https://nsis.sourceforge.io/Docs/AppendixD.html",
+        "https://nsis.sourceforge.io/Reference/SetErrorLevel",
+        "https://nsis.sourceforge.io/Logging%3AEnable_Logs_Quickly"
+      ],
+      "notes": "Unsupported: standard NSIS has no portable requested-log switch or reserved in-use exit. Scripts choose exit values; a write error also means permissions. No invented switch, ambiguous text or exit-only classification. Non-transactional scripted EXE class: deletion-recovery copies remain eligible independently of signature support.",
+      "rules": []
+    }
+  ]
+}

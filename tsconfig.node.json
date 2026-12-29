@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "target": "ES2023",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ES2023"],
+    "types": ["node"],
+    "strict": false,
+    "skipLibCheck": false
+  },
+  "include": [
+    "server/**/*.js",
+    "server/**/*.mjs",
+    "tools/**/*.js",
+    "tools/**/*.mjs",
+    "types/*.d.ts",
+    "test/*fixture.js",
+    "test/temp.js",
+    "test/typecheck/**/*.js"
+  ],
+  "exclude": ["node_modules", "test/**/*.test.js", "test/golden"]
+}

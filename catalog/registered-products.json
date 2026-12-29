@@ -1,0 +1,30 @@
+[
+  {
+    "name": "CPUID CPU-Z",
+    "publisher": "CPUID, Inc.",
+    "registryKey": "CPUID CPU-Z_is1",
+    "binaryProductNames": ["CPU-Z Application"],
+    "binaryCompanyName": "CPUID",
+    "binaryFileName": "cpuz.exe",
+    "versionSource": "registration",
+    "provenance": "https://www.cpuid.com/softwares/cpu-z.html"
+  },
+  {
+    "name": "CPUID HWMonitor",
+    "publisher": "CPUID, Inc.",
+    "registryKey": "CPUID HWMonitor_is1",
+    "binaryProductNames": ["CPUID Hardware Monitor"],
+    "binaryCompanyName": "CPUID",
+    "binaryFileName": "HWMonitor.exe",
+    "versionSource": "registration",
+    "installer": {
+      "wingetId": "CPUID.HWMonitor",
+      "type": "inno",
+      "sourceArchitectures": ["x86", "neutral"],
+      "host": "download.cpuid.com",
+      "pathPattern": "^/hwmonitor/hwmonitor_[0-9]+\\.[0-9]+\\.exe$",
+      "applicationArchitectures": ["x64", "x86"]
+    },
+    "provenance": "https://www.cpuid.com/softwares/hwmonitor.html"
+  }
+]

@@ -1,0 +1,10 @@
+Copyright (C) 2025 PSAppDeployToolkit Team.
+
+The Invoke-AppDeployToolkit.ps1 fixtures under test/golden contain the
+deployment template of PSAppDeployToolkit 4.1.8, modified by FLYTIMP, and are covered by the
+GNU Lesser General Public License, version 3 or later. The toolkit itself is not in this
+repository or in a release; each server downloads it from its publisher, and its COPYING.Lesser
+file is copied into generated packages.
+
+The GNU LGPL is in LGPL-3.0.txt and the GNU GPL that it builds on is in GPL-3.0.txt, under
+public/legal. Source: https://github.com/PSAppDeployToolkit/PSAppDeployToolkit

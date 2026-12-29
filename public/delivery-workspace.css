@@ -1,0 +1,756 @@
+/* Shared delivery surfaces use the existing light/dark theme tokens. */
+.delivery-toolbar {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 24px 0 12px;
+}
+.delivery-toolbar label {
+  margin: 0;
+  min-width: 160px;
+  color: var(--muted);
+  font-size: var(--type-metadata);
+}
+.delivery-toolbar .delivery-search {
+  flex: 1;
+  max-width: 520px;
+  min-width: 240px;
+}
+.delivery-toolbar input,
+.delivery-toolbar select {
+  min-height: 40px;
+}
+.deployment-table {
+  width: 100%;
+  min-width: 920px;
+}
+.deployment-table th,
+.deployment-table td {
+  padding: 12px 16px !important;
+}
+.deployment-table th {
+  background: var(--hover);
+  font-weight: 500;
+}
+.deployment-table td small {
+  display: block;
+  margin-top: 4px;
+}
+.deployment-table th:first-child {
+  width: 30%;
+}
+.deployment-table tbody tr:hover {
+  background: var(--hover);
+}
+.deployment-table .row-options summary {
+  min-width: 36px;
+  text-align: center;
+  font-size: var(--type-body);
+}
+.assignment-state {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+.assignment-state.assigned:before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: var(--green);
+  border-radius: 50%;
+}
+.inventory-missing {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.flow-stepper {
+  display: flex;
+  gap: 24px;
+  padding: 0 0 16px;
+  list-style: none;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--type-supporting);
+}
+.flow-stepper .current {
+  color: var(--ink);
+  font-weight: 600;
+}
+.purpose-options {
+  border: 0;
+  padding: 0;
+  margin: 20px 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.purpose-options legend {
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.purpose-options label {
+  display: flex;
+  align-items: start;
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 12px;
+  margin: 0;
+  cursor: pointer;
+}
+.purpose-options label:has(input:checked) {
+  border-color: var(--green);
+  background: var(--hover);
+}
+.purpose-options input {
+  width: auto;
+  flex: none;
+  margin: 4px 0 0;
+}
+.purpose-options strong {
+  font-size: var(--type-supporting);
+}
+.purpose-options small {
+  font-size: var(--type-metadata);
+  line-height: 1.4;
+}
+.guided-deployment .group-picker {
+  margin: 8px 0 16px;
+}
+.guided-deployment details {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  margin: 16px 0;
+}
+.guided-deployment details summary {
+  color: var(--ink);
+  font-size: var(--type-supporting);
+}
+.guided-deployment .dialog-footer,
+.direct-assignment .dialog-footer {
+  position: sticky;
+  bottom: -1px;
+  background: var(--surface);
+  padding: 16px 0 0;
+  z-index: 2;
+}
+.flow-facts {
+  margin: 0;
+}
+.flow-facts > div {
+  display: grid;
+  grid-template-columns: 135px 1fr;
+  gap: 20px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.flow-facts dt {
+  color: var(--muted);
+}
+.flow-facts dd {
+  margin: 0;
+  line-height: 1.6;
+}
+.flow-app-identity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+.flow-app-identity > :first-child {
+  display: flex;
+}
+.flow-app-identity > div {
+  min-width: 0;
+}
+.flow-app-identity strong {
+  display: block;
+  font-size: var(--type-section);
+  overflow-wrap: anywhere;
+}
+.flow-intent {
+  align-self: center;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius);
+  background: var(--hover);
+  color: var(--ink);
+  font-size: var(--type-supporting);
+  font-weight: var(--weight-semibold);
+}
+.flow-progress {
+  --flow-marker-size: var(--space-8);
+  --flow-marker-center: calc(var(--flow-marker-size) / 2);
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  margin: 0 0 var(--space-5);
+  padding: 0;
+  list-style: none;
+}
+.flow-progress li {
+  position: relative;
+  min-width: 0;
+  padding-inline-end: var(--space-2);
+}
+.flow-progress li:not(:last-child, :has(+ [hidden]))::before {
+  position: absolute;
+  inset-block-start: calc(var(--flow-marker-center) - 1px);
+  inset-inline: var(--flow-marker-center) calc(-1 * var(--flow-marker-center));
+  height: 2px;
+  background: var(--control-line);
+  content: '';
+}
+.flow-progress li[data-status='done']::before {
+  background: var(--success);
+}
+.flow-marker {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--flow-marker-size);
+  height: var(--flow-marker-size);
+  flex: none;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--control-line);
+  font-weight: var(--weight-semibold);
+  line-height: 1;
+}
+.flow-progress [data-status='done'] .flow-marker {
+  color: var(--success);
+}
+.flow-progress [data-status='queued'] .flow-marker {
+  border-style: dashed;
+  color: var(--info);
+}
+.flow-progress :is([data-status='running'], [data-status='finishing']) .flow-marker {
+  border-inline-end-color: transparent;
+  color: var(--info);
+}
+.flow-progress [data-status='attention'] .flow-marker {
+  color: var(--orange);
+}
+.flow-progress [data-status='stopped'] .flow-marker {
+  color: var(--muted);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .flow-progress [data-status='running'] .flow-marker {
+    animation: flow-marker-spin 1s linear infinite;
+  }
+}
+@keyframes flow-marker-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.flow-step-info {
+  margin-block-start: var(--space-2);
+  overflow-wrap: anywhere;
+}
+.flow-step-status,
+.flow-background-note {
+  display: block;
+  color: var(--muted);
+  font-size: var(--type-supporting);
+  line-height: var(--leading-body);
+  font-variant-numeric: tabular-nums;
+}
+.flow-outcome {
+  padding: var(--space-3) var(--space-4);
+  border-inline-start: 3px solid var(--info);
+  border-radius: var(--radius);
+  background: var(--raised);
+  overflow-wrap: anywhere;
+}
+.flow-outcome p,
+.flow-background-note {
+  margin: var(--space-1) 0 0;
+}
+.flow-outcome-attention {
+  border-inline-start-color: var(--orange);
+}
+.flow-outcome-stopped {
+  border-inline-start-color: var(--muted);
+}
+.flow-outcome-success {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  border-inline-start-color: var(--success);
+}
+.flow-outcome-success span {
+  color: var(--success);
+}
+.flow-background-note {
+  margin-block-start: var(--space-3);
+}
+/* One block shows a running job in the deployment dialog and in the job dialog. */
+.job-progress {
+  display: grid;
+  gap: var(--space-2);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.job-progress p,
+.job-progress-steps {
+  margin: 0;
+}
+.job-progress progress {
+  width: 100%;
+  height: var(--space-2);
+  accent-color: var(--info);
+  /* The bar takes the place of one line of steps, so the text around it stays where it is. */
+  margin-block: calc((var(--type-supporting) * var(--leading-body) - var(--space-2)) / 2);
+}
+.job-progress-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+.job-progress-steps,
+.job-progress-time {
+  color: var(--muted);
+  font-size: var(--type-supporting);
+  line-height: var(--leading-body);
+}
+.job-progress-steps [aria-current] {
+  color: var(--ink);
+  font-weight: var(--weight-semibold);
+}
+.job-progress-steps [aria-hidden] {
+  margin-inline-end: var(--space-1);
+  color: var(--success);
+}
+#job-progress {
+  margin-block: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-inline-start: 3px solid var(--info);
+  border-radius: var(--radius);
+  background: var(--raised);
+}
+#flow-progress-dialog details {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+#flow-progress-dialog #flow-progress-details {
+  margin-block-start: var(--space-4);
+}
+#flow-progress-details > div > div {
+  margin-block-start: var(--space-3);
+}
+#flow-progress-details p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-3);
+  margin: 0;
+  font-size: var(--type-supporting);
+  overflow-wrap: anywhere;
+}
+.flow-earlier-jobs > summary {
+  display: list-item;
+  width: fit-content;
+  min-height: 28px;
+  align-content: center;
+}
+@media (max-width: 600px) {
+  .flow-progress {
+    grid-auto-flow: row;
+    grid-auto-rows: minmax(var(--flow-marker-size), auto);
+  }
+  .flow-progress li {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: 0 0 var(--space-3);
+  }
+  .flow-progress li:not(:last-child, :has(+ [hidden]))::before {
+    inset-block: var(--flow-marker-center) calc(-1 * var(--flow-marker-center));
+    inset-inline: calc(var(--flow-marker-center) - 1px) auto;
+    width: 2px;
+    height: auto;
+  }
+  .flow-step-info {
+    margin-block-start: var(--space-1);
+  }
+}
+.deployment-flow-list {
+  margin: 16px 0 24px;
+}
+.deployment-flow-list h3 {
+  font-size: var(--type-body);
+}
+.flow-list-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 12px 0;
+}
+:root:not([data-theme='light']) .flow-list-item {
+  border-block-end-color: var(--control-line);
+}
+.flow-list-item small {
+  display: block;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.flow-list-item > span:last-child {
+  color: var(--muted);
+  white-space: nowrap;
+}
+.job-status-filters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+.job-status-filters button {
+  border-color: var(--line);
+  border-radius: var(--radius);
+  padding: 8px 12px;
+}
+.job-status-filters button[aria-pressed='true'] {
+  background: var(--hover);
+  border-color: var(--green);
+}
+:root:not([data-theme='light']) .job-status-filters button {
+  border-color: var(--control-line);
+}
+:root:not([data-theme='light']) .job-status-filters button[aria-pressed='true'] {
+  border-color: var(--accent-indicator);
+}
+.job-status-filters span {
+  margin-left: 8px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.job-history .job-toolbar {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.job-history .job-toolbar label {
+  min-width: 140px;
+  margin: 0;
+  flex: 1;
+}
+.job-history .job-toolbar label:first-child {
+  flex: 2;
+  min-width: 230px;
+}
+.job-history .table-wrap th {
+  background: var(--hover);
+}
+.job-history td {
+  padding: 12px 16px;
+}
+.job-history td small {
+  display: block;
+  margin-top: 4px;
+}
+.job-history tbody tr:hover {
+  background: var(--hover);
+}
+.job-history .job-outcome {
+  width: 52%;
+  max-width: none;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.job-history .job-outcome .error-text {
+  white-space: pre-wrap;
+}
+.job-cause,
+.job-next {
+  display: block;
+  margin-top: 6px;
+  line-height: 1.5;
+}
+.job-cause {
+  font-weight: 600;
+}
+.job-next {
+  color: var(--muted);
+}
+.activity-row-detail .job-cause,
+.activity-row-detail .job-next {
+  margin-inline-start: 32px;
+}
+.job-diagnostics dd {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.job-history .job-outcome .error-text {
+  font-size: var(--type-metadata);
+  color: var(--muted);
+}
+.assignment-scope-hint {
+  color: var(--muted);
+  font-size: var(--type-metadata);
+  line-height: 1.6;
+  max-width: 65ch;
+}
+.direct-assignment .field-grid {
+  gap: 16px;
+}
+.direct-assignment .delivery-next {
+  font-size: var(--type-supporting);
+  line-height: 1.65;
+}
+dialog:has(.guided-deployment) {
+  height: min(900px, 94vh);
+  max-height: 94vh;
+  overflow: hidden;
+  padding: 24px 32px;
+}
+#modal-body:has(> .guided-deployment),
+.guided-deployment {
+  height: 100%;
+  min-height: 0;
+}
+.guided-deployment {
+  display: flex;
+  flex-direction: column;
+}
+.guided-deployment > h2 {
+  margin: 8px 0;
+}
+.guided-deployment > p {
+  margin: 6px 0 12px;
+}
+#guided-form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+}
+#flow-choices,
+#flow-review {
+  overflow: auto;
+  min-height: 0;
+  flex: 1;
+  padding-right: 8px;
+}
+.guided-deployment .dialog-footer {
+  position: static;
+  flex-shrink: 0;
+  margin-top: 12px;
+  padding-top: 12px;
+}
+.guided-deployment .purpose-options {
+  margin-top: 8px;
+}
+#flow-error {
+  flex-shrink: 0;
+  max-height: 90px;
+  overflow: auto;
+}
+.deployment-actions {
+  flex-wrap: nowrap;
+}
+.deployment-table th:last-child {
+  width: 220px;
+}
+.deployment-table .row-options summary {
+  list-style: none;
+}
+.deployment-table .row-options summary::-webkit-details-marker {
+  display: none;
+}
+.job-toolbar input,
+.job-toolbar select {
+  width: 100%;
+  max-width: 100%;
+}
+.job-history,
+#job-results,
+.job-history .table-wrap {
+  min-width: 0;
+  max-width: 100%;
+}
+/* Jobs stays available when its history tab is open. */
+.job-history .table-wrap,
+.library-surface .table-wrap {
+  overflow-x: auto;
+  position: relative;
+}
+.flow-list-scroll {
+  max-height: 280px;
+  overflow: auto;
+}
+.deployment-flow-list > summary {
+  font-size: var(--type-body);
+  color: var(--ink);
+  padding: 8px 0;
+}
+@media (max-width: 600px) {
+  .purpose-options {
+    grid-template-columns: 1fr;
+  }
+  .flow-facts > div {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .delivery-toolbar {
+    align-items: stretch;
+  }
+  .delivery-toolbar label,
+  .delivery-toolbar .delivery-search {
+    min-width: 0;
+    width: 100%;
+    max-width: none;
+    flex-basis: 100%;
+  }
+  .flow-list-item {
+    align-items: start;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .guided-deployment .dialog-footer {
+    flex-wrap: wrap;
+  }
+  .flow-stepper {
+    gap: 12px;
+    font-size: var(--type-metadata);
+  }
+}
+/* Keep the reviewed assignment effect visible while the optional controls scroll. */
+dialog:has(.direct-assignment) {
+  height: min(840px, 94vh);
+  max-height: 94vh;
+  overflow: hidden;
+  padding: 24px 32px;
+}
+#modal-body:has(> .direct-assignment),
+.direct-assignment {
+  height: 100%;
+  min-height: 0;
+}
+.direct-assignment {
+  display: flex;
+  flex-direction: column;
+}
+.direct-assignment > h2 {
+  margin: 8px 0;
+}
+.direct-assignment > p {
+  margin: 6px 0 12px;
+}
+#direct-form {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+#direct-choices {
+  overflow: auto;
+  min-height: 0;
+  flex: 1;
+  padding-right: 8px;
+}
+.inheritance-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+.inheritance-panel > h2 {
+  margin: 8px 0;
+}
+.inheritance-panel > p {
+  margin: 8px 0 16px;
+}
+dialog:has(.inheritance-panel) {
+  height: min(820px, 94vh);
+  max-height: 94vh;
+  overflow: hidden;
+  padding: 24px 32px;
+}
+#modal-body:has(> .inheritance-panel) {
+  height: 100%;
+  min-height: 0;
+}
+#inheritance-form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+}
+.inheritance-options {
+  overflow: auto;
+  min-height: 0;
+  flex: 1;
+  padding-right: 8px;
+}
+.inheritance-panel .dialog-footer {
+  position: static;
+  flex-shrink: 0;
+  margin-top: 12px;
+  padding-top: 12px;
+}
+#direct-effect {
+  flex-shrink: 0;
+  margin: 12px 0 0;
+  padding: 12px;
+  font-size: var(--type-supporting);
+}
+#direct-error {
+  flex-shrink: 0;
+  max-height: 70px;
+  overflow: auto;
+}
+.direct-assignment .dialog-footer {
+  position: static;
+  flex-shrink: 0;
+  margin-top: 12px;
+  padding-top: 12px;
+}
+
+/* The dialog itself scrolls. Results open in batches in the same document. */
+.group-picker[data-picker] .picker-options {
+  max-height: none;
+  overflow: visible;
+}
+.group-picker[data-picker] .picker-options small {
+  color: var(--muted);
+}
+form:not(.show-group-ids) .group-picker[data-picker] .picker-options small:not(.picker-duplicate) {
+  display: none;
+}
+form .group-picker[data-picker] .picker-options small.picker-duplicate {
+  display: block;
+}
+.group-picker[data-picker] :is(.picker-selected, .picker-options) [hidden],
+.group-picker[data-picker] > [hidden] {
+  display: none;
+}
+.picker-selected {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block: var(--space-2);
+}
+.picker-selected button {
+  min-height: 28px;
+  border-radius: 999px;
+  background: var(--hover);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}

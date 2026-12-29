@@ -1,0 +1,80 @@
+{
+  "apiVersion": "packagefactory.io/v1",
+  "kind": "DeploymentProfile",
+  "metadata": {
+    "name": "Legacy-fixture"
+  },
+  "spec": {
+    "recipe": {
+      "runningApp": {
+        "enabled": false,
+        "processes": [],
+        "language": "auto",
+        "install": {
+          "behavior": "proceed",
+          "noUserBehavior": "skip",
+          "deferTimes": 3,
+          "deferDeadline": "",
+          "timeoutSeconds": 600,
+          "timeoutAction": "retry",
+          "blockRelaunch": false,
+          "message": ""
+        },
+        "update": {
+          "behavior": "proceed",
+          "noUserBehavior": "skip",
+          "deferTimes": 3,
+          "deferDeadline": "",
+          "timeoutSeconds": 600,
+          "timeoutAction": "retry",
+          "blockRelaunch": false,
+          "message": ""
+        },
+        "uninstall": {
+          "behavior": "proceed",
+          "noUserBehavior": "skip",
+          "deferTimes": 3,
+          "deferDeadline": "",
+          "timeoutSeconds": 600,
+          "timeoutAction": "retry",
+          "blockRelaunch": false,
+          "message": ""
+        }
+      },
+      "companyPortal": {
+        "description": "KEYBOARD=us and keyword help",
+        "informationUrl": "https://h/help?keyword=install",
+        "privacyUrl": "",
+        "developer": "",
+        "owner": "",
+        "featured": false
+      },
+      "updaterControl": "preserve",
+      "suppressDesktopShortcut": false,
+      "desktopShortcutTargets": [],
+      "detectionMode": "automatic",
+      "name": "Legacy fixture",
+      "publisher": "Fixture",
+      "evergreenName": "Fixture",
+      "source": "evergreen",
+      "architecture": "x64",
+      "filters": {},
+      "allowedHosts": [
+        "h"
+      ],
+      "iconSource": "installer",
+      "uninstallFile": "",
+      "detectionPath": "",
+      "detectionFile": "",
+      "signerPattern": "CN=Fixture,O=Fixture",
+      "requireSignature": true,
+      "msixDependencies": [
+        {
+          "uri": "https://h/library.msix?keyword=install",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ]
+    },
+    "references": {}
+  }
+}

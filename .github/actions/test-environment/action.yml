@@ -1,0 +1,47 @@
+name: Prepare the Windows test environment
+description: Node.js, temporary storage, locked dependencies and the packaging runtime.
+
+runs:
+  using: composite
+  steps:
+    # The tests keep the storage minimum of the application free, so they use the larger volume.
+    - name: Choose the volume for temporary files
+      shell: pwsh
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $drive = Get-PSDrive -PSProvider FileSystem | Where-Object { $_.Free } | Sort-Object Free -Descending | Select-Object -First 1
+        "$($drive.Name): has $([math]::Round($drive.Free / 1GB)) GiB free."
+        if (!$drive -or $drive.Free -lt 20GB) { throw 'The tests need a volume with 20 GiB of free space.' }
+        $temporary = Join-Path $drive.Root 'flytimp-temp'
+        New-Item -ItemType Directory -Path $temporary | Out-Null
+        "TEMP=$temporary" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+        "TMP=$temporary" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+    - name: Set up the packaged Node.js version
+      uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+      with:
+        node-version: '24.14.0'
+        cache: npm
+        cache-dependency-path: package-lock.json
+
+    - name: Install dependencies
+      shell: pwsh
+      run: npm ci --no-audit --no-fund
+
+    # Restore only pinned downloads. Never restore extracted code or Evergreen definitions.
+    - name: Cache pinned downloads
+      uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+      with:
+        path: |
+          runtime/*.nupkg
+          runtime/PSADT-4.1.8.zip
+          runtime/IntuneWinAppUtil.exe
+        key: runtime-${{ hashFiles('powershell/runtime-lock.json', 'powershell/Initialize-Runtime.ps1', 'powershell/RuntimeIntegrity.ps1', 'powershell/SignerTrust.ps1') }}
+
+    - name: Prepare packaging runtime
+      shell: powershell
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+      run: |
+        $ErrorActionPreference = 'Stop'
+        ./tools/Invoke-WithRetryTimeout.ps1 -ScriptPath ./powershell/Initialize-Runtime.ps1 -ScriptArguments @{ Root = $env:GITHUB_WORKSPACE } -TimeoutSeconds 300 -Attempts 3 -DelaySeconds 5

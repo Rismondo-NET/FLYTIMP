@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FLYTIMP webhook payload v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "eventId",
+    "customerId",
+    "type",
+    "occurredAt",
+    "text",
+    "customerName",
+    "applicationName",
+    "version",
+    "severity",
+    "deviceCount",
+    "failureClass",
+    "errorCode",
+    "consoleUrl",
+    "resourceId",
+    "correlationId"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 2 },
+    "eventId": { "type": "string" },
+    "customerId": { "type": "string" },
+    "type": { "type": "string" },
+    "occurredAt": { "type": "string", "format": "date-time" },
+    "text": { "type": "string" },
+    "customerName": { "type": "string" },
+    "applicationName": { "type": ["string", "null"] },
+    "version": { "type": ["string", "null"] },
+    "severity": { "enum": ["info", "warning", "critical"] },
+    "deviceCount": { "type": ["integer", "null"], "minimum": 0 },
+    "failureClass": { "type": ["string", "null"] },
+    "errorCode": { "type": ["string", "null"] },
+    "consoleUrl": { "type": ["string", "null"], "format": "uri", "pattern": "^https://" },
+    "resourceId": { "type": ["string", "null"] },
+    "correlationId": { "type": ["string", "null"] },
+    "fixId": { "type": "string" },
+    "evidenceLabel": { "const": "intune-reported" },
+    "counts": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } },
+    "credential": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "band", "notAfter"],
+      "properties": {
+        "type": { "type": "string" },
+        "band": { "type": "integer", "minimum": 0 },
+        "notAfter": { "type": "string", "format": "date-time" }
+      }
+    }
+  }
+}

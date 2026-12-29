@@ -1,0 +1,101 @@
+{
+  "evergreen:AdobeAcrobatDC": {
+    "recipe": {
+      "publisher": "Adobe",
+      "signerPattern": "CN=\"Adobe Inc.\", O=\"Adobe Inc.\"",
+      "requireSignature": true
+    },
+    "note": "Adobe publishes these updates as patches (MSP). Each one updates an installed Acrobat or Reader product at the version it names, so install the product itself with its own package, for example the Admin Console package as a custom source. The signer was read from a valid Adobe Acrobat DC patch signature.",
+    "provenance": "https://www.adobe.com/devnet-docs/acrobatetk/tools/ReleaseNotesDC/index.html"
+  },
+  "evergreen:AdobeAcrobatReaderDC": {
+    "recipeVariants": [
+      {
+        "architecture": "x64",
+        "filters": { "Language": "MUI", "Type": "exe" },
+        "recipe": {
+          "installArgs": "/sAll /rs /msi /qn /norestart EULA_ACCEPT=YES",
+          "uninstallFile": "%SystemRoot%\\System32\\msiexec.exe",
+          "uninstallArgs": "/x {AC76BA86-1033-FF00-7760-BC15014EA700} /qn /norestart",
+          "detectionPath": "%ProgramFiles%\\Adobe\\Acrobat DC\\Acrobat",
+          "detectionFile": "Acrobat.exe"
+        }
+      },
+      {
+        "architecture": "x64",
+        "filters": { "Language": "English", "Type": "exe" },
+        "recipe": {
+          "installArgs": "/sAll /rs /msi /qn /norestart EULA_ACCEPT=YES",
+          "uninstallFile": "%SystemRoot%\\System32\\msiexec.exe",
+          "uninstallArgs": "/x {AC76BA86-1033-1033-7760-BC15014EA700} /qn /norestart",
+          "detectionPath": "%ProgramFiles%\\Adobe\\Acrobat DC\\Acrobat",
+          "detectionFile": "Acrobat.exe"
+        }
+      }
+    ],
+    "note": "The x64 English and multilingual Reader recipes use Adobe's silent bootstrapper switches and different MSI product codes for removal. Other variants require their own install, uninstall and detection settings. Validate on pilot devices.",
+    "provenance": "https://www.adobe.com/devnet-docs/acrobatetk/tools/DesktopDeployment/cmdline.html",
+    "productCodeSource": "https://github.com/microsoft/winget-pkgs/blob/master/manifests/a/Adobe/Acrobat/Reader/64-bit/25.001.21288/Adobe.Acrobat.Reader.64-bit.installer.yaml"
+  },
+  "evergreen:NextcloudDesktop": {
+    "recipe": {
+      "publisher": "Nextcloud GmbH",
+      "requireSignature": true,
+      "signerPattern": "CN=\"Nextcloud GmbH\", O=\"Nextcloud GmbH\""
+    },
+    "note": "Official Nextcloud Desktop MSI. Require a valid Authenticode signature from Nextcloud GmbH and verify the source SHA256. The application display name is not its certificate identity.",
+    "provenance": "https://github.com/nextcloud/desktop/blob/master/NEXTCLOUD.cmake"
+  },
+  "winget:Nextcloud.NextcloudDesktop": {
+    "recipe": {
+      "publisher": "Nextcloud GmbH",
+      "requireSignature": true,
+      "signerPattern": "CN=\"Nextcloud GmbH\", O=\"Nextcloud GmbH\""
+    },
+    "note": "Official Nextcloud Desktop MSI. Require a valid Authenticode signature from Nextcloud GmbH and verify the source SHA256. The application display name is not its certificate identity.",
+    "provenance": "https://github.com/nextcloud/desktop/blob/master/NEXTCLOUD.cmake"
+  },
+  "evergreen:PuTTY": {
+    "iconUrl": "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/main/png/putty.png"
+  },
+  "winget:PuTTY.PuTTY": {
+    "iconUrl": "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/main/png/putty.png"
+  },
+  "winget:Microsoft.DotNet.CodeContracts": {
+    "iconUrl": "https://raw.githubusercontent.com/microsoft/CodeContracts/master/Documentation/User%20Documentation/codecontracts_SM.png"
+  },
+  "evergreen:7zip": {
+    "recipe": { "publisher": "Igor Pavlov", "requireSignature": false, "signerPattern": "*" },
+    "note": "7-Zip installers are unsigned. A source-provided SHA256 is required and verified before packaging."
+  },
+  "evergreen:Greenshot": {
+    "recipe": {
+      "requireSignature": true,
+      "signerPattern": "CN=\"Thomas Braun\", O=\"Thomas Braun\"",
+      "installArgs": "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- /ALLUSERS /NORUN",
+      "uninstallRegistryKey": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Greenshot_is1",
+      "uninstallArgs": "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART",
+      "detectionRegistryKey": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Greenshot_is1",
+      "detectionPath": "",
+      "detectionFile": ""
+    },
+    "note": "Machine-wide Inno Setup recipe. Greenshot is signed by Thomas Braun. Uses its registered install location and DisplayVersion. The x86 installer uses native 64-bit install mode on x64 Windows. Vendor setup includes a thank-you URL action; validate behavior on pilot devices."
+  },
+  "winget:Greenshot.Greenshot": {
+    "recipe": {
+      "requireSignature": true,
+      "signerPattern": "CN=\"Thomas Braun\", O=\"Thomas Braun\"",
+      "installArgs": "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- /ALLUSERS /NORUN",
+      "uninstallRegistryKey": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Greenshot_is1",
+      "uninstallArgs": "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART",
+      "detectionRegistryKey": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Greenshot_is1",
+      "detectionPath": "",
+      "detectionFile": ""
+    },
+    "note": "Machine-wide Inno Setup recipe. Greenshot is signed by Thomas Braun. Uses its registered install location and DisplayVersion. The x86 installer uses native 64-bit install mode on x64 Windows. Vendor setup includes a thank-you URL action; validate behavior on pilot devices."
+  },
+  "evergreen:TrackerSoftwarePDFXChangeEditor": {
+    "pinnedDownloadSource": "TrackerSoftware.PDF-XChangeEditor",
+    "note": "Prefer the version-specific vendor URL from WinGet when version, architecture, installer type and SHA256 agree with Evergreen."
+  }
+}

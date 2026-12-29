@@ -1,0 +1,21 @@
+[
+  {
+    "name": "Nextcloud Desktop",
+    "ids": ["evergreen:NextcloudDesktop", "winget:Nextcloud.NextcloudDesktop"],
+    "msi": {"key": "NO_DESKTOP_SHORTCUT", "value": "1"},
+    "sources": ["https://docs.nextcloud.com/server/stable/admin_manual/desktop/massdeployment.html"]
+  },
+  {
+    "name": "Mozilla Firefox",
+    "ids": ["evergreen:MozillaFirefox", "winget:Mozilla.Firefox", "winget:Mozilla.Firefox.ESR"],
+    "msi": {"key": "DESKTOP_SHORTCUT", "value": "false"},
+    "exe": {"key": "/DesktopShortcut", "value": "false"},
+    "sources": ["https://support.mozilla.org/en-US/kb/deploy-firefox-msi-installers", "https://firefox-source-docs.mozilla.org/browser/installer/windows/installer/FullConfig.html"]
+  },
+  {
+    "name": "Visual Studio Code",
+    "ids": ["evergreen:MicrosoftVisualStudioCode", "winget:Microsoft.VisualStudioCode"],
+    "exe": {"key": "/MERGETASKS", "excludeTask": "desktopicon"},
+    "sources": ["https://github.com/microsoft/vscode/blob/main/build/win32/code.iss", "https://jrsoftware.org/ishelp/topic_setupcmdline.htm"]
+  }
+]

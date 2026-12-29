@@ -1,0 +1,1124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://packagefactory.invalid/schemas/deployment-profile-v1.json",
+  "title": "Portable deployment profile v1",
+  "type": "object",
+  "properties": {
+    "apiVersion": {
+      "const": "packagefactory.io/v1"
+    },
+    "kind": {
+      "const": "DeploymentProfile"
+    },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9._-]{0,99}$"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "spec": {
+      "type": "object",
+      "properties": {
+        "recipe": {
+          "type": "object",
+          "properties": {
+            "githubRepository": {
+              "type": "string",
+              "maxLength": 250
+            },
+            "githubChannel": {
+              "type": "string",
+              "enum": [
+                "stable",
+                "prerelease"
+              ]
+            },
+            "githubTagPattern": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 180
+            },
+            "githubAssetPattern": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 180
+            },
+            "githubInstallerType": {
+              "type": "string",
+              "enum": [
+                "msi",
+                "exe"
+              ]
+            },
+            "installContext": {
+              "type": "string",
+              "enum": [
+                "system",
+                "user"
+              ]
+            },
+            "updateResilience": {
+              "type": "string",
+              "enum": [
+                "off"
+              ]
+            },
+            "runningApp": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "default": false
+                },
+                "processes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100,
+                        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+                      },
+                      "description": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "default": ""
+                      }
+                    },
+                    "required": [
+                      "name"
+                    ],
+                    "additionalProperties": true
+                  },
+                  "maxItems": 50,
+                  "default": []
+                },
+                "language": {
+                  "type": "string",
+                  "enum": [
+                    "auto",
+                    "ar",
+                    "bg",
+                    "cs",
+                    "da",
+                    "de",
+                    "en",
+                    "el",
+                    "es",
+                    "fi",
+                    "fr",
+                    "he",
+                    "hu",
+                    "it",
+                    "ja",
+                    "ko",
+                    "lv",
+                    "nl",
+                    "nb",
+                    "pl",
+                    "pt",
+                    "pt-BR",
+                    "ru",
+                    "sk",
+                    "sv",
+                    "tr",
+                    "zh-CN",
+                    "zh-HK"
+                  ],
+                  "default": "auto"
+                },
+                "discoverFromInstallLocation": {
+                  "type": "boolean"
+                },
+                "closeAfterDeferrals": {
+                  "type": "boolean"
+                },
+                "deferIntervalHours": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 168
+                },
+                "silentDays": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "install": {
+                  "type": "object",
+                  "properties": {
+                    "behavior": {
+                      "type": "string",
+                      "enum": [
+                        "proceed",
+                        "skip",
+                        "close",
+                        "prompt"
+                      ],
+                      "default": "proceed"
+                    },
+                    "noUserBehavior": {
+                      "type": "string",
+                      "enum": [
+                        "proceed",
+                        "skip",
+                        "close"
+                      ],
+                      "default": "skip"
+                    },
+                    "deferTimes": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100,
+                      "default": 3
+                    },
+                    "deferDeadline": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "const": ""
+                        }
+                      ],
+                      "default": ""
+                    },
+                    "timeoutSeconds": {
+                      "type": "integer",
+                      "minimum": 30,
+                      "maximum": 3300,
+                      "default": 600
+                    },
+                    "timeoutAction": {
+                      "type": "string",
+                      "enum": [
+                        "retry",
+                        "close"
+                      ],
+                      "default": "retry"
+                    },
+                    "blockRelaunch": {
+                      "type": "boolean",
+                      "default": false
+                    },
+                    "message": {
+                      "type": "string",
+                      "maxLength": 1000,
+                      "default": ""
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": true,
+                  "default": {}
+                },
+                "update": {
+                  "type": "object",
+                  "properties": {
+                    "behavior": {
+                      "type": "string",
+                      "enum": [
+                        "proceed",
+                        "skip",
+                        "close",
+                        "prompt"
+                      ],
+                      "default": "proceed"
+                    },
+                    "noUserBehavior": {
+                      "type": "string",
+                      "enum": [
+                        "proceed",
+                        "skip",
+                        "close"
+                      ],
+                      "default": "skip"
+                    },
+                    "deferTimes": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100,
+                      "default": 3
+                    },
+                    "deferDeadline": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "const": ""
+                        }
+                      ],
+                      "default": ""
+                    },
+                    "timeoutSeconds": {
+                      "type": "integer",
+                      "minimum": 30,
+                      "maximum": 3300,
+                      "default": 600
+                    },
+                    "timeoutAction": {
+                      "type": "string",
+                      "enum": [
+                        "retry",
+                        "close"
+                      ],
+                      "default": "retry"
+                    },
+                    "blockRelaunch": {
+                      "type": "boolean",
+                      "default": false
+                    },
+                    "message": {
+                      "type": "string",
+                      "maxLength": 1000,
+                      "default": ""
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": true,
+                  "default": {}
+                },
+                "uninstall": {
+                  "type": "object",
+                  "properties": {
+                    "behavior": {
+                      "type": "string",
+                      "enum": [
+                        "proceed",
+                        "skip",
+                        "close",
+                        "prompt"
+                      ],
+                      "default": "proceed"
+                    },
+                    "noUserBehavior": {
+                      "type": "string",
+                      "enum": [
+                        "proceed",
+                        "skip",
+                        "close"
+                      ],
+                      "default": "skip"
+                    },
+                    "deferTimes": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100,
+                      "default": 3
+                    },
+                    "deferDeadline": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "const": ""
+                        }
+                      ],
+                      "default": ""
+                    },
+                    "timeoutSeconds": {
+                      "type": "integer",
+                      "minimum": 30,
+                      "maximum": 3300,
+                      "default": 600
+                    },
+                    "timeoutAction": {
+                      "type": "string",
+                      "enum": [
+                        "retry",
+                        "close"
+                      ],
+                      "default": "retry"
+                    },
+                    "blockRelaunch": {
+                      "type": "boolean",
+                      "default": false
+                    },
+                    "message": {
+                      "type": "string",
+                      "maxLength": 1000,
+                      "default": ""
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": true,
+                  "default": {}
+                }
+              },
+              "required": [],
+              "additionalProperties": true,
+              "default": {}
+            },
+            "runningAppDefault": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "off"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "installerPolicy": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "restartBehavior": {
+                      "type": "string",
+                      "enum": [
+                        "basedOnReturnCode",
+                        "allow",
+                        "suppress",
+                        "force"
+                      ],
+                      "default": "basedOnReturnCode"
+                    },
+                    "allowAvailableUninstall": {
+                      "type": "boolean",
+                      "default": false
+                    },
+                    "returnCodes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "returnCode": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "success",
+                              "failed",
+                              "softReboot",
+                              "hardReboot",
+                              "retry"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "returnCode",
+                          "type"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "minItems": 1,
+                      "maxItems": 100,
+                      "default": [
+                        {
+                          "returnCode": 0,
+                          "type": "success"
+                        },
+                        {
+                          "returnCode": 1707,
+                          "type": "success"
+                        },
+                        {
+                          "returnCode": 3010,
+                          "type": "softReboot"
+                        },
+                        {
+                          "returnCode": 1641,
+                          "type": "hardReboot"
+                        },
+                        {
+                          "returnCode": 1618,
+                          "type": "retry"
+                        }
+                      ]
+                    },
+                    "maxRunTimeMinutes": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 1440
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "requirements": {
+              "type": "object",
+              "properties": {
+                "minimumFreeDiskSpaceMB": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10485760,
+                  "default": 0
+                },
+                "minimumMemoryMB": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 4194304,
+                  "default": 0
+                },
+                "minimumProcessors": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1024,
+                  "default": 0
+                },
+                "minimumCpuSpeedMHz": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100000,
+                  "default": 0
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            },
+            "updaterControl": {
+              "type": "string",
+              "enum": [
+                "preserve",
+                "disable",
+                "enable"
+              ],
+              "default": "preserve"
+            },
+            "updaterPolicyId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[a-z0-9-]{1,60}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "updaterActions": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "const": "registry"
+                          },
+                          "key": {
+                            "type": "string",
+                            "maxLength": 260,
+                            "pattern": "^HKLM\\\\SOFTWARE\\\\(?:WOW6432Node\\\\)?Policies\\\\[^\\r\\n\"'`$]+[^\\\\\\r\\n\"'`$]$"
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 255,
+                            "pattern": "^[^\\\\\\r\\n\"'`$]+$"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "DWord",
+                              "String"
+                            ]
+                          },
+                          "value": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 4294967295
+                              },
+                              {
+                                "type": "string",
+                                "maxLength": 1024,
+                                "pattern": "^[^\\r\\n'`$]*$"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "key",
+                          "name",
+                          "kind",
+                          "value"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "const": "installArgument"
+                          },
+                          "value": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 500,
+                            "pattern": "^[^\\r\\n'`$]+$"
+                          },
+                          "installerTypes": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "msi",
+                                "exe"
+                              ]
+                            },
+                            "minItems": 1,
+                            "maxItems": 2
+                          },
+                          "property": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z_][A-Za-z0-9_.]{0,71}$"
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "value"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "maxItems": 20
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "profileName": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "profileSettings": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "companyName": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 100
+                    },
+                    "logPath": {
+                      "type": "string",
+                      "minLength": 3,
+                      "maxLength": 240,
+                      "pattern": "^(?:[A-Za-z]:\\\\|\\$env(?:ProgramData|WinDir|Temp)\\\\)[^\\r\\n'`$]*$"
+                    },
+                    "msiLogPath": {
+                      "type": "string",
+                      "minLength": 3,
+                      "maxLength": 240,
+                      "pattern": "^(?:[A-Za-z]:\\\\|\\$env(?:ProgramData|WinDir|Temp)\\\\)[^\\r\\n'`$]*$"
+                    },
+                    "cachePath": {
+                      "type": "string",
+                      "minLength": 3,
+                      "maxLength": 240,
+                      "pattern": "^(?:[A-Za-z]:\\\\|\\$env(?:ProgramData|WinDir|Temp)\\\\)[^\\r\\n'`$]*$"
+                    },
+                    "logMaxHistory": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 100
+                    },
+                    "logMaxSize": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 100
+                    },
+                    "compressLogs": {
+                      "type": "boolean"
+                    },
+                    "deployMode": {
+                      "type": "string",
+                      "enum": [
+                        "Silent",
+                        "Auto",
+                        "Interactive",
+                        "NonInteractive"
+                      ]
+                    },
+                    "uninstallDeployMode": {
+                      "type": "string",
+                      "enum": [
+                        "Silent",
+                        "Auto",
+                        "Interactive",
+                        "NonInteractive"
+                      ]
+                    },
+                    "minimumWindowsRelease": {
+                      "type": "string",
+                      "enum": [
+                        "W10_22H2",
+                        "W11_21H2",
+                        "W11_22H2"
+                      ],
+                      "default": "W11_22H2"
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "suppressDesktopShortcut": {
+              "type": "boolean",
+              "default": false
+            },
+            "desktopShortcutTargets": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 240,
+                "pattern": "^(?:[A-Za-z]:\\\\|%(?:ProgramFiles(?:\\(x86\\))?|ProgramW6432|LocalAppData|AppData|ProgramData)%\\\\)[^\\r\\n<>:\"|?*%]+\\.exe$"
+              },
+              "maxItems": 20,
+              "default": []
+            },
+            "detectionMode": {
+              "type": "string",
+              "enum": [
+                "automatic",
+                "custom"
+              ],
+              "default": "automatic"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "publisher": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "evergreenName": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9.]*$",
+              "maxLength": 100,
+              "default": ""
+            },
+            "source": {
+              "type": "string",
+              "enum": [
+                "evergreen",
+                "winget",
+                "manual",
+                "custom",
+                "github"
+              ],
+              "default": "evergreen"
+            },
+            "wingetId": {
+              "type": "string",
+              "maxLength": 200,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9.+_-]+$"
+            },
+            "architecture": {
+              "type": "string",
+              "enum": [
+                "x64",
+                "x86",
+                "arm64"
+              ]
+            },
+            "installerArchitecture": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "x86",
+                    "x64",
+                    "arm64",
+                    "neutral"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "filters": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string",
+                "maxLength": 100
+              },
+              "default": {}
+            },
+            "allowedHosts": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9.-]+$"
+              },
+              "maxItems": 30
+            },
+            "downloadPolicy": {
+              "type": "string",
+              "enum": [
+                "source-verified",
+                "approved-hosts"
+              ]
+            },
+            "iconSource": {
+              "type": "string",
+              "enum": [
+                "url",
+                "installer"
+              ],
+              "default": "url"
+            },
+            "installArgsMode": {
+              "type": "string",
+              "enum": [
+                "source",
+                "override"
+              ]
+            },
+            "upgradeBehaviorOverride": {
+              "type": "string",
+              "enum": [
+                "uninstallPrevious"
+              ]
+            },
+            "failedUpdateDays": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 365
+            },
+            "uninstallFile": {
+              "type": "string",
+              "maxLength": 240,
+              "default": ""
+            },
+            "uninstallMode": {
+              "type": "string",
+              "enum": [
+                "automatic",
+                "installer",
+                "executable",
+                "registry"
+              ]
+            },
+            "installMode": {
+              "type": "string",
+              "enum": [
+                "automatic",
+                "custom"
+              ]
+            },
+            "detectionPath": {
+              "type": "string",
+              "maxLength": 240,
+              "default": ""
+            },
+            "detectionFile": {
+              "type": "string",
+              "maxLength": 120,
+              "default": ""
+            },
+            "detectionRegistryKey": {
+              "type": "string",
+              "maxLength": 300,
+              "pattern": "^SOFTWARE\\\\(?:WOW6432Node\\\\)?Microsoft\\\\Windows\\\\CurrentVersion\\\\Uninstall\\\\[^\\\\\\r\\n]+$"
+            },
+            "uninstallRegistryKey": {
+              "type": "string",
+              "maxLength": 300,
+              "pattern": "^SOFTWARE\\\\(?:WOW6432Node\\\\)?Microsoft\\\\Windows\\\\CurrentVersion\\\\Uninstall\\\\[^\\\\\\r\\n]+$"
+            },
+            "signerPattern": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "signerIssuer": {
+              "type": "string",
+              "maxLength": 2000
+            },
+            "requireSignature": {
+              "type": "boolean",
+              "default": true
+            },
+            "manualVersion": {
+              "type": "string",
+              "pattern": "^\\d+(\\.\\d+){1,3}$"
+            },
+            "manualSha256": {
+              "type": "string",
+              "pattern": "^[a-fA-F0-9]{64}$"
+            },
+            "manualType": {
+              "type": "string",
+              "enum": [
+                "msi",
+                "exe",
+                "zip",
+                "msix",
+                "appx",
+                "msp"
+              ]
+            },
+            "patch": {
+              "type": "boolean"
+            },
+            "archiveInstaller": {
+              "type": "string",
+              "maxLength": 240,
+              "pattern": "^(?![\\\\/])(?!.*\\.\\.)[^:\\r\\n]*\\.(msi|exe)$"
+            },
+            "iconUrl": {
+              "type": "string",
+              "maxLength": 2048,
+              "default": ""
+            },
+            "manualUrl": {
+              "type": "string",
+              "format": "uri"
+            },
+            "installArgs": {
+              "type": "string",
+              "maxLength": 2000,
+              "default": ""
+            },
+            "uninstallArgs": {
+              "type": "string",
+              "maxLength": 2000,
+              "default": ""
+            },
+            "desktopShortcutMSIArgs": {
+              "type": "string",
+              "maxLength": 2000,
+              "default": ""
+            },
+            "desktopShortcutEXEArgs": {
+              "type": "string",
+              "maxLength": 2000,
+              "default": ""
+            },
+            "detectionScript": {
+              "type": "string",
+              "maxLength": 50000,
+              "default": ""
+            },
+            "requirementScript": {
+              "type": "string",
+              "maxLength": 50000,
+              "default": ""
+            },
+            "preInstallScript": {
+              "type": "string",
+              "maxLength": 50000,
+              "default": ""
+            },
+            "postInstallScript": {
+              "type": "string",
+              "maxLength": 50000,
+              "default": ""
+            },
+            "preUninstallScript": {
+              "type": "string",
+              "maxLength": 50000,
+              "default": ""
+            },
+            "postUninstallScript": {
+              "type": "string",
+              "maxLength": 50000,
+              "default": ""
+            },
+            "preRepairScript": {
+              "type": "string",
+              "maxLength": 50000,
+              "default": ""
+            },
+            "postRepairScript": {
+              "type": "string",
+              "maxLength": 50000,
+              "default": ""
+            },
+            "installScript": {
+              "type": "string",
+              "maxLength": 50000,
+              "default": ""
+            },
+            "uninstallScript": {
+              "type": "string",
+              "maxLength": 50000,
+              "default": ""
+            },
+            "repairScript": {
+              "type": "string",
+              "maxLength": 50000,
+              "default": ""
+            },
+            "companyPortal": {
+              "type": "object",
+              "properties": {
+                "description": {
+                  "type": "string",
+                  "maxLength": 10000,
+                  "default": ""
+                },
+                "informationUrl": {
+                  "type": "string",
+                  "maxLength": 2048,
+                  "default": ""
+                },
+                "privacyUrl": {
+                  "type": "string",
+                  "maxLength": 2048,
+                  "default": ""
+                },
+                "developer": {
+                  "type": "string",
+                  "maxLength": 200,
+                  "default": ""
+                },
+                "owner": {
+                  "type": "string",
+                  "maxLength": 200,
+                  "default": ""
+                },
+                "featured": {
+                  "type": "boolean",
+                  "default": false
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            },
+            "msixDependencies": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "uri": {
+                        "type": "string",
+                        "format": "uri",
+                        "maxLength": 2048,
+                        "pattern": "^https:\\/\\/"
+                      },
+                      "sha256": {
+                        "type": "string",
+                        "pattern": "^[a-f\\d]{64}$"
+                      }
+                    },
+                    "required": [
+                      "uri",
+                      "sha256"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "path": {
+                        "type": "string",
+                        "maxLength": 220,
+                        "pattern": "^(?![\\\\/])(?!.*\\.\\.)[^:\\r\\n]*\\.(msix|appx)$"
+                      },
+                      "sha256": {
+                        "type": "string",
+                        "pattern": "^[a-f\\d]{64}$"
+                      }
+                    },
+                    "required": [
+                      "path",
+                      "sha256"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "maxItems": 20
+            }
+          },
+          "required": [
+            "name",
+            "publisher",
+            "architecture",
+            "allowedHosts",
+            "signerPattern"
+          ],
+          "additionalProperties": false
+        },
+        "references": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][a-zA-Z0-9._-]{0,99}$"
+          },
+          "propertyNames": {
+            "enum": [
+              "githubConnectionId",
+              "customSourceId",
+              "customSourceVersionId",
+              "iconBase64",
+              "iconUrl",
+              "manualUrl",
+              "installArgs",
+              "uninstallArgs",
+              "desktopShortcutMSIArgs",
+              "desktopShortcutEXEArgs",
+              "detectionScript",
+              "requirementScript",
+              "preInstallScript",
+              "postInstallScript",
+              "preUninstallScript",
+              "postUninstallScript",
+              "preRepairScript",
+              "postRepairScript",
+              "installScript",
+              "uninstallScript",
+              "repairScript",
+              "companyPortal",
+              "msixDependencies"
+            ]
+          },
+          "default": {}
+        }
+      },
+      "required": [
+        "recipe"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "apiVersion",
+    "kind",
+    "metadata",
+    "spec"
+  ],
+  "additionalProperties": false
+}

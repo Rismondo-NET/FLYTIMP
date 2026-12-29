@@ -1,0 +1,78 @@
+[
+  {
+    "id": "mozilla-firefox",
+    "name": "Mozilla Firefox",
+    "match": {"evergreen": ["MozillaFirefox"], "winget": ["Mozilla.Firefox", "Mozilla.Firefox.ESR"], "wingetPrefixes": ["Mozilla.Firefox."]},
+    "minimumVersion": "60.0",
+    "scope": "Mozilla's DisableAppUpdate machine policy. It applies to every Firefox installation on the device.",
+    "reference": "https://firefox-admin-docs.mozilla.org/reference/policies/disableappupdate/",
+    "disable": [{"type": "registry", "key": "HKLM\\SOFTWARE\\Policies\\Mozilla\\Firefox", "name": "DisableAppUpdate", "kind": "DWord", "value": 1}],
+    "enable": [{"type": "registry", "key": "HKLM\\SOFTWARE\\Policies\\Mozilla\\Firefox", "name": "DisableAppUpdate", "kind": "DWord", "value": 0}]
+  },
+  {
+    "id": "mozilla-thunderbird",
+    "name": "Mozilla Thunderbird",
+    "match": {"evergreen": ["MozillaThunderbird"], "winget": ["Mozilla.Thunderbird", "Mozilla.Thunderbird.ESR"], "wingetPrefixes": ["Mozilla.Thunderbird."]},
+    "minimumVersion": "68.0",
+    "scope": "Thunderbird's DisableAppUpdate machine policy. It applies to every Thunderbird installation on the device.",
+    "reference": "https://thunderbird.github.io/policy-templates/templates/central/",
+    "disable": [{"type": "registry", "key": "HKLM\\SOFTWARE\\Policies\\Mozilla\\Thunderbird", "name": "DisableAppUpdate", "kind": "DWord", "value": 1}],
+    "enable": [{"type": "registry", "key": "HKLM\\SOFTWARE\\Policies\\Mozilla\\Thunderbird", "name": "DisableAppUpdate", "kind": "DWord", "value": 0}]
+  },
+  {
+    "id": "google-chrome",
+    "name": "Google Chrome",
+    "match": {"evergreen": ["GoogleChrome"], "winget": ["Google.Chrome", "Google.Chrome.EXE"]},
+    "scope": "Google Update's update policy override for Google Chrome. Google applies it only on domain-joined or MDM-managed devices, which includes devices enrolled in Intune.",
+    "reference": "https://support.google.com/chrome/a/answer/6350036",
+    "disable": [{"type": "registry", "key": "HKLM\\SOFTWARE\\Policies\\Google\\Update", "name": "Update{8A69D345-D564-463C-AFF1-A69D9E530F96}", "kind": "DWord", "value": 0}],
+    "enable": [{"type": "registry", "key": "HKLM\\SOFTWARE\\Policies\\Google\\Update", "name": "Update{8A69D345-D564-463C-AFF1-A69D9E530F96}", "kind": "DWord", "value": 1}]
+  },
+  {
+    "id": "microsoft-vscode",
+    "name": "Visual Studio Code",
+    "match": {"evergreen": ["MicrosoftVisualStudioCode"], "winget": ["Microsoft.VisualStudioCode"]},
+    "minimumVersion": "1.69",
+    "scope": "Visual Studio Code's UpdateMode policy. Users cannot update Visual Studio Code from the application while it is set.",
+    "reference": "https://code.visualstudio.com/docs/enterprise/updates",
+    "disable": [{"type": "registry", "key": "HKLM\\SOFTWARE\\Policies\\Microsoft\\VSCode", "name": "UpdateMode", "kind": "String", "value": "none"}],
+    "enable": [{"type": "registry", "key": "HKLM\\SOFTWARE\\Policies\\Microsoft\\VSCode", "name": "UpdateMode", "kind": "String", "value": "default"}]
+  },
+  {
+    "id": "adobe-acrobat",
+    "name": "Adobe Acrobat and Acrobat Reader",
+    "match": {"evergreen": ["AdobeAcrobatReaderDC", "AdobeAcrobatDC", "AdobeAcrobatProStdDC"], "winget": ["Adobe.Acrobat.Reader.64-bit", "Adobe.Acrobat.Reader.32-bit", "Adobe.Acrobat.Pro"]},
+    "scope": "Adobe's FeatureLockDown bUpdater lock, which disables and locks the updater. It is set for Acrobat and Acrobat Reader DC in both registry views, so it applies to every Acrobat and Reader DC installation on the device, 32-bit or 64-bit.",
+    "reference": "https://www.adobe.com/devnet-docs/acrobatetk/tools/PrefRef/Windows/Updater-Win.html",
+    "disable": [
+      {"type": "registry", "key": "HKLM\\SOFTWARE\\Policies\\Adobe\\Acrobat Reader\\DC\\FeatureLockDown", "name": "bUpdater", "kind": "DWord", "value": 0},
+      {"type": "registry", "key": "HKLM\\SOFTWARE\\WOW6432Node\\Policies\\Adobe\\Acrobat Reader\\DC\\FeatureLockDown", "name": "bUpdater", "kind": "DWord", "value": 0},
+      {"type": "registry", "key": "HKLM\\SOFTWARE\\Policies\\Adobe\\Adobe Acrobat\\DC\\FeatureLockDown", "name": "bUpdater", "kind": "DWord", "value": 0},
+      {"type": "registry", "key": "HKLM\\SOFTWARE\\WOW6432Node\\Policies\\Adobe\\Adobe Acrobat\\DC\\FeatureLockDown", "name": "bUpdater", "kind": "DWord", "value": 0}
+    ],
+    "enable": [
+      {"type": "registry", "key": "HKLM\\SOFTWARE\\Policies\\Adobe\\Acrobat Reader\\DC\\FeatureLockDown", "name": "bUpdater", "kind": "DWord", "value": 1},
+      {"type": "registry", "key": "HKLM\\SOFTWARE\\WOW6432Node\\Policies\\Adobe\\Acrobat Reader\\DC\\FeatureLockDown", "name": "bUpdater", "kind": "DWord", "value": 1},
+      {"type": "registry", "key": "HKLM\\SOFTWARE\\Policies\\Adobe\\Adobe Acrobat\\DC\\FeatureLockDown", "name": "bUpdater", "kind": "DWord", "value": 1},
+      {"type": "registry", "key": "HKLM\\SOFTWARE\\WOW6432Node\\Policies\\Adobe\\Adobe Acrobat\\DC\\FeatureLockDown", "name": "bUpdater", "kind": "DWord", "value": 1}
+    ]
+  },
+  {
+    "id": "notepad-plus-plus",
+    "name": "Notepad++",
+    "match": {"evergreen": ["NotepadPlusPlus"], "winget": ["Notepad++.Notepad++"]},
+    "scope": "Installs Notepad++ with its /noUpdater option, without the WinGUP updater and the Plugins Admin updating components. It needs the Notepad++ EXE installer.",
+    "reference": "https://npp-user-manual.org/docs/command-prompt/",
+    "disable": [{"type": "installArgument", "value": "/noUpdater", "installerTypes": ["exe"]}],
+    "enable": []
+  },
+  {
+    "id": "zoom",
+    "name": "Zoom Workplace",
+    "match": {"evergreen": ["Zoom"], "winget": ["Zoom.Zoom"]},
+    "scope": "Zoom's AU2_EnableAutoUpdate setting, given to the Zoom MSI installer. It also turns off Zoom's other automatic update settings. It needs the Zoom MSI installer.",
+    "reference": "https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0058493",
+    "disable": [{"type": "installArgument", "value": "zConfig=\"AU2_EnableAutoUpdate=0\"", "installerTypes": ["msi"], "property": "zConfig"}],
+    "enable": []
+  }
+]

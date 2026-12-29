@@ -1,0 +1,770 @@
+Production dependency origin review for FLYTIMP 0.60.5
+
+The repository contains application sources, catalogue data, fonts, icons, test fixtures and notices.
+It does not contain node_modules. The release adds the production packages listed below.
+These are source line numbers before staging. The scan included the subsequently excluded ICC
+profile and retired email comments. Other unused bundles were already excluded.
+
+The PDFKit profile sRGB2014 says "Copyright International Color Consortium, 2015".
+Only PDF/A uses it. FLYTIMP makes ordinary PDFs. Staging omits the profile and makes PDF/A
+requests fail explicitly. The initial PDFKit font is Helvetica. Reports embed Liberation Sans.
+
+Grouped upstream decisions
+HarfBuzz shaping in fontkit and ICU in unicode-trie have no pinned upstream revision.
+Their respective notices come from HarfBuzz 2.0.0 and ICU release 62-1. Lodash code cites
+4.17.15 and its notice is from 4.17.21. The three undici-types references use exact revisions.
+See THIRD-PARTY-NOTICES.txt for the license sources and full texts.
+
+XPath (all three versions) retains Cameron McCormack's MIT header and the revision 19 credit
+for the AVL tree adaptation from Raimund Neumann. No separate license is inferred.
+
+Zod 3.25.76 (MIT)
+Only the ESM import graph reached from index.js, package.json, README.md and LICENSE ship.
+The TypeScript sources, CommonJS, unused modules and v4 are excluded. In v3/types.js the
+release omits an obsolete commented email example and replaces the Base64 expression and
+numeric multiple check with independent implementations. The active email expression stays.
+
+The Zod authors cite Kevin Scott for the one-line Unicode emoji expression (original line 388).
+https://thekevinscott.com/emojis-in-javascript/#writing-a-regular-expression
+They credit the contributor of Stack Overflow answer 3143231 for the date and time builder
+(original lines 423–431, nine lines). The credit and reference remain in the release.
+https://stackoverflow.com/a/3143231
+
+3378 files scanned before release annotations.
+2086 matching lines in 726 files. Paths start below node_modules. Numbers refer to the unmodified package files.
+Search expression (case insensitive)
+https?://(?:stackoverflow|thekevinscott)\.com/|adapted|forked from|public domain|react-fast-compare|based on|ported from|copied from|borrowed from|from harfbuzz|original|derived|@license|SPDX|copyright|©|\bMIT\b|\bBSD\b|https?://[^\s]{1,250}(?:/blob/|/src/|/raw/|\.m?js\b|\.ts\b|\.cc\b|\.c\b|\.py\b|\.rs\b|/tree/|/pull/|stackoverflow\.com/|thekevinscott\.com/)
+
+Decisions for each matching line
+P  Package notice or provenance. Retain the package text and existing credits.
+R  Reference, ordinary wording, character data or API documentation. No separate grant inferred.
+B  Bundled material identified separately in THIRD-PARTY-NOTICES.txt. Retain attribution.
+X  Excluded at staging.
+M  Generated map or bundled derivative. Apply the same notices and open items as its source.
+
+@noble/ciphers/LICENSE  P 1,3,4,13,19
+@noble/ciphers/README.md  P 538,540,541  R 260,422
+@noble/ciphers/_arx.d.ts  R 16
+@noble/ciphers/_arx.js  R 20
+@noble/ciphers/_micro.d.ts  R 15,21,23
+@noble/ciphers/_micro.js  P 14  R 142,159,165
+@noble/ciphers/_poly1305.d.ts  R 16
+@noble/ciphers/_poly1305.js  B 24,46  R 20
+@noble/ciphers/_polyval.js  R 69
+@noble/ciphers/aes.js  R 17,66,618,619,827
+@noble/ciphers/chacha.d.ts  R 10,25,29,36
+@noble/ciphers/chacha.js  R 204,232,240,272
+@noble/ciphers/esm/_arx.d.ts  R 16
+@noble/ciphers/esm/_arx.js  R 16
+@noble/ciphers/esm/_micro.d.ts  R 15,21,23
+@noble/ciphers/esm/_micro.js  P 7  R 135,152,158
+@noble/ciphers/esm/_poly1305.d.ts  R 16
+@noble/ciphers/esm/_poly1305.js  B 20,42  R 16
+@noble/ciphers/esm/_polyval.js  R 65
+@noble/ciphers/esm/aes.js  R 14,63,615,616,824
+@noble/ciphers/esm/chacha.d.ts  R 10,25,29,36
+@noble/ciphers/esm/chacha.js  R 200,228,236,268
+@noble/ciphers/esm/salsa.d.ts  R 10
+@noble/ciphers/esm/salsa.js  R 22,136
+@noble/ciphers/esm/utils.d.ts  P 5
+@noble/ciphers/esm/utils.js  P 5
+@noble/ciphers/package.json  P 33
+@noble/ciphers/salsa.d.ts  R 10
+@noble/ciphers/salsa.js  R 27,141
+@noble/ciphers/src/_arx.ts  R 16,80
+@noble/ciphers/src/_micro.ts  P 7  R 164,184,191
+@noble/ciphers/src/_poly1305.ts  B 21,45  R 16
+@noble/ciphers/src/_polyval.ts  R 85
+@noble/ciphers/src/aes.ts  R 14,75,709,710,924
+@noble/ciphers/src/chacha.ts  R 158,188,197,236
+@noble/ciphers/src/salsa.ts  R 34,114
+@noble/ciphers/src/utils.ts  P 5
+@noble/ciphers/utils.d.ts  P 5
+@noble/ciphers/utils.js  P 6
+@noble/hashes/LICENSE  P 1,3,12,18
+@noble/hashes/README.md  P 517,519  R 165,509,510
+@noble/hashes/esm/pbkdf2.d.ts  R 10
+@noble/hashes/esm/pbkdf2.js  R 38
+@noble/hashes/esm/scrypt.d.ts  R 23
+@noble/hashes/esm/scrypt.js  R 13,168
+@noble/hashes/esm/sha3-addons.d.ts  R 10,124,139
+@noble/hashes/esm/sha3-addons.js  R 10,333,391
+@noble/hashes/esm/sha3.js  R 2
+@noble/hashes/esm/utils.d.ts  P 5
+@noble/hashes/esm/utils.js  P 5
+@noble/hashes/package.json  P 37
+@noble/hashes/pbkdf2.d.ts  R 10
+@noble/hashes/pbkdf2.js  R 42
+@noble/hashes/scrypt.d.ts  R 23
+@noble/hashes/scrypt.js  R 17,172
+@noble/hashes/sha3-addons.d.ts  R 10,124,139
+@noble/hashes/sha3-addons.js  R 13,340,399
+@noble/hashes/sha3.js  R 6
+@noble/hashes/src/pbkdf2.ts  R 16,55
+@noble/hashes/src/scrypt.ts  R 27,189
+@noble/hashes/src/sha3-addons.ts  R 10,440,498
+@noble/hashes/src/sha3.ts  R 2
+@noble/hashes/src/utils.ts  P 5
+@noble/hashes/utils.d.ts  P 5
+@noble/hashes/utils.js  P 6
+@node-saml/node-saml/LICENSE  P 1,2,13,19
+@node-saml/node-saml/README.md  R 385
+@node-saml/node-saml/lib/saml.d.ts  R 34,38
+@node-saml/node-saml/lib/saml.js  R 646,655,658,659
+@node-saml/node-saml/lib/saml.js.map  M 1
+@node-saml/node-saml/package.json  P 15
+@swc/helpers/LICENSE  P 12,13,37,51,53,60,66,69,101,123,186,189  R 41,43,49
+@swc/helpers/cjs/_apply_decs_2203_r.cjs  R 91,96,101,107,267,270
+@swc/helpers/cjs/_call_super.cjs  R 7,9,14,15
+@swc/helpers/cjs/_create_super.cjs  R 7,11
+@swc/helpers/esm/_apply_decs_2203_r.js  R 89,94,99,105,265,268
+@swc/helpers/esm/_call_super.js  R 5,7,12,13
+@swc/helpers/esm/_create_super.js  R 5,9
+@swc/helpers/package.json  R 26
+@types/debug/LICENSE  P 1,3,12,18
+@types/debug/README.md  P 8,9
+@types/debug/package.json  P 5,6
+@types/ms/LICENSE  P 1,3,12,18
+@types/ms/README.md  B 29,30  P 8,9
+@types/ms/index.d.ts  B 19,20
+@types/ms/package.json  P 5,6
+@types/node/LICENSE  P 1,3,12,18
+@types/node/README.md  P 8
+@types/node/assert.d.ts  R 4
+@types/node/assert/strict.d.ts  R 45
+@types/node/async_hooks.d.ts  R 15,250,295
+@types/node/buffer.buffer.d.ts  R 83,150,360,379,394,402,408
+@types/node/buffer.d.ts  R 49,189,492
+@types/node/child_process.d.ts  R 66,318,914
+@types/node/cluster.d.ts  R 53,323
+@types/node/console.d.ts  R 57,305,413
+@types/node/crypto.d.ts  R 17,24,1281,1286,1489,1762,1763,1767,1780,1782,1798,1805,1809,2093,2105,2107,2110,2112,2121,2128,2140,2187,2202,3823,3871,4032,4033,4043,4045,4062,4068,4071,4079,4080,4365,4594,4616,4618,4635,4637,4647,4660,4678,4679,4730,4998,5054,5075,5131
+@types/node/dgram.d.ts  R 26
+@types/node/diagnostics_channel.d.ts  R 23
+@types/node/dns.d.ts  R 45,158,209,336
+@types/node/dns/promises.d.ts  R 119
+@types/node/domain.d.ts  R 15
+@types/node/events.d.ts  R 35,376,843
+@types/node/fs.d.ts  R 19,2217,2515,3506,3557
+@types/node/fs/promises.d.ts  R 1008
+@types/node/http.d.ts  R 40,244,248
+@types/node/http2.d.ts  R 9,517,578,1160,1162,1192,1194,1825,1924,2093,2099
+@types/node/https.d.ts  R 4
+@types/node/index.d.ts  P 5,13,19  R 3
+@types/node/inspector.d.ts  R 4,203,204,234
+@types/node/inspector.generated.d.ts  R 46,115
+@types/node/module.d.ts  R 510,511,512,520,524,528,544,549,562,656,721
+@types/node/net.d.ts  R 13,870
+@types/node/os.d.ts  R 8,454
+@types/node/package.json  P 5,6
+@types/node/path.d.ts  R 16,116
+@types/node/perf_hooks.d.ts  R 30
+@types/node/process.d.ts  R 194,247,410,609,645,922,1559,1565,1577,1797
+@types/node/punycode.d.ts  R 4,7,25,27
+@types/node/querystring.d.ts  R 12
+@types/node/readline.d.ts  R 34
+@types/node/repl.d.ts  R 9
+@types/node/sea.d.ts  R 114
+@types/node/sqlite.d.ts  R 38
+@types/node/stream.d.ts  R 18
+@types/node/string_decoder.d.ts  R 39
+@types/node/test.d.ts  R 79,88,156,1468,1550,1551,1552,1558,1562,1679,1689,1697,1705,1723,1748,1913,1989,2054,2285
+@types/node/timers.d.ts  R 9
+@types/node/timers/promises.d.ts  R 14
+@types/node/tls.d.ts  R 9
+@types/node/trace_events.d.ts  R 93
+@types/node/ts5.6/buffer.buffer.d.ts  R 81,148,357,376,391,399,405
+@types/node/ts5.6/index.d.ts  P 5,13,19  R 3
+@types/node/ts5.7/index.d.ts  P 5,13,19  R 3
+@types/node/tty.d.ts  R 24
+@types/node/url.d.ts  R 8,117,181,971
+@types/node/util.d.ts  R 9,248,297,298,714,738,928,939,1058,1061,1062,1063,1831,2005,2019
+@types/node/v8.d.ts  R 7,55,62
+@types/node/vm.d.ts  R 37,1136
+@types/node/wasi.d.ts  R 70
+@types/node/worker_threads.d.ts  R 55,172,758
+@types/node/zlib.d.ts  R 92,332
+@types/qs/LICENSE  P 1,3,12,18
+@types/qs/README.md  P 8
+@types/qs/package.json  P 5,6
+@types/xml-encryption/LICENSE  P 1,3,12,18
+@types/xml-encryption/README.md  P 8,9
+@types/xml-encryption/package.json  P 5,6
+@types/xml2js/LICENSE  P 1,3,12,18
+@types/xml2js/README.md  P 8
+@types/xml2js/package.json  P 5,6
+@xmldom/is-dom-node/LICENSE.md  P 1,3,12,18
+@xmldom/is-dom-node/README.md  P 91
+@xmldom/is-dom-node/package.json  P 33
+@xmldom/xmldom/CHANGELOG.md  P 343  R 61,76,85,94,103,111,120,129,138,159,170,171,172,173,174,182,185,186,187,188,196,197,198,201,203,206,207,218,227,236,237,242,246,247,251,252,253,254,262,271,275,282,284,289,290,291,292,294,295,296,297,306,314,317,341,342,344,347,354,355,356,357,358,359,360,363,364,365,366,367,370,371,372,373,374,375,376,377,378,379,383,394,395,409,418,422,430,441,442,443
+@xmldom/xmldom/LICENSE  P 1,2,6,8
+@xmldom/xmldom/SECURITY.md  R 38
+@xmldom/xmldom/package.json  P 68
+@xmldom/xmldom/readme.md  P 6,34  R 302,320
+accepts/LICENSE  P 1,3,4,14,20
+accepts/README.md  P 130  R 9,89
+accepts/index.js  P 3,4,5  R 114,147,180
+accepts/package.json  P 9
+base64-js/LICENSE  P 1,3,12,18
+base64-js/README.md  P 34
+base64-js/index.js  R 41
+base64-js/package.json  P 21
+body-parser/LICENSE  P 1,3,4,14,20
+body-parser/README.md  P 499  R 14,372
+body-parser/index.js  P 3,4
+body-parser/lib/read.js  P 3,4
+body-parser/lib/types/json.js  P 3,4,5
+body-parser/lib/types/raw.js  P 3,4
+body-parser/lib/types/text.js  P 3,4
+body-parser/lib/types/urlencoded.js  P 3,4,5
+body-parser/node_modules/content-type/LICENSE  P 1,3,13,19
+body-parser/node_modules/content-type/README.md  P 60
+body-parser/node_modules/content-type/dist/index.d.ts  P 3,4
+body-parser/node_modules/content-type/dist/index.js  P 4,5
+body-parser/node_modules/content-type/dist/index.js.map  M 1
+body-parser/node_modules/content-type/package.json  P 18
+body-parser/package.json  P 9
+brotli/dec/bit_reader.js  B 1
+brotli/dec/context.js  B 1  R 33,52
+brotli/dec/decode.js  B 1
+brotli/dec/dictionary-data.js  B 1
+brotli/dec/dictionary.js  B 1
+brotli/dec/huffman.js  R 47
+brotli/dec/prefix.js  B 1
+brotli/dec/transform.js  B 1
+brotli/package.json  P 17  R 8,19,21
+brotli/readme.md  P 61  R 4,31
+bytes/LICENSE  P 1,3,4,14,20
+bytes/Readme.md  P 143  R 28,145,146,147,148
+bytes/index.js  P 3,4,5
+bytes/package.json  P 10
+call-bind-apply-helpers/CHANGELOG.md  R 5
+call-bind-apply-helpers/LICENSE  P 1,3,12,18
+call-bind-apply-helpers/package.json  P 34
+call-bind-apply-helpers/test/index.js  R 27
+call-bound/CHANGELOG.md  R 5
+call-bound/LICENSE  P 1,3,12,18
+call-bound/package.json  P 48
+call-bound/test/index.js  R 34,35
+clone/LICENSE  P 1,10,16
+clone/README.md  P 176,186,192
+clone/package.json  P 44
+content-disposition/LICENSE  P 1,3,13,19
+content-disposition/README.md  P 130
+content-disposition/index.js  P 3,4
+content-disposition/package.json  P 6
+content-type/HISTORY.md  P 29
+content-type/LICENSE  P 1,3,13,19
+content-type/README.md  P 84
+content-type/index.js  P 3,4
+content-type/package.json  P 6
+cookie-signature/History.md  R 30
+cookie-signature/LICENSE  P 1,3,13,19
+cookie-signature/Readme.md  P 21
+cookie-signature/package.json  P 8
+cookie/LICENSE  P 1,3,4,14,20
+cookie/README.md  P 307  R 51
+cookie/index.js  P 3,4,5
+cookie/package.json  P 9
+debug/LICENSE  P 1,3,4,12,17
+debug/README.md  P 459,461,462,472,478  R 64,112
+debug/package.json  P 25
+debug/src/browser.js  R 130,131,134
+depd/LICENSE  P 1,3,13,19
+depd/Readme.md  P 268  R 69,202
+depd/index.js  P 3,4
+depd/lib/browser/index.js  P 3,4
+depd/package.json  P 6
+dfa/README.md  P 83
+dfa/package.json  P 31
+dunder-proto/CHANGELOG.md  R 5
+dunder-proto/LICENSE  P 1,3,12,18
+dunder-proto/package.json  P 31
+ee-first/LICENSE  P 2,4,13,19
+ee-first/index.js  P 3,4
+ee-first/package.json  P 14
+encodeurl/LICENSE  P 1,3,13,19
+encodeurl/README.md  P 109
+encodeurl/index.js  P 3,4
+encodeurl/package.json  P 8
+es-define-property/CHANGELOG.md  R 5
+es-define-property/LICENSE  P 1,3,12,18
+es-define-property/package.json  P 40
+es-errors/CHANGELOG.md  R 5
+es-errors/LICENSE  P 1,3,12,18
+es-errors/package.json  P 44
+es-object-atoms/CHANGELOG.md  R 5
+es-object-atoms/LICENSE  P 1,3,12,18
+es-object-atoms/package.json  P 40
+escape-html/LICENSE  P 1,3,4,5,15,21
+escape-html/Readme.md  P 43
+escape-html/index.js  P 3,4,5,6
+escape-html/package.json  P 5
+etag/LICENSE  P 1,3,13,19
+etag/README.md  P 148
+etag/index.js  P 3,4
+etag/package.json  P 9
+express/History.md  R 1334,1430,2204,2318,3351,3474,3667
+express/LICENSE  P 1,3,4,5,15,21
+express/Readme.md  P 254  R 169,266
+express/index.js  P 3,4,5,6
+express/lib/application.js  P 3,4,5,6  R 264,283,387
+express/lib/express.js  P 3,4,5,6
+express/lib/request.js  P 3,4,5,6
+express/lib/response.js  P 3,4,5
+express/lib/utils.js  P 3,4,5
+express/lib/view.js  P 3,4,5,6
+express/package.json  P 15
+fast-deep-equal/LICENSE  P 1,3,12,18
+fast-deep-equal/README.md  B 44  P 96
+fast-deep-equal/package.json  P 26
+fflate/CHANGELOG.md  R 48
+fflate/LICENSE  P 1,3,12,18
+fflate/README.md  P 554,557,558  R 5,59,64,78,282,300,362,501,527
+fflate/esm/browser.d.ts  R 35,105,112,182,1117,1141,1369,1371,1392,1394,1434,1437
+fflate/esm/browser.js  R 6,157,828,1810,2505,2612,2680
+fflate/esm/index.d.mts  R 35,105,112,182,1117,1141,1369,1371,1392,1394,1434,1437
+fflate/esm/index.mjs  R 8,175,846,1828,2523,2630,2698
+fflate/lib/browser.cjs  R 31,183,854,1835,2530,2637,2705
+fflate/lib/browser.d.cts  R 35,105,112,182,1117,1141,1369,1371,1392,1394,1434,1437
+fflate/lib/index.cjs  R 31,163,834,1815,2510,2617,2685
+fflate/lib/index.d.ts  R 35,105,112,182,1117,1141,1369,1371,1392,1394,1434,1437
+fflate/lib/node.cjs  R 31,199,870,1851,2546,2653,2721
+fflate/lib/node.d.cts  R 35,105,112,182,1117,1141,1369,1371,1392,1394,1434,1437
+fflate/package.json  P 70
+fflate/umd/index.js  R 1
+finalhandler/LICENSE  P 1,3,13,19
+finalhandler/README.md  P 137
+finalhandler/index.js  P 3,4  R 198,208
+finalhandler/package.json  P 6
+fontkit/README.md  P 266  R 72
+fontkit/dist/browser-module.mjs  B 5387,9700,9914  R 817,1764,2672,3459,5958,8500,9186,9222,9286,10007,10011,10143,10535,12353,12470,12472,12473
+fontkit/dist/browser-module.mjs.map  M 1
+fontkit/dist/browser.cjs  B 5404,9717,9931  R 834,1781,2689,3476,5975,8517,9203,9239,9303,10024,10028,10160,10552,12370,12487,12489,12490
+fontkit/dist/browser.cjs.map  M 1
+fontkit/dist/main.cjs  B 5425,9738,9952  R 855,1802,2710,3497,5996,8538,9224,9260,9324,10045,10049,10181,10573,12391,12508,12510,12511
+fontkit/dist/main.cjs.map  M 1
+fontkit/dist/module.mjs  B 5408,9721,9935  R 838,1785,2693,3480,5979,8521,9207,9243,9307,10028,10032,10164,10556,12374,12491,12493,12494
+fontkit/dist/module.mjs.map  M 1
+fontkit/package.json  P 73
+fontkit/src/TTFFont.js  R 149,152,153
+fontkit/src/cff/CFFCharsets.js  R 25
+fontkit/src/cff/CFFStandardStrings.js  R 26
+fontkit/src/cff/CFFTop.js  R 170
+fontkit/src/encodings.js  R 15,16,17,18,19,20,21,22
+fontkit/src/glyph/StandardNames.js  R 13
+fontkit/src/layout/LayoutEngine.js  R 132
+fontkit/src/layout/Script.js  R 23
+fontkit/src/layout/UnicodeLayoutEngine.js  B 8,9
+fontkit/src/opentype/GPOSProcessor.js  B 230
+fontkit/src/opentype/GSUBProcessor.js  B 98
+fontkit/src/opentype/OTLayoutEngine.js  R 30,40
+fontkit/src/opentype/shapers/ArabicShaper.js  B 59,60
+fontkit/src/opentype/shapers/HangulShaper.js  R 22,235
+fontkit/src/opentype/shapers/IndicShaper.js  B 25  R 650,703,787
+fontkit/src/opentype/shapers/generate-data.js  R 2
+fontkit/src/subset/CFFSubset.js  R 145
+fontkit/src/tables/name.js  R 39
+fontkit/src/utils.js  B 30
+forwarded/LICENSE  P 1,3,13,19
+forwarded/README.md  P 46
+forwarded/index.js  P 3,4
+forwarded/package.json  P 8
+fresh/LICENSE  P 1,3,4,14,20
+fresh/README.md  P 106
+fresh/index.js  P 3,4,5
+fresh/package.json  P 10
+function-bind/CHANGELOG.md  P 48  R 5,12,86
+function-bind/LICENSE  P 1,10,16
+function-bind/README.md  P 30
+function-bind/package.json  P 45
+function-bind/test/index.js  R 100,108
+get-intrinsic/CHANGELOG.md  R 5,146
+get-intrinsic/LICENSE  P 1,3,12,18
+get-intrinsic/index.js  B 251  R 157,358,359,362
+get-intrinsic/package.json  P 41
+get-intrinsic/test/GetIntrinsic.js  R 129,141,144,147,152,162,165
+get-proto/CHANGELOG.md  R 5
+get-proto/LICENSE  P 1,3,12,18
+get-proto/index.js  R 4,14,20
+get-proto/package.json  P 38
+gopd/CHANGELOG.md  R 5
+gopd/LICENSE  P 1,3,12,18
+gopd/package.json  P 41
+has-symbols/CHANGELOG.md  R 5,45
+has-symbols/LICENSE  P 1,3,12,18
+has-symbols/package.json  P 53
+hasown/CHANGELOG.md  R 5
+hasown/LICENSE  P 1,3,12,18
+hasown/package.json  P 45
+http-errors/LICENSE  P 2,4,5,14,20
+http-errors/README.md  P 157
+http-errors/index.js  P 3,4,5
+http-errors/package.json  P 10
+iconv-lite/LICENSE  P 1,11,17
+iconv-lite/README.md  R 13,14,138
+iconv-lite/encodings/dbcs-data.js  R 10,66
+iconv-lite/encodings/sbcs-data-generated.js  R 64,70,76,82,88,94,100,106,112,118,148,153,158,173,178,183,188,205,211,229,235,241,289,295,319,343,349,353,357,361,365,369,373,377,381,385,389,393,397,405,413,417,421,441
+iconv-lite/encodings/sbcs-data.js  R 10
+iconv-lite/encodings/tables/eucjp.json  R 100
+iconv-lite/lib/index.d.ts  P 2,3
+iconv-lite/package.json  P 5
+inherits/LICENSE  P 3,7
+ipaddr.js/LICENSE  P 1,10,16
+ipaddr.js/README.md  R 1,25,65,130,131
+ipaddr.js/package.json  P 33
+is-promise/LICENSE  P 1,10,16
+is-promise/package.json  P 29
+is-promise/readme.md  P 33
+jose/LICENSE.md  P 1,3,12,18
+jose/README.md  R 120
+jose/dist/types/jwks/local.d.ts  R 5
+jose/package.json  P 61
+ldapts/LICENSE  P 1,11,17
+ldapts/README.md  R 289,439
+ldapts/dist/index.cjs  R 2745,2746,2747,2748,2756,2765
+ldapts/dist/index.mjs  R 2718,2719,2720,2721,2729,2738
+ldapts/package.json  P 14
+ldapts/src/Client.ts  R 280,281,282,285,296,297,309,311
+linebreak/LICENSE  P 1,3,12,18
+linebreak/dist/main.cjs.map  M 1
+linebreak/dist/module.mjs.map  M 1
+linebreak/node_modules/base64-js/LICENSE.MIT  P 1,3,12,18
+linebreak/node_modules/base64-js/README.md  P 31
+linebreak/node_modules/base64-js/lib/b64.js  R 51
+linebreak/node_modules/base64-js/package.json  P 29
+linebreak/package.json  P 26
+linebreak/readme.md  P 62
+math-intrinsics/CHANGELOG.md  R 5
+math-intrinsics/LICENSE  P 1,3,12,18
+math-intrinsics/package.json  P 44
+media-typer/LICENSE  P 1,3,13,19
+media-typer/README.md  P 83
+media-typer/index.js  P 3,4
+media-typer/package.json  P 6
+merge-descriptors/index.d.ts  R 2
+merge-descriptors/license  P 1,3,4,5,9,11
+merge-descriptors/package.json  P 5
+merge-descriptors/readme.md  R 34
+mime-db/HISTORY.md  R 172,525
+mime-db/LICENSE  P 1,3,4,14,20
+mime-db/db.json  R 1802,8666,8668,8731
+mime-db/index.js  P 3,4,5
+mime-db/package.json  P 10
+mime-types/LICENSE  P 1,3,4,14,20
+mime-types/README.md  P 116  R 47
+mime-types/index.js  P 3,4,5
+mime-types/mimeScore.js  R 12
+mime-types/package.json  P 10
+ms/license.md  P 1,3,12,18
+ms/package.json  P 29
+negotiator/LICENSE  P 1,3,4,5,15,21
+negotiator/README.md  P 201  R 177,191
+negotiator/index.js  P 3,4,5,6
+negotiator/lib/accept.js  P 3,4  R 31
+negotiator/lib/charset.js  P 3,4,5,6
+negotiator/lib/encoding.js  P 3,4,5,6  R 130
+negotiator/lib/language.js  P 3,4,5,6
+negotiator/lib/mediaType.js  P 3,4,5,6
+negotiator/node_modules/content-type/LICENSE  P 1,3,13,19
+negotiator/node_modules/content-type/README.md  P 60
+negotiator/node_modules/content-type/dist/index.d.ts  P 3,4
+negotiator/node_modules/content-type/dist/index.js  P 4,5
+negotiator/node_modules/content-type/dist/index.js.map  M 1
+negotiator/node_modules/content-type/package.json  P 18
+negotiator/package.json  P 10
+nodemailer/CHANGELOG.md  P 801,1102,1158,1402  R 964,1039,1335
+nodemailer/LICENSE  P 1,13
+nodemailer/README.md  P 108  R 100
+nodemailer/SECURITY.md  R 103
+nodemailer/dist/cjs/addressparser/index.js  R 606,615,1223
+nodemailer/dist/cjs/dkim/relaxed-body.d.ts  R 22
+nodemailer/dist/cjs/dkim/sign.js  R 84
+nodemailer/dist/cjs/errors.d.ts  R 124
+nodemailer/dist/cjs/mime-node/index.d.ts  R 164
+nodemailer/dist/cjs/mime-node/index.js  R 124,233,606,1173,1550
+nodemailer/dist/cjs/punycode/index.js  B 4,6,16,22,147
+nodemailer/dist/cjs/ses-transport/index.js  R 48
+nodemailer/dist/cjs/shared/index.d.ts  R 197
+nodemailer/dist/cjs/shared/index.js  R 435,490
+nodemailer/dist/cjs/smtp-connection/index.d.ts  R 78,183
+nodemailer/dist/cjs/smtp-connection/index.js  R 94,1003,1004
+nodemailer/dist/cjs/smtp-pool/index.js  R 159
+nodemailer/dist/cjs/xoauth2/index.js  R 174
+nodemailer/dist/esm/addressparser/index.js  R 604,613,1221
+nodemailer/dist/esm/dkim/relaxed-body.d.ts  R 22
+nodemailer/dist/esm/dkim/sign.js  R 46
+nodemailer/dist/esm/errors.d.ts  R 124
+nodemailer/dist/esm/mime-node/index.d.ts  R 164
+nodemailer/dist/esm/mime-node/index.js  R 86,195,568,1135,1512
+nodemailer/dist/esm/punycode/index.js  B 3,5,15,21,144
+nodemailer/dist/esm/ses-transport/index.js  R 10
+nodemailer/dist/esm/shared/index.d.ts  R 197
+nodemailer/dist/esm/shared/index.js  R 384,438
+nodemailer/dist/esm/smtp-connection/index.d.ts  R 78,183
+nodemailer/dist/esm/smtp-connection/index.js  R 56,965,966
+nodemailer/dist/esm/smtp-pool/index.js  R 121
+nodemailer/dist/esm/xoauth2/index.js  R 136
+nodemailer/package.json  P 151
+oauth4webapi/LICENSE.md  P 1,3,12,18
+oauth4webapi/README.md  R 97
+oauth4webapi/package.json  P 42
+object-inspect/CHANGELOG.md  P 219  R 5,298,314
+object-inspect/LICENSE  P 1,3,12,18
+object-inspect/package.json  P 83
+object-inspect/readme.markdown  P 68
+object-inspect/test/fn.js  R 45,54
+on-finished/LICENSE  P 1,3,4,14,20
+on-finished/README.md  P 152
+on-finished/index.js  P 3,4,5
+on-finished/package.json  P 9
+once/LICENSE  P 3,7
+once/README.md  R 36
+openid-client/LICENSE.md  P 1,3,12,18
+openid-client/README.md  R 247
+openid-client/build/index.d.ts  R 868
+openid-client/build/passport.d.ts  R 183,198,221,249
+openid-client/build/passport.js  R 243
+openid-client/package.json  P 44
+pako/LICENSE  P 1,3,12,18
+pako/README.md  P 176
+pako/dist/pako.js  R 1118
+pako/dist/pako_deflate.js  R 296
+pako/dist/pako_inflate.js  R 296
+pako/lib/zlib/adler32.js  R 4
+pako/package.json  P 21
+parseurl/HISTORY.md  R 20,26
+parseurl/LICENSE  P 2,4,5,15,21
+parseurl/README.md  P 123  R 34,36,37,39
+parseurl/index.js  B 104  P 3,4,5  R 25,58,65,66,73,84
+parseurl/package.json  P 10
+path-to-regexp/LICENSE  P 1,3,12,18
+path-to-regexp/Readme.md  P 213  R 157,170,171
+path-to-regexp/dist/index.d.ts  R 94,95,101,102
+path-to-regexp/dist/index.js  R 30,32,40,42,43,46,266,270,300,342
+path-to-regexp/dist/index.js.map  M 1
+path-to-regexp/package.json  P 19
+pdfkit/LICENSE  P 1,2,6,8
+pdfkit/README.md  P 261  R 14,143,144
+pdfkit/js/data/Courier-Bold.afm  B 2,17  R 197
+pdfkit/js/data/Courier-BoldOblique.afm  B 2,17  R 197
+pdfkit/js/data/Courier-Oblique.afm  B 2,17  R 197
+pdfkit/js/data/Courier.afm  B 2,17  R 197
+pdfkit/js/data/Helvetica-Bold.afm  B 2,17  R 197
+pdfkit/js/data/Helvetica-BoldOblique.afm  B 2,17  R 197
+pdfkit/js/data/Helvetica-Oblique.afm  B 2,17  R 197
+pdfkit/js/data/Helvetica.afm  B 2,17  R 197
+pdfkit/js/data/Symbol.afm  B 2,17  R 168,184
+pdfkit/js/data/Times-Bold.afm  B 2,17  R 197
+pdfkit/js/data/Times-BoldItalic.afm  B 2,17  R 197
+pdfkit/js/data/Times-Italic.afm  B 2,17  R 197
+pdfkit/js/data/Times-Roman.afm  B 2,17  R 197
+pdfkit/js/data/ZapfDingbats.afm  B 2,17
+pdfkit/js/data/sRGB_IEC61966_2_1.icc  X 25
+pdfkit/js/pdfkit.js  P 3227  R 2864,2870
+pdfkit/js/pdfkit.js.map  M 1
+pdfkit/js/pdfkit.node.mjs  P 3222  R 2859,2865
+pdfkit/js/pdfkit.node.mjs.map  M 1
+pdfkit/js/standard-fonts/chunks/standardGlyphNames-DNHAb7rp.cjs  R 3
+pdfkit/js/standard-fonts/chunks/standardGlyphNames-w3QlG7PW.mjs  R 1
+pdfkit/package.json  P 19
+png-js/LICENSE  P 1,3,12,18
+png-js/package.json  R 35,37
+png-js/png.js  P 2,3,11,16
+proxy-addr/LICENSE  P 1,3,13,19
+proxy-addr/README.md  P 129
+proxy-addr/index.js  P 3,4  R 140
+proxy-addr/package.json  P 6
+qs/.github/SECURITY.md  R 7
+qs/CHANGELOG.md  P 356,398,451,502,564,603,664  R 345,740
+qs/LICENSE.md  P 1,3,9,12,16,20,23  R 17
+qs/README.md  R 19
+qs/dist/qs.js  M 49,115
+qs/lib/parse.js  R 229,230
+qs/lib/utils.js  B 219,220
+qs/package.json  P 84
+qs/test/parse.js  R 216,237
+qs/test/stringify.js  R 167,219
+range-parser/HISTORY.md  P 36
+range-parser/LICENSE  P 1,3,4,14,20
+range-parser/README.md  P 75
+range-parser/index.js  P 3,4,5
+range-parser/package.json  P 11
+raw-body/LICENSE  P 1,3,4,13,19
+raw-body/README.md  P 212
+raw-body/index.js  P 3,4,5
+raw-body/package.json  P 10
+restructure/LICENSE  P 1,3,12,18
+restructure/README.md  P 300
+restructure/package.json  P 36
+router/HISTORY.md  P 227
+router/LICENSE  P 1,3,4,14,20
+router/README.md  P 405  R 88
+router/index.js  P 3,4,5  R 184,337
+router/lib/layer.js  P 3,4,5
+router/lib/route.js  P 3,4,5
+router/package.json  P 9
+safer-buffer/LICENSE  P 1,3,12,18
+safer-buffer/Porting-Buffer.md  R 44,70,115,219
+safer-buffer/Readme.md  R 10,23,31,92,94,96,98,102
+safer-buffer/package.json  P 15
+sax/LICENSE.md  P 19,23
+send/LICENSE  P 1,3,4,14,20
+send/README.md  P 307
+send/index.js  P 3,4,5  R 708
+send/package.json  P 11
+serve-static/LICENSE  P 1,3,4,5,6,16,22
+serve-static/README.md  P 243
+serve-static/index.js  P 3,4,5,6  R 86,90,188,189,192,193,196
+serve-static/package.json  P 6
+setprototypeof/LICENSE  P 1,5
+side-channel-list/CHANGELOG.md  R 5
+side-channel-list/LICENSE  P 1,3,12,18
+side-channel-list/package.json  P 34
+side-channel-map/CHANGELOG.md  R 5
+side-channel-map/LICENSE  P 1,3,12,18
+side-channel-map/package.json  P 34
+side-channel-weakmap/CHANGELOG.md  R 5
+side-channel-weakmap/LICENSE  P 1,3,12,18
+side-channel-weakmap/package.json  P 40
+side-channel/CHANGELOG.md  R 5
+side-channel/LICENSE  P 1,3,12,18
+side-channel/package.json  P 40
+statuses/LICENSE  P 2,4,5,14,20
+statuses/README.md  P 127
+statuses/index.js  P 3,4,5
+statuses/package.json  P 10
+tiny-inflate/LICENSE  P 1,3,12,18
+tiny-inflate/package.json  P 20
+tiny-inflate/readme.md  P 31
+toidentifier/LICENSE  P 1,3,12,18
+toidentifier/README.md  P 45
+toidentifier/index.js  P 3,4
+toidentifier/package.json  P 25
+tslib/CopyrightNotice.txt  P 2
+tslib/LICENSE.txt  P 1
+tslib/README.md  R 152,158
+tslib/SECURITY.md  R 17
+tslib/tslib.d.ts  P 2  R 19,86
+tslib/tslib.es6.js  P 2
+tslib/tslib.es6.mjs  P 2
+tslib/tslib.js  P 2
+type-is/LICENSE  P 1,3,4,14,20
+type-is/README.md  P 186
+type-is/index.js  P 3,4,5
+type-is/node_modules/content-type/LICENSE  P 1,3,13,19
+type-is/node_modules/content-type/README.md  P 60
+type-is/node_modules/content-type/dist/index.d.ts  P 3,4
+type-is/node_modules/content-type/dist/index.js  P 4,5
+type-is/node_modules/content-type/dist/index.js.map  M 1
+type-is/node_modules/content-type/package.json  P 18
+type-is/package.json  P 9
+undici-types/LICENSE  P 1,3,12,18
+undici-types/fetch.d.ts  B 1,2
+undici-types/formdata.d.ts  B 1
+undici-types/package.json  P 13
+undici-types/retry-handler.d.ts  R 89
+unicode-properties/LICENSE  P 1,5,7
+unicode-properties/dist/main.cjs  R 34
+unicode-properties/dist/main.cjs.map  M 1
+unicode-properties/dist/module.mjs  R 10
+unicode-properties/dist/module.mjs.map  M 1
+unicode-properties/package.json  P 44
+unicode-properties/readme.md  P 78
+unicode-trie/LICENSE  P 1,5,7
+unicode-trie/README.md  B 2  P 77  R 16
+unicode-trie/builder.js  R 185
+unicode-trie/package.json  B 4  P 18
+unpipe/LICENSE  P 1,3,13,19
+unpipe/README.md  P 32
+unpipe/index.js  P 3,4
+unpipe/package.json  P 6
+vary/LICENSE  P 1,3,13,19
+vary/README.md  P 90  R 63
+vary/index.js  P 3,4
+vary/package.json  P 6
+wrappy/LICENSE  P 3,7
+xml-crypto/LICENSE  P 1,3,13,19
+xml-crypto/README.md  P 557  R 246,282,284
+xml-crypto/lib/signed-xml.d.ts  R 37,88,214,216,218,220
+xml-crypto/lib/signed-xml.js  R 48,159,692,939,941,943,944,947
+xml-crypto/lib/signed-xml.js.map  M 1
+xml-crypto/lib/types.js  R 5,21
+xml-crypto/lib/types.js.map  M 1
+xml-crypto/node_modules/xpath/LICENSE  P 1,3,13,19
+xml-crypto/node_modules/xpath/README.md  P 4,133  R 24
+xml-crypto/node_modules/xpath/docs/XPathEvaluator.md  R 31
+xml-crypto/node_modules/xpath/docs/function resolvers.md  R 45
+xml-crypto/node_modules/xpath/docs/variable resolvers.md  R 42
+xml-crypto/node_modules/xpath/docs/xpath methods.md  R 11
+xml-crypto/node_modules/xpath/package.json  P 38
+xml-crypto/node_modules/xpath/xpath.js  B 18  P 8  R 170
+xml-crypto/package.json  P 16
+xml-encryption/LICENSE  P 1,3,12,18
+xml-encryption/README.md  P 101
+xml-encryption/node_modules/xpath/LICENSE  P 1,3,13,19
+xml-encryption/node_modules/xpath/README.md  P 4,133  R 24
+xml-encryption/node_modules/xpath/docs/XPathEvaluator.md  R 31
+xml-encryption/node_modules/xpath/docs/function resolvers.md  R 45
+xml-encryption/node_modules/xpath/docs/variable resolvers.md  R 42
+xml-encryption/node_modules/xpath/docs/xpath methods.md  R 11
+xml-encryption/node_modules/xpath/package.json  P 36
+xml-encryption/node_modules/xpath/xpath.js  B 18  P 8  R 170
+xml-encryption/package.json  P 20
+xml2js/LICENSE  P 1,10,16
+xml2js/README.md  R 164
+xml2js/node_modules/xmlbuilder/LICENSE  P 1,3,12,18
+xml2js/node_modules/xmlbuilder/README.md  P 6
+xml2js/node_modules/xmlbuilder/lib/XMLTypeInfo.js  R 13
+xml2js/node_modules/xmlbuilder/package.json  P 12
+xml2js/package.json  P 92
+xmlbuilder/LICENSE  P 1,3,12,18
+xmlbuilder/README.md  P 6
+xmlbuilder/lib/XMLTypeInfo.js  R 17
+xmlbuilder/package.json  P 12
+xmlbuilder/typings/index.d.ts  P 9
+xpath/LICENSE  P 1,3,13,19
+xpath/README.md  P 4,133  R 24
+xpath/package.json  P 42
+xpath/xpath.js  B 18  P 8  R 202
+yaml/LICENSE  P 1,4
+yaml/README.md  R 33
+yaml/browser/dist/doc/Document.js  R 59
+yaml/browser/dist/nodes/Collection.js  R 45
+yaml/browser/dist/nodes/YAMLMap.js  R 113
+yaml/browser/dist/nodes/toJS.js  R 9
+yaml/browser/dist/parse/cst-visit.js  R 28
+yaml/browser/dist/parse/lexer.js  R 94
+yaml/dist/doc/Document.d.ts  R 52
+yaml/dist/doc/Document.js  R 61
+yaml/dist/nodes/Collection.d.ts  R 21
+yaml/dist/nodes/Collection.js  R 47
+yaml/dist/nodes/YAMLMap.d.ts  R 45
+yaml/dist/nodes/YAMLMap.js  R 115
+yaml/dist/nodes/toJS.d.ts  R 25
+yaml/dist/nodes/toJS.js  R 11
+yaml/dist/parse/cst-visit.d.ts  R 28
+yaml/dist/parse/cst-visit.js  R 30
+yaml/dist/parse/lexer.d.ts  R 8
+yaml/dist/parse/lexer.js  R 96
+zod/LICENSE  P 1,3,12,18
+zod/README.md  P 14
+zod/package.json  P 25
+zod/src/v3/tests/string.test.ts  X 332
+zod/src/v3/types.ts  X 605,621,638,672,1351
+zod/src/v4/classic/external.ts  X 37
+zod/src/v4/classic/tests/file.test.ts  X 12,17,18
+zod/src/v4/classic/tests/string.test.ts  X 357,388
+zod/src/v4/core/regexes.ts  X 50,67,71,103
+zod/src/v4/core/to-json-schema.ts  X 757
+zod/src/v4/locales/de.ts  X 98,99
+zod/v3/types.cjs  X 381,396,406,431,1064
+zod/v3/types.js  X 372,397,1054  B 387,422
+zod/v4/classic/external.cjs  X 62
+zod/v4/classic/external.js  X 14
+zod/v4/core/regexes.cjs  X 40,49,52,76
+zod/v4/core/regexes.js  X 33,42,45,69
+zod/v4/core/to-json-schema.cjs  X 659
+zod/v4/core/to-json-schema.js  X 655
+zod/v4/locales/de.cjs  X 114,116
+zod/v4/locales/de.js  X 88,90

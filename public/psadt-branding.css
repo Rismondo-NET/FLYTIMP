@@ -1,0 +1,60 @@
+.psadt-branding {
+  margin-block: 24px;
+  padding-block: 18px;
+  border-block: 1px solid var(--line);
+}
+.psadt-branding h3 {
+  margin-top: 0;
+}
+.psadt-branding-assets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+.psadt-branding-asset {
+  min-width: 0;
+}
+.psadt-branding-asset input[type='file'] {
+  min-height: var(--control-height);
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.psadt-branding-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 110px;
+  padding: 12px;
+  margin: 10px 0;
+  border: 1px solid #d2d5db;
+  border-radius: 8px;
+  background: #f5f6f8;
+  color: #526071;
+}
+.psadt-branding-preview.dark-preview {
+  background: var(--preview-dark-surface);
+  color: var(--preview-dark-ink);
+  border-color: var(--preview-dark-line);
+}
+.psadt-branding-preview img {
+  max-width: 100%;
+  max-height: 90px;
+  object-fit: contain;
+}
+.profile-package-options {
+  border: 0;
+  padding: 0;
+  margin: 12px 0;
+  min-width: 0;
+}
+.profile-package-options:disabled {
+  opacity: 0.6;
+}
+@media (max-width: 700px) {
+  .psadt-branding-assets {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "evergreen": "2608.2847.0",
+  "node": {
+    "24.14.0": {
+      "url": "https://nodejs.org/dist/v24.14.0/node-v24.14.0-win-x64.zip",
+      "sha256": "313FA40C0D7B18575821DE8CB17483031FE07D95DE5994F6F435F3B345F85C66"
+    }
+  },
+  "contentPrep": {
+    "url": "https://raw.githubusercontent.com/microsoft/Microsoft-Win32-Content-Prep-Tool/99dbe4bed2e558e5e14722eded97a7538da015b6/IntuneWinAppUtil.exe",
+    "sha256": "C1BA45B5CB939E84AF064BB7FF4B38FB3DFE33C8DC1078FD9B157672EAE671F6"
+  },
+  "modules": [
+    {
+      "name": "Evergreen",
+      "version": "2608.2847.0",
+      "sha256": "E1A8ED839A031BDBCE53A64C041B09104D1CC18589FD4DFF449839B60E27928E"
+    },
+    {
+      "name": "IntuneWin32App",
+      "version": "1.5.0",
+      "sha256": "2CB7137BA5039981D35E43E3CFD7C75128CB37CE1EC1BBF5248376D42CFC738B"
+    }
+  ]
+}

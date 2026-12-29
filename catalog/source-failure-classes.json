@@ -1,0 +1,1555 @@
+{
+  "schemaVersion": 1,
+  "classes": {
+    "transient": {
+      "title": "Source could not be reached",
+      "meaning": "The source read failed during transport or an upstream outage."
+    },
+    "rate-limited": {
+      "title": "Source requests limited",
+      "meaning": "The source has limited requests; respect its retry time."
+    },
+    "upstream-content": {
+      "title": "Source metadata needs refresh",
+      "meaning": "The upstream metadata is missing, inconsistent or unsupported."
+    },
+    "decision": {
+      "title": "Installer choice needs review",
+      "meaning": "Review the installer choice or detection configuration."
+    },
+    "configuration": {
+      "title": "Source configuration needs review",
+      "meaning": "Review source identity, credentials, permissions or recipe configuration."
+    },
+    "unclassified": {
+      "title": "Source failure not classified",
+      "meaning": "The available facts do not establish a source failure class."
+    }
+  },
+  "entries": [
+    {
+      "id": "installer-version-mismatch",
+      "match": { "codes": ["INSTALLER_VERSION_MISMATCH"] },
+      "class": "upstream-content",
+      "retryable": true,
+      "summary": "The installer contradicts the version listed by the source. A matching current build clears this issue.",
+      "fixture": {
+        "error": { "code": "INSTALLER_VERSION_MISMATCH" },
+        "context": {},
+        "expected": {
+          "class": "upstream-content",
+          "code": "INSTALLER_VERSION_MISMATCH",
+          "retryable": true
+        }
+      }
+    },
+    {
+      "id": "custom-source-not-found",
+      "match": { "codes": ["CUSTOM_SOURCE_NOT_FOUND"] },
+      "class": "configuration",
+      "retryable": false,
+      "summary": "Select a custom source owned by this customer.",
+      "fixture": {
+        "error": { "code": "CUSTOM_SOURCE_NOT_FOUND" },
+        "context": { "source": "custom" },
+        "expected": {
+          "class": "configuration",
+          "code": "CUSTOM_SOURCE_NOT_FOUND",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "id": "custom-source-version-required",
+      "match": { "codes": ["CUSTOM_SOURCE_VERSION_REQUIRED"] },
+      "class": "configuration",
+      "retryable": false,
+      "summary": "Select a verified version belonging to this customer custom source.",
+      "fixture": {
+        "error": { "code": "CUSTOM_SOURCE_VERSION_REQUIRED" },
+        "context": { "source": "custom" },
+        "expected": {
+          "class": "configuration",
+          "code": "CUSTOM_SOURCE_VERSION_REQUIRED",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "id": "custom-source-script-setup",
+      "match": { "codes": ["CUSTOM_SOURCE_SCRIPT_SETUP"] },
+      "class": "configuration",
+      "retryable": false,
+      "summary": "Script packages require custom detection and a supplied PNG icon.",
+      "fixture": {
+        "error": { "code": "CUSTOM_SOURCE_SCRIPT_SETUP" },
+        "context": { "source": "custom" },
+        "expected": {
+          "class": "configuration",
+          "code": "CUSTOM_SOURCE_SCRIPT_SETUP",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "id": "empty-candidates",
+      "match": {
+        "codes": ["NO_COMPATIBLE_VARIANT"],
+        "candidateCount": "zero"
+      },
+      "class": "upstream-content",
+      "retryable": true,
+      "summary": "The upstream metadata is missing, inconsistent or unsupported.",
+      "fixture": {
+        "error": {
+          "code": "NO_COMPATIBLE_VARIANT",
+          "sourceEvidence": {
+            "variants": []
+          }
+        },
+        "context": {},
+        "expected": {
+          "class": "upstream-content",
+          "code": "NO_COMPATIBLE_VARIANT",
+          "retryable": true
+        }
+      },
+      "deterministic": true
+    },
+    {
+      "id": "rejected-candidates",
+      "match": {
+        "codes": ["NO_COMPATIBLE_VARIANT"],
+        "candidateCount": "positive"
+      },
+      "class": "decision",
+      "retryable": false,
+      "summary": "Review the installer choice or detection configuration.",
+      "fixture": {
+        "error": {
+          "code": "NO_COMPATIBLE_VARIANT",
+          "sourceEvidence": {
+            "variants": [
+              {
+                "type": "exe"
+              }
+            ]
+          }
+        },
+        "context": {},
+        "expected": {
+          "class": "decision",
+          "code": "NO_COMPATIBLE_VARIANT",
+          "retryable": false
+        }
+      },
+      "deterministic": true
+    },
+    {
+      "id": "package-format-changed",
+      "match": {
+        "codes": ["PACKAGE_FORMAT_CHANGED"]
+      },
+      "class": "decision",
+      "retryable": false,
+      "summary": "Review the installer for a new application profile.",
+      "fixture": {
+        "error": {
+          "code": "PACKAGE_FORMAT_CHANGED",
+          "sourceEvidence": {
+            "variants": []
+          }
+        },
+        "context": {},
+        "expected": {
+          "class": "decision",
+          "code": "PACKAGE_FORMAT_CHANGED",
+          "retryable": false
+        }
+      },
+      "deterministic": true
+    },
+    {
+      "id": "context-contradiction",
+      "match": {
+        "codes": ["INSTALL_CONTEXT_CONTRADICTION"]
+      },
+      "class": "decision",
+      "retryable": false,
+      "summary": "Review the installer choice or detection configuration.",
+      "fixture": {
+        "error": {
+          "code": "INSTALL_CONTEXT_CONTRADICTION"
+        },
+        "context": {},
+        "expected": {
+          "class": "decision",
+          "code": "INSTALL_CONTEXT_CONTRADICTION",
+          "retryable": false
+        }
+      },
+      "deterministic": true
+    },
+    {
+      "id": "custom-detection-required",
+      "match": {
+        "codes": ["CUSTOM_DETECTION_REQUIRED"]
+      },
+      "class": "decision",
+      "retryable": false,
+      "summary": "Review the installer choice or detection configuration.",
+      "fixture": {
+        "error": {
+          "code": "CUSTOM_DETECTION_REQUIRED"
+        },
+        "context": {},
+        "expected": {
+          "class": "decision",
+          "code": "CUSTOM_DETECTION_REQUIRED",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "id": "no-native-arm64",
+      "match": {
+        "codes": ["NO_NATIVE_ARM64"]
+      },
+      "class": "decision",
+      "retryable": false,
+      "summary": "Review the installer choice or detection configuration.",
+      "fixture": {
+        "error": {
+          "code": "NO_NATIVE_ARM64"
+        },
+        "context": {},
+        "expected": {
+          "class": "decision",
+          "code": "NO_NATIVE_ARM64",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "id": "source-configuration",
+      "match": {
+        "codes": ["SOURCE_CONFIGURATION"]
+      },
+      "class": "configuration",
+      "retryable": false,
+      "summary": "Review source identity, credentials, permissions or recipe configuration.",
+      "fixture": {
+        "error": {
+          "code": "SOURCE_CONFIGURATION"
+        },
+        "context": {},
+        "expected": {
+          "class": "configuration",
+          "code": "SOURCE_CONFIGURATION",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "id": "source-host-not-approved",
+      "match": {
+        "codes": ["SOURCE_HOST_NOT_APPROVED"]
+      },
+      "class": "configuration",
+      "retryable": false,
+      "summary": "Review source identity, credentials, permissions or recipe configuration.",
+      "fixture": {
+        "error": {
+          "code": "SOURCE_HOST_NOT_APPROVED"
+        },
+        "context": {},
+        "expected": {
+          "class": "configuration",
+          "code": "SOURCE_HOST_NOT_APPROVED",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "id": "upstream-redirect",
+      "match": {
+        "codes": ["UPSTREAM_REDIRECT"]
+      },
+      "class": "configuration",
+      "retryable": false,
+      "summary": "Review source identity, credentials, permissions or recipe configuration.",
+      "fixture": {
+        "error": {
+          "code": "UPSTREAM_REDIRECT"
+        },
+        "context": {},
+        "expected": {
+          "class": "configuration",
+          "code": "UPSTREAM_REDIRECT",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "id": "upstream-too-large",
+      "match": {
+        "codes": ["UPSTREAM_TOO_LARGE"]
+      },
+      "class": "upstream-content",
+      "retryable": true,
+      "summary": "The upstream metadata is missing, inconsistent or unsupported.",
+      "fixture": {
+        "error": {
+          "code": "UPSTREAM_TOO_LARGE"
+        },
+        "context": {},
+        "expected": {
+          "class": "upstream-content",
+          "code": "UPSTREAM_TOO_LARGE",
+          "retryable": true
+        }
+      }
+    },
+    {
+      "id": "manifest-invalid",
+      "match": {
+        "codes": ["MANIFEST_INVALID"]
+      },
+      "class": "upstream-content",
+      "retryable": true,
+      "summary": "The upstream metadata is missing, inconsistent or unsupported.",
+      "fixture": {
+        "error": {
+          "code": "MANIFEST_INVALID"
+        },
+        "context": {},
+        "expected": {
+          "class": "upstream-content",
+          "code": "MANIFEST_INVALID",
+          "retryable": true
+        }
+      }
+    },
+    {
+      "id": "release-template-text",
+      "match": {
+        "codes": ["RELEASE_TEMPLATE_TEXT"]
+      },
+      "class": "upstream-content",
+      "retryable": true,
+      "summary": "The source supplied text that is reserved for script template markers. Nothing was stored or generated; the source needs corrected metadata.",
+      "fixture": {
+        "error": {
+          "code": "RELEASE_TEMPLATE_TEXT"
+        },
+        "context": {},
+        "expected": {
+          "class": "upstream-content",
+          "code": "RELEASE_TEMPLATE_TEXT",
+          "retryable": true
+        }
+      }
+    },
+    {
+      "id": "manifest-identity-mismatch",
+      "match": {
+        "codes": ["MANIFEST_IDENTITY_MISMATCH"]
+      },
+      "class": "upstream-content",
+      "retryable": true,
+      "summary": "The upstream metadata is missing, inconsistent or unsupported.",
+      "fixture": {
+        "error": {
+          "code": "MANIFEST_IDENTITY_MISMATCH"
+        },
+        "context": {},
+        "expected": {
+          "class": "upstream-content",
+          "code": "MANIFEST_IDENTITY_MISMATCH",
+          "retryable": true
+        }
+      }
+    },
+    {
+      "id": "github-metadata-invalid",
+      "match": {
+        "codes": ["GITHUB_METADATA_INVALID"]
+      },
+      "class": "upstream-content",
+      "retryable": true,
+      "summary": "The upstream metadata is missing, inconsistent or unsupported.",
+      "fixture": {
+        "error": {
+          "code": "GITHUB_METADATA_INVALID"
+        },
+        "context": {},
+        "expected": {
+          "class": "upstream-content",
+          "code": "GITHUB_METADATA_INVALID",
+          "retryable": true
+        }
+      }
+    },
+    {
+      "id": "github-identity-mismatch",
+      "match": {
+        "codes": ["GITHUB_IDENTITY_MISMATCH"]
+      },
+      "class": "upstream-content",
+      "retryable": true,
+      "summary": "The upstream metadata is missing, inconsistent or unsupported.",
+      "fixture": {
+        "error": {
+          "code": "GITHUB_IDENTITY_MISMATCH"
+        },
+        "context": {},
+        "expected": {
+          "class": "upstream-content",
+          "code": "GITHUB_IDENTITY_MISMATCH",
+          "retryable": true
+        }
+      }
+    },
+    {
+      "id": "github-selection-required",
+      "match": {
+        "codes": ["GITHUB_SELECTION_REQUIRED"]
+      },
+      "class": "decision",
+      "retryable": false,
+      "summary": "Review the installer choice or detection configuration.",
+      "fixture": {
+        "error": {
+          "code": "GITHUB_SELECTION_REQUIRED"
+        },
+        "context": {},
+        "expected": {
+          "class": "decision",
+          "code": "GITHUB_SELECTION_REQUIRED",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "id": "http-429",
+      "match": {
+        "httpStatuses": [429]
+      },
+      "class": "rate-limited",
+      "retryable": true,
+      "summary": "The source has limited requests; respect its retry time.",
+      "fixture": {
+        "error": {
+          "code": "UPSTREAM_HTTP",
+          "httpStatus": 429,
+          "host": "metadata.test"
+        },
+        "context": {},
+        "expected": {
+          "class": "rate-limited",
+          "code": "UPSTREAM_HTTP",
+          "retryable": true,
+          "httpStatus": 429,
+          "host": "metadata.test"
+        }
+      }
+    },
+    {
+      "id": "http-403-limit",
+      "match": {
+        "httpStatuses": [403],
+        "rateLimitEvidence": true
+      },
+      "class": "rate-limited",
+      "retryable": true,
+      "summary": "The source has limited requests; respect its retry time.",
+      "fixture": {
+        "error": {
+          "code": "UPSTREAM_HTTP",
+          "httpStatus": 403,
+          "headers": {
+            "x-ratelimit-remaining": "0"
+          }
+        },
+        "context": {},
+        "expected": {
+          "class": "rate-limited",
+          "code": "UPSTREAM_HTTP",
+          "retryable": true,
+          "httpStatus": 403
+        }
+      }
+    },
+    {
+      "id": "http-503-limit",
+      "match": {
+        "httpStatuses": [503],
+        "retryAfterEvidence": true
+      },
+      "class": "rate-limited",
+      "retryable": true,
+      "summary": "The source has limited requests; respect its retry time.",
+      "fixture": {
+        "error": {
+          "code": "UPSTREAM_HTTP",
+          "httpStatus": 503,
+          "retryAfterMs": 60000
+        },
+        "context": {},
+        "expected": {
+          "class": "rate-limited",
+          "code": "UPSTREAM_HTTP",
+          "retryable": true,
+          "httpStatus": 503,
+          "retryAfterMs": 60000
+        }
+      }
+    },
+    {
+      "id": "http-permission",
+      "match": {
+        "httpStatuses": [401, 403]
+      },
+      "class": "configuration",
+      "retryable": false,
+      "summary": "Review source identity, credentials, permissions or recipe configuration.",
+      "fixture": {
+        "error": {
+          "code": "UPSTREAM_HTTP",
+          "httpStatus": 403
+        },
+        "context": {},
+        "expected": {
+          "class": "configuration",
+          "code": "UPSTREAM_HTTP",
+          "retryable": false,
+          "httpStatus": 403
+        }
+      }
+    },
+    {
+      "id": "manifest-404",
+      "match": {
+        "httpStatuses": [404],
+        "operation": "manifest"
+      },
+      "class": "upstream-content",
+      "retryable": true,
+      "summary": "The upstream metadata is missing, inconsistent or unsupported.",
+      "fixture": {
+        "error": {
+          "code": "UPSTREAM_HTTP",
+          "httpStatus": 404
+        },
+        "context": {
+          "operation": "manifest"
+        },
+        "expected": {
+          "class": "upstream-content",
+          "code": "UPSTREAM_HTTP",
+          "retryable": true,
+          "httpStatus": 404
+        }
+      }
+    },
+    {
+      "id": "repository-404",
+      "match": {
+        "httpStatuses": [404],
+        "source": "github"
+      },
+      "class": "configuration",
+      "retryable": false,
+      "summary": "Review source identity, credentials, permissions or recipe configuration.",
+      "fixture": {
+        "error": {
+          "code": "UPSTREAM_HTTP",
+          "httpStatus": 404
+        },
+        "context": {
+          "source": "github"
+        },
+        "expected": {
+          "class": "configuration",
+          "code": "UPSTREAM_HTTP",
+          "retryable": false,
+          "httpStatus": 404
+        }
+      }
+    },
+    {
+      "id": "http-outage",
+      "match": {
+        "minHttpStatus": 500,
+        "maxHttpStatus": 599
+      },
+      "class": "transient",
+      "retryable": true,
+      "summary": "The source read failed during transport or an upstream outage.",
+      "fixture": {
+        "error": {
+          "code": "UPSTREAM_HTTP",
+          "httpStatus": 503
+        },
+        "context": {},
+        "expected": {
+          "class": "transient",
+          "code": "UPSTREAM_HTTP",
+          "retryable": true,
+          "httpStatus": 503
+        }
+      }
+    },
+    {
+      "id": "upstream-network",
+      "match": {
+        "codes": ["UPSTREAM_NETWORK"]
+      },
+      "class": "transient",
+      "retryable": true,
+      "summary": "The source read failed during transport or an upstream outage.",
+      "fixture": {
+        "error": {
+          "code": "UPSTREAM_NETWORK"
+        },
+        "context": {},
+        "expected": {
+          "class": "transient",
+          "code": "UPSTREAM_NETWORK",
+          "retryable": true
+        }
+      }
+    },
+    {
+      "id": "upstream-timeout",
+      "match": {
+        "codes": ["UPSTREAM_TIMEOUT"]
+      },
+      "class": "transient",
+      "retryable": true,
+      "summary": "The source read failed during transport or an upstream outage.",
+      "fixture": {
+        "error": {
+          "code": "UPSTREAM_TIMEOUT"
+        },
+        "context": {},
+        "expected": {
+          "class": "transient",
+          "code": "UPSTREAM_TIMEOUT",
+          "retryable": true
+        }
+      }
+    },
+    {
+      "id": "upstream-circuit-open",
+      "match": {
+        "codes": ["UPSTREAM_CIRCUIT_OPEN"]
+      },
+      "class": "transient",
+      "retryable": true,
+      "summary": "The source read failed during transport or an upstream outage.",
+      "fixture": {
+        "error": {
+          "code": "UPSTREAM_CIRCUIT_OPEN"
+        },
+        "context": {},
+        "expected": {
+          "class": "transient",
+          "code": "UPSTREAM_CIRCUIT_OPEN",
+          "retryable": true
+        }
+      }
+    },
+    {
+      "id": "service-restarted",
+      "match": {
+        "codes": ["SERVICE_RESTARTED"]
+      },
+      "class": "transient",
+      "retryable": true,
+      "summary": "The source read failed during transport or an upstream outage.",
+      "fixture": {
+        "error": {
+          "code": "SERVICE_RESTARTED"
+        },
+        "context": {},
+        "expected": {
+          "class": "transient",
+          "code": "SERVICE_RESTARTED",
+          "retryable": true
+        }
+      }
+    },
+    {
+      "id": "econnreset",
+      "match": {
+        "codes": ["ECONNRESET"]
+      },
+      "class": "transient",
+      "retryable": true,
+      "summary": "The source read failed during transport or an upstream outage.",
+      "fixture": {
+        "error": {
+          "code": "ECONNRESET"
+        },
+        "context": {},
+        "expected": {
+          "class": "transient",
+          "code": "ECONNRESET",
+          "retryable": true
+        }
+      }
+    },
+    {
+      "id": "econnrefused",
+      "match": {
+        "codes": ["ECONNREFUSED"]
+      },
+      "class": "transient",
+      "retryable": true,
+      "summary": "The source read failed during transport or an upstream outage.",
+      "fixture": {
+        "error": {
+          "code": "ECONNREFUSED"
+        },
+        "context": {},
+        "expected": {
+          "class": "transient",
+          "code": "ECONNREFUSED",
+          "retryable": true
+        }
+      }
+    },
+    {
+      "id": "enotfound",
+      "match": {
+        "codes": ["ENOTFOUND"]
+      },
+      "class": "transient",
+      "retryable": true,
+      "summary": "The source read failed during transport or an upstream outage.",
+      "fixture": {
+        "error": {
+          "code": "ENOTFOUND"
+        },
+        "context": {},
+        "expected": {
+          "class": "transient",
+          "code": "ENOTFOUND",
+          "retryable": true
+        }
+      }
+    },
+    {
+      "id": "eai-again",
+      "match": {
+        "codes": ["EAI_AGAIN"]
+      },
+      "class": "transient",
+      "retryable": true,
+      "summary": "The source read failed during transport or an upstream outage.",
+      "fixture": {
+        "error": {
+          "code": "EAI_AGAIN"
+        },
+        "context": {},
+        "expected": {
+          "class": "transient",
+          "code": "EAI_AGAIN",
+          "retryable": true
+        }
+      }
+    },
+    {
+      "id": "etimedout",
+      "match": {
+        "codes": ["ETIMEDOUT"]
+      },
+      "class": "transient",
+      "retryable": true,
+      "summary": "The source read failed during transport or an upstream outage.",
+      "fixture": {
+        "error": {
+          "code": "ETIMEDOUT"
+        },
+        "context": {},
+        "expected": {
+          "class": "transient",
+          "code": "ETIMEDOUT",
+          "retryable": true
+        }
+      }
+    },
+    {
+      "id": "epipe",
+      "match": {
+        "codes": ["EPIPE"]
+      },
+      "class": "transient",
+      "retryable": true,
+      "summary": "The source read failed during transport or an upstream outage.",
+      "fixture": {
+        "error": {
+          "code": "EPIPE"
+        },
+        "context": {},
+        "expected": {
+          "class": "transient",
+          "code": "EPIPE",
+          "retryable": true
+        }
+      }
+    },
+    {
+      "id": "err-tls-cert-altname-invalid",
+      "match": {
+        "codes": ["ERR_TLS_CERT_ALTNAME_INVALID"]
+      },
+      "class": "configuration",
+      "retryable": false,
+      "summary": "The upstream certificate could not be validated. Review certificate trust, validity and the requested hostname.",
+      "fixture": {
+        "error": {
+          "code": "ERR_TLS_CERT_ALTNAME_INVALID"
+        },
+        "context": {},
+        "expected": {
+          "class": "configuration",
+          "code": "ERR_TLS_CERT_ALTNAME_INVALID",
+          "retryable": false
+        }
+      },
+      "upstreamCode": "UPSTREAM_TLS_TRUST"
+    },
+    {
+      "id": "cert-has-expired",
+      "match": {
+        "codes": ["CERT_HAS_EXPIRED"]
+      },
+      "class": "configuration",
+      "retryable": false,
+      "summary": "The upstream certificate could not be validated. Review certificate trust, validity and the requested hostname.",
+      "fixture": {
+        "error": {
+          "code": "CERT_HAS_EXPIRED"
+        },
+        "context": {},
+        "expected": {
+          "class": "configuration",
+          "code": "CERT_HAS_EXPIRED",
+          "retryable": false
+        }
+      },
+      "upstreamCode": "UPSTREAM_TLS_TRUST"
+    },
+    {
+      "id": "depth-zero-self-signed-cert",
+      "match": {
+        "codes": ["DEPTH_ZERO_SELF_SIGNED_CERT"]
+      },
+      "class": "configuration",
+      "retryable": false,
+      "summary": "The upstream certificate could not be validated. Review certificate trust, validity and the requested hostname.",
+      "fixture": {
+        "error": {
+          "code": "DEPTH_ZERO_SELF_SIGNED_CERT"
+        },
+        "context": {},
+        "expected": {
+          "class": "configuration",
+          "code": "DEPTH_ZERO_SELF_SIGNED_CERT",
+          "retryable": false
+        }
+      },
+      "upstreamCode": "UPSTREAM_TLS_TRUST"
+    },
+    {
+      "id": "unable-to-verify-leaf-signature",
+      "match": {
+        "codes": ["UNABLE_TO_VERIFY_LEAF_SIGNATURE"]
+      },
+      "class": "configuration",
+      "retryable": false,
+      "summary": "The upstream certificate could not be validated. Review certificate trust, validity and the requested hostname.",
+      "fixture": {
+        "error": {
+          "code": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+        },
+        "context": {},
+        "expected": {
+          "class": "configuration",
+          "code": "UNABLE_TO_VERIFY_LEAF_SIGNATURE",
+          "retryable": false
+        }
+      },
+      "upstreamCode": "UPSTREAM_TLS_TRUST"
+    },
+    {
+      "id": "und-err-connect-timeout",
+      "match": {
+        "codes": ["UND_ERR_CONNECT_TIMEOUT"]
+      },
+      "class": "transient",
+      "retryable": true,
+      "summary": "The source read failed during transport or an upstream outage.",
+      "fixture": {
+        "error": {
+          "code": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        "context": {},
+        "expected": {
+          "class": "transient",
+          "code": "UND_ERR_CONNECT_TIMEOUT",
+          "retryable": true
+        }
+      }
+    },
+    {
+      "id": "und-err-headers-timeout",
+      "match": {
+        "codes": ["UND_ERR_HEADERS_TIMEOUT"]
+      },
+      "class": "transient",
+      "retryable": true,
+      "summary": "The source read failed during transport or an upstream outage.",
+      "fixture": {
+        "error": {
+          "code": "UND_ERR_HEADERS_TIMEOUT"
+        },
+        "context": {},
+        "expected": {
+          "class": "transient",
+          "code": "UND_ERR_HEADERS_TIMEOUT",
+          "retryable": true
+        }
+      }
+    },
+    {
+      "id": "und-err-body-timeout",
+      "match": {
+        "codes": ["UND_ERR_BODY_TIMEOUT"]
+      },
+      "class": "transient",
+      "retryable": true,
+      "summary": "The source read failed during transport or an upstream outage.",
+      "fixture": {
+        "error": {
+          "code": "UND_ERR_BODY_TIMEOUT"
+        },
+        "context": {},
+        "expected": {
+          "class": "transient",
+          "code": "UND_ERR_BODY_TIMEOUT",
+          "retryable": true
+        }
+      }
+    },
+    {
+      "id": "und-err-socket",
+      "match": {
+        "codes": ["UND_ERR_SOCKET"]
+      },
+      "class": "transient",
+      "retryable": true,
+      "summary": "The source read failed during transport or an upstream outage.",
+      "fixture": {
+        "error": {
+          "code": "UND_ERR_SOCKET"
+        },
+        "context": {},
+        "expected": {
+          "class": "transient",
+          "code": "UND_ERR_SOCKET",
+          "retryable": true
+        }
+      }
+    },
+    {
+      "id": "unclassified",
+      "match": {
+        "codes": ["SOURCE_UNCLASSIFIED"]
+      },
+      "class": "unclassified",
+      "retryable": false,
+      "summary": "The available facts do not establish a source failure class.",
+      "fixture": {
+        "error": {
+          "message": "unbekannte Ursache"
+        },
+        "context": {},
+        "expected": {
+          "class": "unclassified",
+          "code": "SOURCE_UNCLASSIFIED",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "id": "reported-hold",
+      "match": {
+        "codes": ["UPSTREAM_HOLD"]
+      },
+      "class": "rate-limited",
+      "retryable": true,
+      "summary": "Source requests are held until the reported retry time.",
+      "fixture": {
+        "error": {
+          "code": "UPSTREAM_HOLD",
+          "retryAfterMs": 60000
+        },
+        "context": {},
+        "expected": {
+          "class": "rate-limited",
+          "code": "UPSTREAM_HOLD",
+          "retryable": true,
+          "retryAfterMs": 60000
+        }
+      }
+    },
+    {
+      "id": "self-signed-cert-in-chain",
+      "match": {
+        "codes": ["SELF_SIGNED_CERT_IN_CHAIN"]
+      },
+      "class": "configuration",
+      "retryable": false,
+      "summary": "The upstream certificate could not be validated. Review certificate trust, validity and the requested hostname.",
+      "fixture": {
+        "error": {
+          "code": "SELF_SIGNED_CERT_IN_CHAIN"
+        },
+        "context": {},
+        "expected": {
+          "class": "configuration",
+          "code": "SELF_SIGNED_CERT_IN_CHAIN",
+          "retryable": false
+        }
+      },
+      "upstreamCode": "UPSTREAM_TLS_TRUST"
+    },
+    {
+      "id": "unable-to-get-issuer-cert-locally",
+      "match": {
+        "codes": ["UNABLE_TO_GET_ISSUER_CERT_LOCALLY"]
+      },
+      "class": "configuration",
+      "retryable": false,
+      "summary": "The upstream certificate could not be validated. Review certificate trust, validity and the requested hostname.",
+      "fixture": {
+        "error": {
+          "code": "UNABLE_TO_GET_ISSUER_CERT_LOCALLY"
+        },
+        "context": {},
+        "expected": {
+          "class": "configuration",
+          "code": "UNABLE_TO_GET_ISSUER_CERT_LOCALLY",
+          "retryable": false
+        }
+      },
+      "upstreamCode": "UPSTREAM_TLS_TRUST"
+    },
+    {
+      "id": "upstream-tls-trust",
+      "match": {
+        "codes": ["UPSTREAM_TLS_TRUST"]
+      },
+      "class": "configuration",
+      "retryable": false,
+      "summary": "The upstream certificate could not be validated. Review certificate trust, validity and the requested hostname.",
+      "fixture": {
+        "error": {
+          "code": "UPSTREAM_TLS_TRUST"
+        },
+        "context": {},
+        "expected": {
+          "class": "configuration",
+          "code": "UPSTREAM_TLS_TRUST",
+          "retryable": false
+        }
+      },
+      "upstreamCode": "UPSTREAM_TLS_TRUST"
+    },
+    {
+      "id": "unable-to-get-issuer-cert",
+      "match": {
+        "codes": ["UNABLE_TO_GET_ISSUER_CERT"]
+      },
+      "class": "configuration",
+      "retryable": false,
+      "upstreamCode": "UPSTREAM_TLS_TRUST",
+      "summary": "The upstream certificate could not be validated. Review certificate trust, validity and the requested hostname.",
+      "fixture": {
+        "error": {
+          "code": "UNABLE_TO_GET_ISSUER_CERT"
+        },
+        "context": {},
+        "expected": {
+          "class": "configuration",
+          "code": "UNABLE_TO_GET_ISSUER_CERT",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "id": "unable-to-get-crl",
+      "match": {
+        "codes": ["UNABLE_TO_GET_CRL"]
+      },
+      "class": "configuration",
+      "retryable": false,
+      "upstreamCode": "UPSTREAM_TLS_TRUST",
+      "summary": "The upstream certificate could not be validated. Review certificate trust, validity and the requested hostname.",
+      "fixture": {
+        "error": {
+          "code": "UNABLE_TO_GET_CRL"
+        },
+        "context": {},
+        "expected": {
+          "class": "configuration",
+          "code": "UNABLE_TO_GET_CRL",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "id": "unable-to-decrypt-cert-signature",
+      "match": {
+        "codes": ["UNABLE_TO_DECRYPT_CERT_SIGNATURE"]
+      },
+      "class": "configuration",
+      "retryable": false,
+      "upstreamCode": "UPSTREAM_TLS_TRUST",
+      "summary": "The upstream certificate could not be validated. Review certificate trust, validity and the requested hostname.",
+      "fixture": {
+        "error": {
+          "code": "UNABLE_TO_DECRYPT_CERT_SIGNATURE"
+        },
+        "context": {},
+        "expected": {
+          "class": "configuration",
+          "code": "UNABLE_TO_DECRYPT_CERT_SIGNATURE",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "id": "unable-to-decrypt-crl-signature",
+      "match": {
+        "codes": ["UNABLE_TO_DECRYPT_CRL_SIGNATURE"]
+      },
+      "class": "configuration",
+      "retryable": false,
+      "upstreamCode": "UPSTREAM_TLS_TRUST",
+      "summary": "The upstream certificate could not be validated. Review certificate trust, validity and the requested hostname.",
+      "fixture": {
+        "error": {
+          "code": "UNABLE_TO_DECRYPT_CRL_SIGNATURE"
+        },
+        "context": {},
+        "expected": {
+          "class": "configuration",
+          "code": "UNABLE_TO_DECRYPT_CRL_SIGNATURE",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "id": "unable-to-decode-issuer-public-key",
+      "match": {
+        "codes": ["UNABLE_TO_DECODE_ISSUER_PUBLIC_KEY"]
+      },
+      "class": "configuration",
+      "retryable": false,
+      "upstreamCode": "UPSTREAM_TLS_TRUST",
+      "summary": "The upstream certificate could not be validated. Review certificate trust, validity and the requested hostname.",
+      "fixture": {
+        "error": {
+          "code": "UNABLE_TO_DECODE_ISSUER_PUBLIC_KEY"
+        },
+        "context": {},
+        "expected": {
+          "class": "configuration",
+          "code": "UNABLE_TO_DECODE_ISSUER_PUBLIC_KEY",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "id": "cert-signature-failure",
+      "match": {
+        "codes": ["CERT_SIGNATURE_FAILURE"]
+      },
+      "class": "configuration",
+      "retryable": false,
+      "upstreamCode": "UPSTREAM_TLS_TRUST",
+      "summary": "The upstream certificate could not be validated. Review certificate trust, validity and the requested hostname.",
+      "fixture": {
+        "error": {
+          "code": "CERT_SIGNATURE_FAILURE"
+        },
+        "context": {},
+        "expected": {
+          "class": "configuration",
+          "code": "CERT_SIGNATURE_FAILURE",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "id": "crl-signature-failure",
+      "match": {
+        "codes": ["CRL_SIGNATURE_FAILURE"]
+      },
+      "class": "configuration",
+      "retryable": false,
+      "upstreamCode": "UPSTREAM_TLS_TRUST",
+      "summary": "The upstream certificate could not be validated. Review certificate trust, validity and the requested hostname.",
+      "fixture": {
+        "error": {
+          "code": "CRL_SIGNATURE_FAILURE"
+        },
+        "context": {},
+        "expected": {
+          "class": "configuration",
+          "code": "CRL_SIGNATURE_FAILURE",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "id": "cert-not-yet-valid",
+      "match": {
+        "codes": ["CERT_NOT_YET_VALID"]
+      },
+      "class": "configuration",
+      "retryable": false,
+      "upstreamCode": "UPSTREAM_TLS_TRUST",
+      "summary": "The upstream certificate could not be validated. Review certificate trust, validity and the requested hostname.",
+      "fixture": {
+        "error": {
+          "code": "CERT_NOT_YET_VALID"
+        },
+        "context": {},
+        "expected": {
+          "class": "configuration",
+          "code": "CERT_NOT_YET_VALID",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "id": "crl-not-yet-valid",
+      "match": {
+        "codes": ["CRL_NOT_YET_VALID"]
+      },
+      "class": "configuration",
+      "retryable": false,
+      "upstreamCode": "UPSTREAM_TLS_TRUST",
+      "summary": "The upstream certificate could not be validated. Review certificate trust, validity and the requested hostname.",
+      "fixture": {
+        "error": {
+          "code": "CRL_NOT_YET_VALID"
+        },
+        "context": {},
+        "expected": {
+          "class": "configuration",
+          "code": "CRL_NOT_YET_VALID",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "id": "crl-has-expired",
+      "match": {
+        "codes": ["CRL_HAS_EXPIRED"]
+      },
+      "class": "configuration",
+      "retryable": false,
+      "upstreamCode": "UPSTREAM_TLS_TRUST",
+      "summary": "The upstream certificate could not be validated. Review certificate trust, validity and the requested hostname.",
+      "fixture": {
+        "error": {
+          "code": "CRL_HAS_EXPIRED"
+        },
+        "context": {},
+        "expected": {
+          "class": "configuration",
+          "code": "CRL_HAS_EXPIRED",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "id": "error-in-cert-not-before-field",
+      "match": {
+        "codes": ["ERROR_IN_CERT_NOT_BEFORE_FIELD"]
+      },
+      "class": "configuration",
+      "retryable": false,
+      "upstreamCode": "UPSTREAM_TLS_TRUST",
+      "summary": "The upstream certificate could not be validated. Review certificate trust, validity and the requested hostname.",
+      "fixture": {
+        "error": {
+          "code": "ERROR_IN_CERT_NOT_BEFORE_FIELD"
+        },
+        "context": {},
+        "expected": {
+          "class": "configuration",
+          "code": "ERROR_IN_CERT_NOT_BEFORE_FIELD",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "id": "error-in-cert-not-after-field",
+      "match": {
+        "codes": ["ERROR_IN_CERT_NOT_AFTER_FIELD"]
+      },
+      "class": "configuration",
+      "retryable": false,
+      "upstreamCode": "UPSTREAM_TLS_TRUST",
+      "summary": "The upstream certificate could not be validated. Review certificate trust, validity and the requested hostname.",
+      "fixture": {
+        "error": {
+          "code": "ERROR_IN_CERT_NOT_AFTER_FIELD"
+        },
+        "context": {},
+        "expected": {
+          "class": "configuration",
+          "code": "ERROR_IN_CERT_NOT_AFTER_FIELD",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "id": "error-in-crl-last-update-field",
+      "match": {
+        "codes": ["ERROR_IN_CRL_LAST_UPDATE_FIELD"]
+      },
+      "class": "configuration",
+      "retryable": false,
+      "upstreamCode": "UPSTREAM_TLS_TRUST",
+      "summary": "The upstream certificate could not be validated. Review certificate trust, validity and the requested hostname.",
+      "fixture": {
+        "error": {
+          "code": "ERROR_IN_CRL_LAST_UPDATE_FIELD"
+        },
+        "context": {},
+        "expected": {
+          "class": "configuration",
+          "code": "ERROR_IN_CRL_LAST_UPDATE_FIELD",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "id": "error-in-crl-next-update-field",
+      "match": {
+        "codes": ["ERROR_IN_CRL_NEXT_UPDATE_FIELD"]
+      },
+      "class": "configuration",
+      "retryable": false,
+      "upstreamCode": "UPSTREAM_TLS_TRUST",
+      "summary": "The upstream certificate could not be validated. Review certificate trust, validity and the requested hostname.",
+      "fixture": {
+        "error": {
+          "code": "ERROR_IN_CRL_NEXT_UPDATE_FIELD"
+        },
+        "context": {},
+        "expected": {
+          "class": "configuration",
+          "code": "ERROR_IN_CRL_NEXT_UPDATE_FIELD",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "id": "out-of-mem",
+      "match": {
+        "codes": ["OUT_OF_MEM"]
+      },
+      "class": "transient",
+      "retryable": true,
+      "summary": "The source read failed because the verifier ran out of memory. Retry after resources recover.",
+      "fixture": {
+        "error": {
+          "code": "OUT_OF_MEM"
+        },
+        "context": {},
+        "expected": {
+          "class": "transient",
+          "code": "OUT_OF_MEM",
+          "retryable": true
+        }
+      }
+    },
+    {
+      "id": "cert-chain-too-long",
+      "match": {
+        "codes": ["CERT_CHAIN_TOO_LONG"]
+      },
+      "class": "configuration",
+      "retryable": false,
+      "upstreamCode": "UPSTREAM_TLS_TRUST",
+      "summary": "The upstream certificate could not be validated. Review certificate trust, validity and the requested hostname.",
+      "fixture": {
+        "error": {
+          "code": "CERT_CHAIN_TOO_LONG"
+        },
+        "context": {},
+        "expected": {
+          "class": "configuration",
+          "code": "CERT_CHAIN_TOO_LONG",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "id": "cert-revoked",
+      "match": {
+        "codes": ["CERT_REVOKED"]
+      },
+      "class": "configuration",
+      "retryable": false,
+      "upstreamCode": "UPSTREAM_TLS_TRUST",
+      "summary": "The upstream certificate could not be validated. Review certificate trust, validity and the requested hostname.",
+      "fixture": {
+        "error": {
+          "code": "CERT_REVOKED"
+        },
+        "context": {},
+        "expected": {
+          "class": "configuration",
+          "code": "CERT_REVOKED",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "id": "invalid-ca",
+      "match": {
+        "codes": ["INVALID_CA"]
+      },
+      "class": "configuration",
+      "retryable": false,
+      "upstreamCode": "UPSTREAM_TLS_TRUST",
+      "summary": "The upstream certificate could not be validated. Review certificate trust, validity and the requested hostname.",
+      "fixture": {
+        "error": {
+          "code": "INVALID_CA"
+        },
+        "context": {},
+        "expected": {
+          "class": "configuration",
+          "code": "INVALID_CA",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "id": "path-length-exceeded",
+      "match": {
+        "codes": ["PATH_LENGTH_EXCEEDED"]
+      },
+      "class": "configuration",
+      "retryable": false,
+      "upstreamCode": "UPSTREAM_TLS_TRUST",
+      "summary": "The upstream certificate could not be validated. Review certificate trust, validity and the requested hostname.",
+      "fixture": {
+        "error": {
+          "code": "PATH_LENGTH_EXCEEDED"
+        },
+        "context": {},
+        "expected": {
+          "class": "configuration",
+          "code": "PATH_LENGTH_EXCEEDED",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "id": "invalid-purpose",
+      "match": {
+        "codes": ["INVALID_PURPOSE"]
+      },
+      "class": "configuration",
+      "retryable": false,
+      "upstreamCode": "UPSTREAM_TLS_TRUST",
+      "summary": "The upstream certificate could not be validated. Review certificate trust, validity and the requested hostname.",
+      "fixture": {
+        "error": {
+          "code": "INVALID_PURPOSE"
+        },
+        "context": {},
+        "expected": {
+          "class": "configuration",
+          "code": "INVALID_PURPOSE",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "id": "cert-untrusted",
+      "match": {
+        "codes": ["CERT_UNTRUSTED"]
+      },
+      "class": "configuration",
+      "retryable": false,
+      "upstreamCode": "UPSTREAM_TLS_TRUST",
+      "summary": "The upstream certificate could not be validated. Review certificate trust, validity and the requested hostname.",
+      "fixture": {
+        "error": {
+          "code": "CERT_UNTRUSTED"
+        },
+        "context": {},
+        "expected": {
+          "class": "configuration",
+          "code": "CERT_UNTRUSTED",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "id": "cert-rejected",
+      "match": {
+        "codes": ["CERT_REJECTED"]
+      },
+      "class": "configuration",
+      "retryable": false,
+      "upstreamCode": "UPSTREAM_TLS_TRUST",
+      "summary": "The upstream certificate could not be validated. Review certificate trust, validity and the requested hostname.",
+      "fixture": {
+        "error": {
+          "code": "CERT_REJECTED"
+        },
+        "context": {},
+        "expected": {
+          "class": "configuration",
+          "code": "CERT_REJECTED",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "id": "hostname-mismatch",
+      "match": {
+        "codes": ["HOSTNAME_MISMATCH"]
+      },
+      "class": "configuration",
+      "retryable": false,
+      "upstreamCode": "UPSTREAM_TLS_TRUST",
+      "summary": "The upstream certificate could not be validated. Review certificate trust, validity and the requested hostname.",
+      "fixture": {
+        "error": {
+          "code": "HOSTNAME_MISMATCH"
+        },
+        "context": {},
+        "expected": {
+          "class": "configuration",
+          "code": "HOSTNAME_MISMATCH",
+          "retryable": false
+        }
+      }
+    }
+  ]
+}

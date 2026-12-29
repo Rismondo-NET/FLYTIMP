@@ -1,0 +1,54 @@
+{
+  "name": "flytimp",
+  "description": "FLYTIMP — self-hosted application discovery, PSADT packaging and Microsoft Intune delivery.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Rismondo-NET/FLYTIMP.git"
+  },
+  "homepage": "https://github.com/Rismondo-NET/FLYTIMP#readme",
+  "bugs": {
+    "url": "https://github.com/Rismondo-NET/FLYTIMP/issues"
+  },
+  "version": "0.60.5",
+  "license": "AGPL-3.0-only",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "licenses": "node tools/third-party-notices.mjs",
+    "start": "node server/index.js",
+    "demo": "node tools/demo.mjs",
+    "test": "node --test test/*.test.js",
+    "test:mutations": "node tools/test-mutations.mjs",
+    "format": "prettier --write \"**/*.{js,mjs,cjs,ts,html,css,json,yaml,yml}\"",
+    "format:check": "prettier --check \"**/*.{js,mjs,cjs,ts,html,css,json,yaml,yml}\"",
+    "check:syntax": "node tools/check-syntax.mjs",
+    "check": "npm run check:syntax",
+    "docs:check": "node tools/check-docs.mjs",
+    "test:temp": "node tools/check-test-temp.mjs",
+    "typecheck:node": "tsc -p tsconfig.node.json",
+    "typecheck:browser": "tsc -p tsconfig.browser.json",
+    "typecheck": "npm run typecheck:node && npm run typecheck:browser"
+  },
+  "dependencies": {
+    "@node-saml/node-saml": "5.1.0",
+    "@xmldom/xmldom": "0.8.15",
+    "express": "5.1.0",
+    "ldapts": "9.0.0",
+    "nodemailer": "10.6.7",
+    "openid-client": "6.8.8",
+    "pdfkit": "0.20.2",
+    "yaml": "2.9.0",
+    "zod": "3.25.76"
+  },
+  "devDependencies": {
+    "@types/express": "5.0.6",
+    "@types/node": "24.13.0",
+    "@types/pdfkit": "0.17.6",
+    "prettier": "3.9.9",
+    "typescript": "6.0.2",
+    "xml-crypto": "6.1.2"
+  }
+}

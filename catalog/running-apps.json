@@ -1,0 +1,37 @@
+[
+  {
+    "id": "microsoft-vscode-stable",
+    "name": "Visual Studio Code Stable",
+    "reviewedAt": "2026-09-26",
+    "matches": [
+      {
+        "source": "evergreen",
+        "id": "MicrosoftVisualStudioCode",
+        "filters": { "Channel": "Stable" }
+      },
+      { "source": "winget", "id": "Microsoft.VisualStudioCode", "filters": {} }
+    ],
+    "processes": [{ "name": "Code", "description": "Visual Studio Code" }],
+    "notes": "Stable desktop edition only. The installer checks an application mutex. This list identifies the application process; it does not prove that every installation requires closure.",
+    "references": [
+      "https://code.visualstudio.com/docs/setup/portable",
+      "https://github.com/microsoft/vscode/blob/main/build/win32/code.iss"
+    ]
+  },
+  {
+    "id": "mozilla-firefox",
+    "name": "Mozilla Firefox",
+    "reviewedAt": "2026-09-26",
+    "matches": [
+      { "source": "evergreen", "id": "MozillaFirefox", "filters": {} },
+      { "source": "winget", "id": "Mozilla.Firefox", "filters": {} },
+      { "source": "winget", "id": "Mozilla.Firefox.ESR", "filters": {} }
+    ],
+    "processes": [{ "name": "firefox", "description": "Mozilla Firefox" }],
+    "notes": "Firefox editions share this executable name. A name-based policy can affect other Firefox installations on the device. Review that scope before enabling it.",
+    "references": [
+      "https://support.mozilla.org/en-US/kb/firefox-already-running-not-responding",
+      "https://firefox-source-docs.mozilla.org/browser/installer/windows/installer/FullConfig.html"
+    ]
+  }
+]

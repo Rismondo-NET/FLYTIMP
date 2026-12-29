@@ -1,0 +1,61 @@
+[
+  {
+    "name": "Google Chrome",
+    "publisher": "Google",
+    "source": "evergreen",
+    "evergreenName": "GoogleChrome",
+    "architecture": "x64",
+    "filters": { "Channel": "Stable" },
+    "allowedHosts": ["dl.google.com", "dl.googleusercontent.com"],
+    "iconUrl": "https://raw.githubusercontent.com/aaronparker/icons/main/companyportal/Google-Chrome.png",
+    "installArgs": "",
+    "uninstallFile": "",
+    "uninstallArgs": "",
+    "detectionPath": "%ProgramFiles%\\Google\\Chrome\\Application",
+    "detectionFile": "chrome.exe",
+    "signerPattern": "CN=\"Google LLC\", O=\"Google LLC\"",
+    "requireSignature": true
+  },
+  {
+    "name": "Mozilla Firefox",
+    "publisher": "Mozilla",
+    "source": "evergreen",
+    "evergreenName": "MozillaFirefox",
+    "architecture": "x64",
+    "filters": { "Channel": "Current", "Language": "en-US" },
+    "allowedHosts": [
+      "download.mozilla.org",
+      "download-installer.cdn.mozilla.net",
+      "archive.mozilla.org"
+    ],
+    "iconUrl": "https://raw.githubusercontent.com/aaronparker/icons/main/companyportal/Mozilla-Firefox.png",
+    "installArgs": "",
+    "uninstallFile": "%ProgramFiles%\\Mozilla Firefox\\uninstall\\helper.exe",
+    "uninstallArgs": "/S",
+    "detectionPath": "%ProgramFiles%\\Mozilla Firefox",
+    "detectionFile": "firefox.exe",
+    "signerPattern": "CN=\"Mozilla Corporation\", O=\"Mozilla Corporation\"",
+    "requireSignature": true
+  },
+  {
+    "name": "Visual Studio Code",
+    "publisher": "Microsoft",
+    "source": "evergreen",
+    "evergreenName": "MicrosoftVisualStudioCode",
+    "architecture": "x64",
+    "filters": { "Channel": "Stable", "Platform": "win32-x64" },
+    "allowedHosts": [
+      "update.code.visualstudio.com",
+      "vscode.download.prss.microsoft.com",
+      "az764295.vo.msecnd.net"
+    ],
+    "iconUrl": "https://raw.githubusercontent.com/aaronparker/icons/main/companyportal/Microsoft-VSCode.png",
+    "installArgs": "/VERYSILENT /NORESTART /MERGETASKS=!runcode",
+    "uninstallFile": "%ProgramFiles%\\Microsoft VS Code\\unins000.exe",
+    "uninstallArgs": "/VERYSILENT /NORESTART",
+    "detectionPath": "%ProgramFiles%\\Microsoft VS Code",
+    "detectionFile": "Code.exe",
+    "signerPattern": "CN=\"Microsoft Corporation\", O=\"Microsoft Corporation\"",
+    "requireSignature": true
+  }
+]

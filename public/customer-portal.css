@@ -1,0 +1,53 @@
+.customer-portal {
+  max-width: 112rem;
+  margin-inline: auto;
+  padding: var(--space-8);
+}
+.customer-portal .portal-brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+}
+.customer-portal .page-title {
+  margin-bottom: 0;
+}
+.customer-portal #portal-customer-field {
+  width: min(100%, 26rem);
+  margin-bottom: 0;
+}
+.customer-portal #portal-status {
+  margin-block: var(--space-4);
+  color: var(--muted);
+}
+.customer-portal .report-period {
+  margin-block: var(--space-5);
+}
+.customer-portal table {
+  width: 100%;
+  min-width: 42rem;
+}
+.customer-portal .table-scroll {
+  overflow-x: auto;
+}
+.customer-portal #portal-report > .panel {
+  margin-block: var(--space-6);
+}
+.customer-portal #portal-report td small,
+.customer-portal #portal-report a + small {
+  display: block;
+}
+@media (max-width: 700px) {
+  .customer-portal {
+    padding: var(--space-4);
+  }
+}
+.customer-portal .portal-legal {
+  margin-top: var(--space-8);
+  font-size: var(--type-metadata);
+}
+.customer-portal .portal-legal a {
+  color: var(--muted);
+}

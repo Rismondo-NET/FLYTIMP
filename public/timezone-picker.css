@@ -1,0 +1,207 @@
+.timezone-picker {
+  min-width: 0;
+}
+.timezone-picker > label {
+  display: block;
+  margin-bottom: 8px;
+}
+.timezone-trigger {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  padding: 8px 12px;
+  border: 1px solid var(--control-line);
+  background: var(--control);
+  text-align: left;
+  font-weight: 400;
+}
+.timezone-trigger:hover,
+.timezone-trigger[aria-expanded='true'] {
+  border-color: var(--accent-indicator);
+  background: var(--surface);
+}
+.timezone-selection {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+}
+.timezone-value {
+  display: grid;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+.timezone-city {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.timezone-id {
+  font-size: var(--type-metadata);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.timezone-offset {
+  flex-shrink: 0;
+  font-size: var(--type-metadata);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.timezone-note {
+  display: block;
+  margin-top: 8px;
+  font-size: var(--type-metadata);
+  color: var(--muted);
+}
+.timezone-chevron {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+.timezone-menu[popover] {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 18%);
+  overflow: hidden;
+}
+:root:not([data-theme='light']) .timezone-menu[popover] {
+  border-color: var(--control-line);
+  background: var(--raised);
+  box-shadow: var(--menu-shadow);
+}
+.timezone-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+}
+.timezone-search > svg {
+  flex-shrink: 0;
+}
+.timezone-search > input {
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+  padding: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--ink);
+}
+:root:not([data-theme='light']) .timezone-search > input {
+  background: var(--control);
+  border-color: var(--control-line);
+}
+.timezone-options {
+  max-height: var(--timezone-list-height, 336px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px;
+  scroll-padding: 4px;
+}
+.timezone-group {
+  padding: 12px 8px 6px;
+  color: var(--muted);
+  font-size: var(--type-metadata);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.timezone-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.timezone-option:hover,
+.timezone-option.is-active {
+  background: var(--hover);
+  box-shadow: inset 3px 0 var(--accent-indicator);
+}
+@media (forced-colors: active) {
+  /* Dashed keeps the keyboard-active row distinct from the saved selection. */
+  .timezone-option.is-active {
+    outline: 2px dashed Highlight;
+    outline-offset: -2px;
+  }
+}
+:root:not([data-theme='light']) .timezone-trigger:hover:not([aria-expanded='true']) {
+  border-color: var(--control-line);
+}
+:root:not([data-theme='light']) .timezone-option:hover:not(.is-active) {
+  box-shadow: none;
+}
+.timezone-check {
+  width: 16px;
+  flex-shrink: 0;
+  color: var(--accent-indicator);
+  font-weight: var(--weight-semibold);
+}
+.timezone-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--type-metadata);
+}
+.timezone-empty {
+  margin: 0;
+  padding: 24px 12px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.report-period {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(9rem, 1fr)) minmax(15rem, 1.5fr) max-content;
+  align-items: end;
+  gap: var(--space-3);
+}
+.report-period > label,
+.report-period .timezone-picker > label {
+  margin: 0;
+}
+.report-period .timezone-trigger,
+.report-period input[type='date'] {
+  width: 100%;
+  min-width: 0;
+  height: var(--control-height);
+  min-height: var(--control-height);
+  margin-top: var(--space-1);
+}
+.report-period .timezone-trigger .timezone-id,
+.report-period .timezone-note {
+  display: none;
+}
+@media (max-width: 900px) {
+  .report-period {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .report-period > button {
+    justify-self: start;
+  }
+}
+@media (max-width: 470px) {
+  .report-period > :is(.timezone-picker, #portal-timezone) {
+    grid-column: 1 / -1;
+  }
+}
+.timezone-picker + fieldset {
+  margin-top: var(--space-4);
+}

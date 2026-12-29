@@ -1,0 +1,10 @@
+The FLYTIMP-authored files in this folder are part of FLYTIMP.
+Copyright (C) 2026 Alexander Rismondo (Rismondo.NET)
+
+They are licensed under the GNU Affero General Public License, version 3, with an additional
+permission under section 7 of that license: application packages that FLYTIMP generates, including
+the parts of these files that FLYTIMP copies into them, may be used, changed and conveyed under
+terms of your choice.
+
+The exact terms are in public/legal/NOTICE.txt and public/legal/LICENSE.txt, and at
+https://github.com/Rismondo-NET/FLYTIMP.

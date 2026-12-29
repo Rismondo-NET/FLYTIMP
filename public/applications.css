@@ -1,0 +1,1641 @@
+/* Applications share the selected table/selection-toolbar design and existing theme tokens. */
+[data-workspace-page='catalog'],
+[data-workspace-page='deployments'],
+[data-workspace-page='builds'] {
+  max-width: none;
+}
+[data-workspace-page='catalog'] .page-title,
+[data-workspace-page='deployments'] .page-title,
+[data-workspace-page='builds'] .page-title {
+  margin-bottom: 24px;
+}
+.intune-toolbar,
+[data-workspace-page='catalog'] .library-toolbar {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+  margin: 0 0 var(--space-4);
+  gap: var(--space-3);
+}
+.intune-toolbar label,
+[data-workspace-page='catalog'] .library-toolbar label {
+  font-size: var(--type-supporting);
+  line-height: var(--leading-body);
+  margin: 0;
+}
+.intune-toolbar input,
+.intune-toolbar select,
+[data-workspace-page='catalog'] .library-toolbar input,
+[data-workspace-page='catalog'] .library-toolbar select {
+  margin-top: var(--space-2);
+  min-height: var(--control-height);
+}
+.application-list-toolbar .application-filter-row {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  min-width: 0;
+}
+#main[data-workspace-page='catalog'] .application-list-toolbar {
+  container: application-filters / inline-size;
+}
+.application-list-toolbar .application-filter-row > label {
+  flex: 0 1 164px;
+  min-width: 0;
+}
+.application-list-toolbar .application-filter-row > .library-search {
+  flex: 1 1 240px;
+  min-width: 0;
+  max-width: none;
+}
+#application-view-menu-button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-inline-start: auto;
+  anchor-name: --application-view-trigger;
+}
+#application-view-menu-button::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+#application-view-menu {
+  position: fixed;
+  position-anchor: --application-view-trigger;
+  position-area: block-end span-inline-start;
+  position-try-fallbacks: flip-block, flip-inline;
+  inset: auto;
+  width: min(16rem, calc(100vw - 16px));
+  margin: 6px 0;
+  padding: var(--space-3);
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius);
+  background: var(--raised);
+  color: var(--ink);
+  box-shadow: var(--menu-shadow);
+}
+#application-view-menu:popover-open,
+#application-saved-views {
+  display: grid;
+  justify-items: stretch;
+  gap: var(--space-2);
+}
+#application-saved-views {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+}
+#application-saved-views button {
+  text-align: start;
+}
+@container application-filters (max-width: 850px) {
+  .application-list-toolbar .application-filter-row > .library-search {
+    flex-basis: 100%;
+  }
+  .application-list-toolbar .application-filter-row > label {
+    flex-grow: 1;
+  }
+}
+.application-list-toolbar button,
+.library-surface .list-empty-actions :is(button, .button),
+.library-surface .library-pagination button {
+  min-height: var(--control-height);
+  font-size: var(--type-body);
+  line-height: var(--leading-control);
+}
+.application-view-row .intune-view-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.library-surface .library-count {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5);
+}
+#application-results .library-count {
+  padding-block: var(--space-2);
+}
+#application-add-menu-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  anchor-name: --application-add-trigger;
+}
+.application-add-menu {
+  position-anchor: --application-add-trigger;
+  position-area: block-end span-inline-start;
+  position-try-fallbacks: flip-block, flip-inline;
+  margin-block: 6px;
+}
+.application-add-menu [role='menuitem']:focus-visible {
+  outline-offset: -2px;
+}
+.library-surface .list-empty {
+  padding: var(--space-8) var(--space-5);
+  text-align: center;
+}
+.library-surface .list-empty > .empty {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.library-surface .list-empty .empty strong {
+  font-size: var(--type-section);
+}
+.library-surface .list-empty-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+.intune-toolbar input,
+.intune-toolbar select {
+  font-size: var(--type-body);
+  width: 100%;
+  min-width: 0;
+}
+.quiet-action {
+  border-color: transparent;
+  color: var(--link);
+}
+.inventory-freshness {
+  margin: -4px 0 12px;
+  font-size: var(--type-supporting);
+}
+.intune-selection-bar {
+  padding: 16px 20px;
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+  border-bottom: 1px solid var(--line);
+}
+.intune-selection-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.intune-selection-actions > strong {
+  margin-right: 8px;
+}
+.intune-selection-bar p {
+  margin: 8px 0 0;
+  font-size: var(--type-supporting);
+  color: var(--muted);
+}
+.intune-apps-table {
+  table-layout: fixed;
+  min-width: 66rem;
+}
+.intune-apps-table th,
+.intune-apps-table td {
+  padding: 12px 16px !important;
+  vertical-align: middle;
+}
+.intune-apps-table th {
+  font-size: var(--type-supporting);
+}
+.intune-apps-table th.select-column,
+.intune-apps-table td.select-column {
+  width: 48px;
+  padding: 12px 8px 12px 16px !important;
+}
+.intune-apps-table input[type='checkbox'],
+.library-table .select-column input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent-indicator);
+  cursor: pointer;
+}
+.intune-apps-table th:nth-child(2) {
+  width: 33%;
+}
+.intune-apps-table th:nth-child(3) {
+  width: 15%;
+}
+.intune-apps-table th:nth-child(4) {
+  width: 16%;
+}
+.intune-apps-table th:nth-child(5) {
+  width: 14%;
+}
+/* The menu column keeps the 16 px trailing inset of the Applications list next to it. */
+.intune-apps-table th:last-child {
+  width: 72px;
+}
+.intune-apps-table th:last-child,
+.intune-apps-table td:last-child {
+  padding-left: 8px !important;
+  padding-right: 16px !important;
+}
+.intune-apps-table:not(:has(.select-column)) th:first-child {
+  width: 33%;
+}
+.intune-apps-table tr.is-selected {
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+}
+:root:not([data-theme='light']) .intune-selection-bar,
+:root:not([data-theme='light']) .intune-apps-table tr.is-selected {
+  background: var(--selected-surface);
+}
+.intune-app-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.intune-app-identity > div {
+  min-width: 0;
+}
+.intune-app-identity .app-icon,
+.intune-app-identity .app-glyph {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  object-fit: contain;
+}
+.intune-app-name {
+  padding: 0;
+  border: 0;
+  min-height: 20px;
+  font-weight: 600;
+  text-align: left;
+  background: transparent;
+}
+.intune-app-name:hover {
+  color: var(--link);
+  background: transparent;
+  text-decoration: underline;
+}
+.intune-apps-table small {
+  color: var(--muted);
+  font-size: var(--type-supporting);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.intune-management {
+  display: inline-block;
+  border-radius: 4px;
+  padding: 4px 8px;
+  background: var(--hover);
+  font-size: var(--type-supporting);
+}
+.intune-management.managed {
+  background: var(--info-surface);
+  color: var(--info);
+}
+.intune-ready {
+  color: var(--success);
+}
+.intune-bulk-result {
+  border-bottom: 1px solid var(--line);
+  padding: 16px 20px;
+}
+.intune-bulk-result > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.intune-bulk-result details {
+  margin: 8px 0;
+}
+.intune-bulk-result ul {
+  margin: 8px 0;
+  padding-left: 20px;
+}
+.intune-bulk-result li {
+  margin: 8px 0;
+}
+.intune-bulk-result p {
+  color: var(--muted);
+  font-size: var(--type-supporting);
+  margin: 8px 0 0;
+}
+.intune-review-table {
+  max-height: 360px;
+  overflow: auto;
+}
+.intune-review-table th {
+  position: sticky;
+  top: 0;
+  background: var(--raised);
+}
+.intune-review-table td {
+  vertical-align: top;
+}
+.intune-assignment-summary {
+  display: grid;
+  grid-template-columns: minmax(160px, 1fr) minmax(0, 3fr);
+  gap: 8px 16px;
+  margin: 20px 0;
+}
+.intune-assignment-summary dt {
+  color: var(--muted);
+}
+.intune-assignment-summary dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.intune-review-table td small {
+  display: block;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.intune-bulk-dialog .context-id {
+  font-size: var(--type-metadata);
+  overflow-wrap: anywhere;
+}
+.intune-bulk-dialog h2 {
+  margin: 8px 0 12px;
+}
+.intune-bulk-dialog > p {
+  max-width: 75ch;
+}
+.intune-bulk-dialog .group-picker {
+  margin-top: 16px;
+}
+.intune-bulk-dialog .group-picker small {
+  display: none;
+}
+.intune-bulk-dialog details {
+  margin-top: 16px;
+}
+.library-count > span {
+  margin-left: 20px;
+  font-size: var(--type-supporting);
+}
+[data-workspace-page='catalog'] .library-identity small {
+  font-size: var(--type-supporting);
+}
+.table-column-picker {
+  position: fixed;
+  inset: auto var(--column-picker-right) auto auto;
+  top: min(calc(var(--column-picker-bottom) + 6px), max(8px, calc(100dvh - 27rem)));
+  width: min(22rem, calc(100vw - 16px));
+  max-height: min(26rem, calc(100dvh - 16px));
+  overflow: auto;
+  margin: 0;
+  padding: 8px;
+  border: 1px solid var(--control-line);
+  border-radius: 8px;
+  background: var(--raised);
+  color: var(--ink);
+  box-shadow: var(--menu-shadow);
+}
+.table-column-picker:popover-open {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px;
+}
+.application-filter-row .table-column-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 4px 6px;
+  cursor: pointer;
+}
+.table-column-option input[type='checkbox'] {
+  flex: 0 0 14px;
+  width: 14px;
+  height: 14px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}
+.table-column-option:has(:disabled) {
+  opacity: 0.7;
+}
+.table-column-picker [data-column-reset] {
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin-top: 6px;
+}
+#application-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+#application-table-scroll .library-table th {
+  width: auto;
+}
+#application-results {
+  overflow: visible;
+}
+#application-selection {
+  display: contents;
+}
+#application-selection .bulk-bar {
+  position: sticky;
+  top: var(--jobs-top, 60px);
+  z-index: 4;
+  padding: var(--space-2) var(--space-4);
+  background: var(--raised);
+}
+#application-selection select {
+  min-width: 0;
+  width: auto;
+  max-width: 100%;
+}
+#application-selection .bulk-bar label {
+  font-size: var(--type-supporting);
+}
+.library-table:not([data-custom-columns]) col.table-column-version {
+  width: clamp(156px, 13vw, 260px);
+}
+.library-table:not([data-custom-columns]) col.table-column-policy {
+  width: clamp(150px, 12vw, 240px);
+}
+.library-table:not([data-custom-columns]) col.table-column-installations {
+  width: clamp(172px, 12vw, 240px);
+}
+.library-table th.select-column,
+.library-table td.select-column {
+  padding-inline: 12px;
+  text-align: center;
+}
+.library-table :is(th, td).table-column-actions {
+  padding: 0 6px;
+  text-align: end;
+}
+.library-table .row-menu-trigger {
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  background: transparent;
+}
+.library-table .row-menu-trigger:hover {
+  background: var(--raised);
+}
+.library-table .row-menu small {
+  padding: 0 12px 8px;
+}
+@media (hover: hover) {
+  .library-table
+    [data-application-row]:not(:hover, :focus-within, :has(.row-menu:popover-open))
+    .row-menu-trigger {
+    opacity: 0;
+  }
+}
+.library-table [data-application-row] {
+  cursor: pointer;
+}
+.library-table th[aria-sort='none']:not(:hover, :focus-within) .table-sort::after {
+  opacity: 0;
+}
+.library-table .library-version {
+  display: block;
+  font-family: var(--font-mono);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.library-table td > small.warning {
+  color: var(--orange);
+}
+.library-installation .warning {
+  color: var(--orange);
+}
+.library-installation {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-variant-numeric: tabular-nums;
+}
+.library-installation-meter {
+  --meter-fill: var(--success);
+  --meter-track: var(--line);
+  appearance: none;
+  width: 64px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--meter-track);
+}
+.library-installation-meter.warning {
+  --meter-fill: var(--orange);
+  --meter-track: color-mix(in srgb, var(--orange) 25%, var(--line));
+}
+.library-installation-meter::-webkit-meter-bar {
+  border: 0;
+  border-radius: 2px;
+  background: var(--meter-track);
+}
+.library-installation-meter::-webkit-meter-optimum-value {
+  border-radius: 2px;
+  background: var(--meter-fill);
+}
+.library-installation-meter::-moz-meter-bar {
+  border-radius: 2px;
+  background: var(--meter-fill);
+}
+.application-facts-status {
+  font-size: var(--type-supporting);
+}
+[data-workspace-page='catalog'] .library-table[data-custom-columns] {
+  min-width: var(--library-min-width);
+}
+.library-table[data-custom-columns]
+  :is(th, td):is(.select-column, .table-column-name, .table-column-actions) {
+  position: sticky;
+  z-index: 1;
+  background: var(--application-row-surface, var(--surface));
+}
+.library-table[data-custom-columns] thead th {
+  z-index: 2;
+}
+.library-table[data-custom-columns]
+  thead
+  th:is(.select-column, .table-column-name, .table-column-actions) {
+  z-index: 3;
+  background: var(--raised);
+}
+.library-table[data-custom-columns] :is(th, td):is(.select-column, .table-column-name) {
+  left: 0;
+}
+.library-table[data-custom-columns]:has(.select-column) :is(th, td).table-column-name {
+  left: 48px;
+}
+.library-table[data-custom-columns] :is(th, td).table-column-name {
+  box-shadow: 1px 0 var(--line-soft);
+}
+.library-table[data-custom-columns] :is(th, td).table-column-actions {
+  right: 0;
+  box-shadow: -1px 0 var(--line-soft);
+}
+.library-table[data-custom-columns] tbody tr:hover {
+  --application-row-surface: var(--hover);
+}
+.library-table[data-custom-columns] tr:has(.row-select:checked) {
+  --application-row-surface: var(--selected-surface);
+}
+.library-table tr:has(.row-select:checked) {
+  background: var(--selected-surface);
+}
+.application-column-text,
+.library-table[data-custom-columns]
+  :is(.library-identity strong, .library-identity small, td > small, .status-text) {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.library-table[data-custom-columns] .library-identity > span {
+  min-width: 0;
+}
+.library-table[data-custom-columns] [colspan] > small {
+  max-width: min(90vw, 1100px);
+}
+.home-worklist-row[data-overview-item]:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+[data-workspace-page='builds'] .package-list-toolbar {
+  padding: 16px 20px;
+}
+[data-workspace-page='builds'] .package-data-table td small {
+  font-size: var(--type-supporting);
+}
+@media (max-width: 1100px) {
+  .intune-toolbar .intune-saved-view {
+    margin-left: 0;
+  }
+}
+@media (max-width: 640px) {
+  .intune-toolbar,
+  [data-workspace-page='catalog'] .library-toolbar {
+    padding: 12px;
+  }
+  .intune-toolbar .delivery-search {
+    min-width: 100%;
+  }
+  .intune-toolbar label {
+    flex: 1;
+    min-width: 130px;
+  }
+  .intune-assignment-summary {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .intune-assignment-summary dd {
+    margin-bottom: 8px;
+  }
+  .intune-selection-bar {
+    padding: 12px;
+  }
+  .intune-selection-actions > strong {
+    flex-basis: 100%;
+  }
+  .intune-selection-actions .primary {
+    flex: 1;
+  }
+  .library-count > span {
+    display: block;
+    margin: 4px 0 0;
+  }
+  .intune-bulk-dialog .dialog-footer {
+    flex-wrap: wrap;
+  }
+}
+
+/* Application setup keeps its controls compact and gives the fields the available height. */
+#modal.application-dialog.wide-dialog {
+  width: min(var(--dialog-wide-width), calc(100vw - var(--space-6) * 2));
+  height: min(960px, calc(100dvh - var(--space-6) * 2));
+}
+.application-dialog #modal-body > .application-form-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+  flex-shrink: 0;
+  margin-bottom: var(--space-4);
+  padding-inline-end: calc(var(--control-height) + var(--space-2));
+}
+.application-dialog .application-form-header h2 {
+  margin: 0;
+  padding: 0;
+}
+.application-dialog .application-form-header label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  font-size: var(--type-supporting);
+  white-space: nowrap;
+}
+.application-dialog .application-form-header select {
+  width: min(320px, 28vw);
+  margin: 0;
+}
+.application-dialog #application-form > .wizard-steps {
+  margin-bottom: var(--space-2);
+}
+.application-dialog #recipe-fields > .wizard-panel {
+  max-width: none;
+}
+.application-dialog #application-step-4 > h3 {
+  margin-bottom: var(--space-3);
+}
+.application-dialog #application-step-4 > .review-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 var(--space-8);
+  margin: 0 0 var(--space-4);
+}
+.application-dialog #application-step-4 > .review-list > div {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  font-size: var(--type-supporting);
+}
+.application-dialog .application-next-steps h3 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--type-body);
+  font-weight: var(--weight-semibold);
+}
+.application-dialog .application-next-steps ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-8);
+  margin: 0 0 var(--space-2);
+  padding-inline-start: var(--space-5);
+}
+.application-dialog .application-next-steps li {
+  padding-inline-end: var(--space-4);
+}
+.application-dialog .application-next-steps p {
+  margin: 0;
+}
+.application-dialog #application-form > #recipe-preflight {
+  padding-block: var(--space-2);
+}
+.application-dialog #application-form > .wizard-footer {
+  margin-top: var(--space-2);
+  padding-top: var(--space-3);
+}
+.source-inspection-label {
+  color: var(--muted);
+  font-size: var(--type-supporting);
+  font-weight: var(--weight-regular);
+  letter-spacing: normal;
+  text-transform: none;
+}
+.source-cautions {
+  margin-top: var(--space-4);
+  color: var(--muted);
+}
+@media (max-width: 760px) {
+  .application-dialog #modal-body > .application-form-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+  .application-dialog .application-form-header label {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .application-dialog .application-form-header select {
+    width: 100%;
+  }
+  .application-dialog #application-step-4 > .review-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .application-dialog .application-next-steps ol {
+    display: block;
+  }
+}
+
+.risk-triage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-5);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--line);
+  border-inline-start-width: 4px;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.risk-triage-urgent {
+  border-inline-start-color: var(--red);
+}
+.risk-triage-lead,
+.risk-triage-filters,
+.risk-workspace-head,
+.risk-result-bar,
+.risk-app-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+}
+.risk-triage h2,
+.risk-workspace-head h2 {
+  margin: 0;
+  font-size: var(--type-section);
+  font-weight: var(--weight-semibold);
+}
+.risk-triage-lead h2 {
+  font-size: var(--type-overlay);
+}
+.risk-triage-lead {
+  justify-content: start;
+  gap: var(--space-3) var(--space-5);
+}
+.risk-triage p,
+.risk-result-bar p {
+  margin: 0;
+  color: var(--muted);
+}
+.risk-triage-filters {
+  justify-content: start;
+  gap: var(--space-1);
+  border-inline-start: 1px solid var(--line);
+  padding-inline-start: var(--space-3);
+}
+.risk-triage-filters button {
+  background: transparent;
+  border-color: transparent;
+  color: var(--ink);
+  padding-inline: var(--space-2);
+}
+.risk-triage-filters strong {
+  margin-inline-end: var(--space-1);
+  font-variant-numeric: tabular-nums;
+}
+.risk-triage [aria-pressed='true'] {
+  box-shadow: inset 0 -2px var(--accent-indicator);
+}
+.risk-triage button.primary[aria-pressed='true'] {
+  box-shadow: inset 0 -2px var(--accent-ink);
+}
+.risk-triage-filters [aria-pressed='true'],
+.risk-triage-filters button:hover {
+  background: var(--hover);
+  border-color: var(--control-line);
+}
+.risk-feeds {
+  margin-block: var(--space-2) var(--space-3);
+}
+.risk-feeds summary {
+  display: list-item;
+  width: fit-content;
+  min-height: 32px;
+  align-content: center;
+  color: var(--ink);
+  cursor: pointer;
+}
+.risk-feeds summary small {
+  margin-inline-start: var(--space-2);
+  color: var(--muted);
+  font-size: var(--type-metadata);
+}
+.risk-feed-content {
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.risk-feed-content p {
+  margin-block-start: 0;
+}
+.risk-feed-content th[scope='row'] {
+  padding-inline: var(--space-3);
+  text-align: start;
+}
+.risk-feed-content .actions {
+  margin-block-start: var(--space-4);
+}
+.risk-feed-notice {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  margin-block-end: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--orange);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.risk-feed-notice p {
+  margin: 0;
+  color: var(--muted);
+}
+.risk-feed-notice .button,
+.risk-state .button {
+  justify-self: start;
+}
+.risk-workspace-head {
+  margin-block-end: var(--space-3);
+}
+.risk-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-3) var(--space-4);
+}
+.risk-toolbar > label {
+  margin: 0;
+}
+.risk-toolbar > label:not(.risk-search, .risk-previous-toggle) {
+  flex: 0 1 11.5rem;
+  min-inline-size: 9.5rem;
+}
+.risk-toolbar .risk-search {
+  flex: 1 1 17rem;
+  max-width: none;
+  min-inline-size: min(100%, 16rem);
+}
+.risk-toolbar .risk-previous-toggle {
+  min-height: var(--control-height);
+  align-items: center;
+}
+.risk-result-bar {
+  justify-content: start;
+  min-block-size: var(--control-height);
+  margin-block: var(--space-1);
+  font-size: var(--type-supporting);
+  font-variant-numeric: tabular-nums;
+}
+.risk-result-bar [hidden] {
+  display: none;
+}
+#risk-results .risk-table {
+  max-height: none;
+  overflow-x: auto;
+}
+.risk-table table {
+  table-layout: fixed;
+  min-width: 50rem;
+}
+.risk-table thead th,
+.risk-table tbody :is(td, th) {
+  padding: var(--space-3);
+  vertical-align: middle;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.risk-table thead th:nth-child(1) {
+  width: 23%;
+}
+.risk-table thead th:nth-child(2) {
+  width: 20%;
+}
+.risk-table thead th:nth-child(3) {
+  width: 7%;
+}
+.risk-table thead th:nth-child(4) {
+  width: 34%;
+}
+.risk-table thead th:nth-child(5) {
+  width: 16%;
+}
+.risk-table tbody th {
+  font-weight: var(--weight-semibold);
+}
+.risk-table tbody :is(td, th) {
+  border-block-end: 1px solid var(--line-soft);
+}
+.risk-table tbody tr:last-child :is(td, th) {
+  border-block-end: 0;
+}
+.risk-table tbody tr:nth-child(even) {
+  background: var(--raised);
+}
+.risk-table tbody tr:focus-within {
+  background: var(--hover);
+}
+.risk-table :is(td, th):nth-child(3) {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.risk-table :is(td, th):nth-child(5),
+.risk-mappings-table :is(td, th):nth-child(4) {
+  text-align: end;
+}
+.risk-table :is(td, th) > small {
+  display: block;
+  color: var(--muted);
+  font-weight: var(--weight-regular);
+  margin-block-start: var(--space-1);
+}
+.risk-table td > strong {
+  margin: 0;
+}
+.risk-table .risk-row-actions,
+.risk-evidence .risk-row-actions {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+.risk-table :is(.quiet-action, .row-menu-trigger),
+.risk-evidence .row-menu-trigger {
+  min-block-size: 32px;
+}
+.risk-table .row-menu-trigger,
+.risk-evidence .row-menu-trigger {
+  min-inline-size: 32px;
+}
+.risk-table .risk-evidence-link,
+.risk-evidence .risk-evidence-link {
+  display: inline-block;
+  max-inline-size: 100%;
+  min-block-size: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--link);
+  font-size: var(--type-body);
+  font-weight: var(--weight-semibold);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.risk-evidence-link:hover {
+  text-decoration: underline;
+}
+.risk-table .risk-previous-heading th {
+  border-block: 1px solid var(--line);
+  background: var(--raised);
+}
+.risk-previous-heading th small {
+  display: inline;
+  margin-inline-start: var(--space-3);
+}
+.risk-row-previous td > strong {
+  color: var(--muted);
+}
+.risk-signals {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+}
+.risk-federal-due,
+.risk-data-age {
+  font-size: var(--type-metadata);
+}
+.risk-table .risk-data-age {
+  color: var(--orange);
+}
+.risk-federal-overdue {
+  color: var(--red);
+  font-weight: var(--weight-semibold);
+}
+.risk-mappings {
+  margin-block-start: var(--space-6);
+}
+.risk-mappings h3 {
+  margin-block: 0 var(--space-1);
+  font-size: var(--type-section);
+}
+.risk-mappings h3 span,
+.risk-mappings p {
+  color: var(--muted);
+  font-weight: var(--weight-regular);
+}
+.risk-mappings h3 span {
+  margin-inline-start: var(--space-2);
+}
+.risk-mappings-table thead th:nth-child(1) {
+  width: 28%;
+}
+.risk-mappings-table thead th:nth-child(2) {
+  width: 39%;
+}
+.risk-mappings-table thead th:nth-child(3) {
+  width: 12%;
+}
+.risk-mappings-table thead th:nth-child(4) {
+  width: 21%;
+}
+.risk-table.risk-mappings-table tbody td:last-child {
+  text-align: end;
+}
+.risk-app-content {
+  display: grid;
+  gap: var(--space-2);
+  padding-block-start: var(--space-2);
+}
+.risk-app-content p {
+  margin: 0;
+}
+.risk-app-content .risk-app-version {
+  font-weight: var(--weight-semibold);
+}
+.risk-app-actions {
+  justify-content: start;
+  margin-block-start: var(--space-2);
+}
+.risk-app-actions .quiet-action {
+  padding-inline: var(--space-1);
+}
+.risk-evidence {
+  overflow-wrap: anywhere;
+}
+.risk-evidence header > p {
+  margin-block: var(--space-1) var(--space-3);
+  color: var(--muted);
+}
+.risk-evidence-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-6);
+  margin-block-start: var(--space-4);
+}
+.risk-evidence-section {
+  margin-block: var(--space-5);
+}
+.risk-evidence h3 {
+  margin-block: 0 var(--space-2);
+  font-size: var(--type-section);
+}
+.risk-evidence-context {
+  align-self: start;
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--raised);
+}
+.risk-evidence-context dl {
+  margin-block: 0;
+}
+.risk-evidence-context dt {
+  color: var(--muted);
+  font-size: var(--type-supporting);
+}
+.risk-evidence-context dd {
+  margin: 0 0 var(--space-3);
+}
+.risk-evidence-context dd:last-child {
+  margin: 0;
+}
+.risk-evidence-related {
+  margin-block-start: var(--space-5);
+  padding-block-start: var(--space-4);
+  border-block-start: 1px solid var(--line);
+}
+.risk-evidence-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.risk-evidence-list li {
+  border-block-start: 1px solid var(--line-soft);
+  padding-block: var(--space-3);
+}
+.risk-evidence-list p,
+.risk-evidence-list small {
+  display: block;
+  margin: var(--space-1) 0 0;
+}
+.risk-evidence-list small,
+.risk-evidence-section > p {
+  color: var(--muted);
+}
+.risk-evidence-summary {
+  margin: 0;
+}
+.risk-more-cves summary {
+  min-block-size: 32px;
+  align-content: center;
+  color: var(--link);
+  cursor: pointer;
+}
+@media (max-width: 80rem) {
+  .risk-triage {
+    grid-template-columns: 1fr;
+  }
+  .risk-triage-filters {
+    padding-inline-start: 0;
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--line);
+    padding-block-start: var(--space-2);
+  }
+}
+@media (max-width: 44rem) {
+  .risk-triage,
+  .risk-feed-notice,
+  .risk-evidence-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+#main[data-workspace-page='deployments'] {
+  container: intune-workspace jobs-workspace / inline-size;
+}
+@container intune-workspace (min-width: 1050px) {
+  #main .intune-toolbar {
+    flex-flow: row wrap;
+    align-items: end;
+  }
+  .intune-toolbar .application-filter-row {
+    flex: 1 1 700px;
+  }
+  .intune-toolbar #intune-saved-views {
+    border-top: 0;
+    padding-top: 0;
+  }
+}
+#inventory-results .library-pagination:has(#inventory-prev:disabled):has(#inventory-next:disabled) {
+  display: none;
+}
+
+/* Console lists: search, saved views, identity tiles and header bands. */
+
+/* The search label takes the remaining width. The saved-view group keeps its own width, with
+   its two controls side by side. */
+:root #main .intune-toolbar .application-filter-row > .delivery-search {
+  flex: 1 1 20rem;
+  max-width: none;
+}
+:root #main .intune-toolbar #intune-saved-views,
+:root #main .intune-toolbar .intune-view-actions {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+:root #main .intune-toolbar #intune-saved-views {
+  flex: none;
+  flex-wrap: nowrap;
+  width: max-content;
+  max-width: 100%;
+}
+:root #main .intune-toolbar .intune-view-actions {
+  flex-wrap: wrap;
+}
+:root #main .intune-toolbar #intune-saved-views .intune-saved-view {
+  flex: 0 1 10rem;
+  min-width: 8rem;
+  margin: 0;
+}
+:root #main .intune-toolbar #intune-saved-views:has(.intune-view-actions:empty) {
+  gap: 0;
+}
+
+/* Use stable column keys so viewer rows align too. */
+:root #main .intune-apps-table th[data-inventory-column='name'] {
+  width: 26%;
+}
+:root #main .intune-apps-table th[data-inventory-column='publisher'] {
+  width: 18%;
+}
+:root #main .intune-apps-table th[data-inventory-column='version'] {
+  width: 15%;
+}
+:root #main .intune-apps-table th[data-inventory-column='management'] {
+  width: 15%;
+}
+:root
+  #main
+  .intune-apps-table
+  th:is([data-inventory-column='assignments'], [data-inventory-column='status']) {
+  width: 9.5rem;
+}
+:root #main .intune-apps-table .intune-publisher {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root #main .intune-apps-table .assignment-state {
+  white-space: nowrap;
+}
+
+/* One identity tile on the three sibling lists. It is the framed tile of the
+   Applications list at 36 px, so a logo with wide transparent margins and a placeholder glyph take the
+   same space and every name starts on one edge. */
+:root
+  #main
+  :is(.library-identity, .intune-app-identity, .package-identity)
+  :is(.app-icon, .app-glyph) {
+  box-sizing: border-box;
+  width: calc(var(--control-height) - var(--space-1));
+  height: calc(var(--control-height) - var(--space-1));
+  flex: 0 0 calc(var(--control-height) - var(--space-1));
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--raised);
+  object-fit: contain;
+}
+:root #main .package-data-table .package-identity .link-button {
+  color: var(--ink);
+}
+:root #main .package-data-table .package-identity .link-button:hover {
+  text-decoration: underline;
+}
+
+/* Use one 44 px sortable header band across the three sibling lists. */
+:root #main :is(.library-table, .intune-apps-table, .package-data-table) thead th {
+  height: calc(var(--control-height) + var(--space-1));
+  padding-block: 0;
+  vertical-align: middle;
+}
+/* The Intune apps table sets its cell padding with !important, so its header band answers in kind. */
+:root #main .intune-apps-table thead th {
+  padding-block: 0 !important;
+}
+:root #main :is(.library-table, .intune-apps-table, .package-data-table) thead th > button {
+  min-height: var(--control-height);
+}
+
+/* Align the Actions heading with the visible controls. */
+:root #main .package-data-table th:last-child,
+:root #main .package-data-table td:last-child {
+  text-align: end;
+  padding-inline-end: var(--space-6);
+}
+:root #main .package-data-table th:last-child {
+  width: 13.5rem;
+}
+:root #main .package-data-table td:last-child > div {
+  justify-content: flex-end;
+  align-items: center;
+}
+
+/* One toolbar row: no width cap on the search input, and the Save and Delete view labels stay on
+   one line. */
+:root #main .intune-toolbar {
+  padding-block: var(--space-3);
+}
+:root #main .intune-toolbar #deployment-search {
+  max-width: none;
+}
+:root #main .intune-toolbar :is(input[type='search'], select) {
+  margin-block-start: var(--space-1);
+}
+:root #main .intune-toolbar .intune-view-actions > button {
+  white-space: nowrap;
+}
+
+/* Catalogue, Applications, Intune apps, Publications and retention profiles. */
+
+/* Single pager order for the four lists and retention profiles. */
+:root #main .table-pager {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-6);
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--type-body);
+}
+:root #main .table-pager :is(label, .table-pager-controls) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+}
+:root #main .table-pager-controls {
+  margin-inline-start: auto;
+}
+:root #main .table-pager :is(button, select) {
+  min-height: var(--control-height);
+  margin: 0;
+}
+:root #main .table-pager select {
+  width: auto;
+}
+:root #main .table-pager-controls [role='status'] {
+  padding-inline-end: var(--space-2);
+}
+
+/* Bring the version next to the name in the default view. */
+:root #main .library-table:not([data-custom-columns]) col.table-column-name {
+  width: clamp(16rem, 23vw, 26rem);
+}
+:root #main .library-table:not([data-custom-columns]) col.table-column-attention {
+  width: auto;
+}
+:root #main .recipe-evidence-panel table {
+  table-layout: fixed;
+  min-width: 60rem;
+}
+:root #main .recipe-evidence-panel thead th:first-child {
+  width: 22%;
+}
+:root #main .recipe-evidence-panel thead th:nth-child(2) {
+  width: 21%;
+}
+:root #main .recipe-evidence-panel thead th:nth-child(4) {
+  width: 16%;
+}
+:root #main .recipe-evidence-panel thead th:last-child {
+  width: 7rem;
+}
+:root #main .recipe-evidence-panel td:nth-child(3) {
+  overflow-wrap: anywhere;
+}
+
+/* Make the action visible and balance source and delivery. */
+:root #main .catalogue-result-surface > .catalogue-list-wrap {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+:root #main .catalogue-results .catalogue-name-heading {
+  width: 43%;
+}
+:root #main .catalogue-results .catalogue-source-heading {
+  width: 20%;
+}
+:root #main .catalogue-results .catalogue-delivery-heading {
+  width: auto;
+}
+:root #main .catalogue-results .catalogue-action-heading {
+  width: 8rem;
+  text-align: end;
+  padding-inline-end: var(--space-6);
+}
+:root #main .catalogue-results [data-source-action] {
+  padding-inline-end: var(--space-5);
+}
+:root #main .catalogue-results .catalogue-row-action {
+  opacity: 1;
+  border-color: transparent;
+  color: var(--link);
+  min-height: var(--control-height);
+}
+:root #main .catalogue-results .catalogue-row-action:hover {
+  text-decoration: underline;
+}
+:root #main .catalogue-result-count {
+  justify-content: space-between;
+}
+:root #main .catalogue-result-details .assignment-status-toolbar {
+  margin: 0;
+}
+:root #main .catalogue-result-count :is(.catalogue-text-button, #assignment-status-refresh) {
+  min-height: calc(var(--control-height) - var(--space-2));
+}
+
+/* Keep primary row actions legible with one shared overflow affordance. */
+:root #main .recipe-evidence-panel :is(th, td):last-child,
+:root #main .custom-source-table :is(th, td):last-child,
+:root #main .retention-profiles .retention-profile-actions {
+  text-align: end;
+}
+:root #main .recipe-evidence-panel td:last-child .actions,
+:root #main .custom-source-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+:root #main .custom-source-actions > button {
+  white-space: nowrap;
+}
+:root #main .custom-source-table th:last-child {
+  width: 13rem;
+}
+:root #main .custom-source-version {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+:root #main .job-history-table .job-details {
+  min-height: calc(var(--control-height) - var(--space-2));
+}
+:root #main .job-history-table .job-details:hover,
+:root #main .retention-policy-name:hover {
+  text-decoration: underline;
+}
+:root #main .retention-policy-name {
+  min-height: calc(var(--control-height) - var(--space-3));
+  text-align: start;
+  padding: 0;
+  font-weight: var(--weight-semibold);
+}
+
+/* Place freshness and interpretation beside the results card. */
+:root #main .package-data.package-panel {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+  box-shadow: none;
+}
+:root #main .package-data .package-list-toolbar {
+  margin: 0;
+  align-items: end;
+  box-shadow: none;
+}
+:root #main .package-list-toolbar .package-search {
+  max-width: none;
+}
+:root #main .package-list-toolbar .package-history-filter {
+  min-height: var(--control-height);
+}
+:root #main .package-list-toolbar .package-history-filter input {
+  min-height: 0;
+  margin: 0;
+}
+:root #main .package-context {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  padding-block: var(--space-3);
+}
+:root #main .package-context :is(.package-assignment-note, .assignment-status-toolbar) {
+  padding: 0;
+  margin: 0;
+}
+:root #main .package-context .assignment-status-toolbar {
+  margin-inline-start: auto;
+}
+:root #main .package-results > .table-wrap {
+  border: 0;
+}
+:root #main .package-results .row-primary {
+  white-space: nowrap;
+}
+
+/* Ordinary text identifies managed apps. The neutral badge identifies external apps. */
+:root #main .managed-label {
+  color: var(--ink);
+}
+
+/* Keep the common policy in one place and emphasize profile names. */
+:root #main .retention-profiles {
+  min-width: 44rem;
+}
+:root #main .retention-profiles th:first-child {
+  width: 29%;
+}
+:root #main .retention-profiles .retention-protected {
+  width: 16%;
+}
+:root #main .retention-profiles th.retention-profile-actions {
+  width: 7rem;
+}
+:root #main .retention-profiles td {
+  padding-block: var(--space-2);
+}
+:root #main .retention-profiles small.warning {
+  color: var(--orange);
+}
+:root #main .retention-profiles td small {
+  margin-block-start: 0;
+}
+:root #main #recovery-content :is(h3, .retention-local-default) {
+  margin-block: var(--space-4) var(--space-2);
+}
+:root #main #recovery-content .table-pager {
+  padding-inline: var(--space-2);
+}
+
+/* Align filter bottoms and keep long evidence behind native disclosures. */
+:root #main .cleanup-history-guide {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+}
+:root #main .cleanup-history-guide > p {
+  margin: 0;
+}
+:root #main .cleanup-history-guide details {
+  flex: 0 1 auto;
+}
+:root #main .cleanup-history-guide summary,
+:root #main .cleanup-history-facts summary {
+  cursor: pointer;
+  color: var(--link);
+}
+:root #main .cleanup-history-facts summary {
+  min-height: calc(var(--control-height) - var(--space-3));
+  font-size: var(--type-supporting);
+  line-height: calc(var(--control-height) - var(--space-3));
+}
+:root #main .cleanup-history-filters > :is(label, button) {
+  margin-block: 0;
+}
+:root #main #cleanup-history-status:empty {
+  margin: 0;
+}
+:root #main .cleanup-history-table td {
+  padding-block: var(--space-2);
+}
+
+/* Keep the profile below its name and the menu under Actions. */
+:root #main .retention-profiles .actions {
+  justify-content: flex-end;
+}
+:root #main .retention-profiles .retention-policy-name {
+  display: block;
+}
+
+/* Widths from the longest regular value in each column, so no cell wraps by one word at 1,700 px. */
+:root #main .cleanup-history-table th:nth-child(1) {
+  width: 10.8%;
+}
+:root #main .cleanup-history-table th:nth-child(2) {
+  width: 23.8%;
+}
+:root #main .cleanup-history-table th:nth-child(3) {
+  width: 15.9%;
+}
+:root #main .cleanup-history-table th:nth-child(4) {
+  width: 13.7%;
+}
+:root #main .cleanup-history-table th:nth-child(6) {
+  width: 9.8%;
+}
+:root #main .cleanup-history-guide summary {
+  min-height: calc(var(--control-height) - var(--space-3));
+  line-height: calc(var(--control-height) - var(--space-3));
+}
+
+/* The profile name reads like the application names on the sibling lists (ink, underline on
+   hover); it still opens Policy & preview. */
+:root #main .retention-profiles .retention-policy-name {
+  color: var(--ink);
+}
+:root #main .retention-profiles .retention-policy-name:hover {
+  text-decoration: underline;
+}
+
+/* The one row action on Applications is a quiet text action under "Actions", like Open and Add
+   in the Catalogue. A page of 25 outlined buttons would be a wall of buttons. */
+:root #main .library-table :is(th, td).table-column-actions {
+  padding-inline-end: var(--space-4);
+}
+/* The action ends where its "Actions" heading ends (the flex wrapper started it at the left). */
+:root #main .library-table td.table-column-actions .ux-row-actions {
+  justify-content: flex-end;
+}
+:root #main .library-table td.table-column-actions .quiet-action {
+  min-height: var(--control-height);
+  border-color: transparent;
+  background: transparent;
+  color: var(--link);
+  white-space: nowrap;
+}
+:root #main .library-table td.table-column-actions .quiet-action:hover {
+  text-decoration: underline;
+}

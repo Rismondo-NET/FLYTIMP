@@ -1,0 +1,801 @@
+/* Application details and the recipe editor use the shared console roles. */
+#main[data-workspace-page^='application/'] {
+  container: application-workspace jobs-workspace / inline-size;
+}
+[data-workspace-page^='application/'] .application-head {
+  gap: var(--space-4);
+  margin: 0 0 var(--space-6);
+}
+.application-head > div {
+  min-width: 0;
+}
+.application-head h1 {
+  overflow-wrap: anywhere;
+}
+.application-head p {
+  margin-top: var(--space-1);
+  color: var(--muted);
+  font-size: var(--type-supporting);
+  line-height: var(--leading-body);
+  overflow-wrap: anywhere;
+}
+.application-head .actions {
+  gap: var(--space-2);
+}
+.application-head .row-menu-trigger {
+  width: var(--control-height);
+  min-height: var(--control-height);
+}
+.application-line-status {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 29rem), 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+.application-line-status article {
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
+}
+:root:not([data-theme='light']) .application-line-status article {
+  background: var(--surface);
+}
+.application-line-status header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.application-line-status h2 {
+  margin: 0;
+  font-size: var(--type-body);
+}
+.application-line-status dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
+}
+.application-line-status dt,
+.application-line-status p {
+  color: var(--muted);
+  font-size: var(--type-supporting);
+}
+.application-line-status dd,
+.application-line-status p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.shell nav.application-tabs {
+  flex-direction: row;
+  gap: var(--space-6);
+  margin: 0 0 var(--space-6);
+  padding: var(--space-2);
+  margin-inline: calc(-1 * var(--space-2));
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--control-line) transparent;
+}
+.application-tabs a {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
+  border-radius: 0;
+  color: var(--muted);
+  background: transparent;
+  font-size: var(--type-body);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-control);
+  text-decoration: none;
+}
+.application-tabs a:hover {
+  color: var(--ink);
+  background: transparent;
+}
+.application-tabs a[aria-current='page'] {
+  color: var(--ink);
+  box-shadow: inset 0 -2px var(--accent-indicator);
+}
+.application-tabs .tab-count {
+  width: auto;
+  margin: 0;
+  font-size: var(--type-supporting);
+  font-weight: var(--weight-regular);
+  line-height: inherit;
+}
+[data-workspace-page^='application/'] .application-facts {
+  grid-template-columns: repeat(3, minmax(0, max-content));
+  gap: var(--space-8);
+  margin: 0 0 var(--space-6);
+  padding-bottom: var(--space-6);
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+}
+.application-facts > div {
+  gap: var(--space-1);
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  align-content: start;
+}
+.application-facts dd {
+  font-size: var(--type-section);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-title);
+  overflow-wrap: anywhere;
+}
+.application-facts :is(dt, small),
+.application-tab > .muted,
+.application-tab .panel > .muted,
+.application-tab .policy-current small {
+  font-size: var(--type-supporting);
+  line-height: var(--leading-body);
+}
+.application-overview-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 28%);
+  gap: var(--space-6);
+  align-items: start;
+  margin-bottom: var(--space-6);
+}
+.application-overview-grid > .panel,
+.application-overview-main > .panel,
+.application-tab > .panel {
+  min-width: 0;
+  padding: var(--overlay-inset);
+}
+.application-overview-grid > .panel {
+  margin: 0;
+}
+.application-tab .panel-heading {
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-4);
+}
+.application-tab .policy-current {
+  line-height: var(--leading-body);
+}
+.application-tab .policy-current small {
+  max-width: 72ch;
+  margin-top: var(--space-1);
+}
+.application-tab :is(.policy-assignment-link, .policy-coverage-warning) {
+  font-size: var(--type-supporting);
+  line-height: var(--leading-body);
+}
+.application-tab :is(.table-wrap, .ux-table-scroll) {
+  max-width: 100%;
+}
+.application-tab .application-secondary,
+.application-tab > .how-it-works {
+  margin: 0;
+  padding: var(--space-4) 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+}
+.application-tab :is(.application-secondary, .how-it-works) > summary {
+  font-size: var(--type-body);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-body);
+  color: var(--ink);
+}
+.application-tab .application-secondary > .panel {
+  padding: 0;
+  background: transparent;
+}
+/* Keep the editor's real nodes, scroll region and fixed action footer. */
+dialog.application-dialog.wide-dialog {
+  width: min(var(--dialog-wide-width), calc(100vw - var(--space-6) * 2));
+  height: min(820px, calc(100dvh - var(--space-6) * 2));
+  max-height: calc(100dvh - var(--space-6) * 2);
+  padding: var(--overlay-inset);
+}
+.application-dialog #modal-body > h2 {
+  margin-bottom: var(--space-4);
+}
+.application-dialog #modal-body > label {
+  max-width: 420px;
+  margin: 0 0 var(--space-4);
+  font-size: var(--type-supporting);
+}
+.application-dialog #modal-body > :is(.context-capability, .notice) {
+  flex-shrink: 0;
+  margin: 0 0 var(--space-4);
+  font-size: var(--type-supporting);
+  line-height: var(--leading-body);
+}
+.application-dialog .wizard-steps {
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+  padding: var(--space-1);
+  scrollbar-width: thin;
+  scrollbar-color: var(--control-line) transparent;
+}
+.application-dialog .wizard-steps button {
+  min-height: var(--control-height);
+  padding: var(--space-3);
+  font-size: var(--type-body);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-control);
+}
+.application-dialog #recipe-fields {
+  padding: var(--space-2);
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scroll-padding-block: var(--space-4);
+}
+.application-dialog .wizard-panel {
+  max-width: 840px;
+  padding: 0 0 var(--space-4);
+}
+.application-dialog .wizard-panel > h3 {
+  margin: 0 0 var(--space-6);
+}
+.application-dialog .wizard-field-group {
+  margin: 0 0 var(--space-6);
+}
+.application-dialog .wizard-field-group > legend {
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  font-size: var(--type-body);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-body);
+}
+.application-dialog .wizard-field-group + .wizard-field-group {
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--line);
+}
+.application-dialog .wizard-panel label {
+  margin-bottom: 0;
+  font-size: var(--type-supporting);
+  line-height: var(--leading-body);
+  color: var(--ink);
+}
+.application-dialog .wizard-panel label:has(> :is(input[type='checkbox'], input[type='radio'])) {
+  min-height: var(--control-height);
+  padding-block: var(--space-2);
+}
+.application-dialog
+  .wizard-panel
+  :is(input:not([type='checkbox']):not([type='radio']), select, textarea) {
+  margin-top: var(--space-2);
+}
+.application-dialog .wizard-panel :is(p, label small) {
+  max-width: 72ch;
+  font-size: var(--type-supporting);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-body);
+}
+.application-dialog
+  .wizard-panel
+  :is(p:not(.error-text):not(.warning):not(.notice), label small:not(.error-text):not(.warning)) {
+  color: var(--muted);
+}
+.application-dialog
+  .wizard-panel
+  :is([data-recipe-context], [data-installer-settings], .profile-deployment-modes) {
+  margin-block: var(--space-6);
+}
+.application-dialog .wizard-panel details {
+  margin: var(--space-4) 0 0;
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--line);
+}
+.application-dialog .wizard-panel details > summary {
+  font-size: var(--type-body);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-body);
+  color: var(--ink);
+}
+.application-dialog .wizard-panel details[open] > summary {
+  margin-bottom: var(--space-4);
+}
+.application-dialog .wizard-panel :is(details, [data-installer-settings]) > label + label {
+  margin-top: var(--space-4);
+}
+.application-dialog .wizard-footer {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  gap: var(--space-2);
+}
+.application-dialog #recipe-preflight {
+  flex-shrink: 0;
+  max-height: 24dvh;
+  overflow: auto;
+  padding: var(--space-2);
+  font-size: var(--type-supporting);
+  line-height: var(--leading-body);
+}
+.application-dialog .review-list {
+  margin: var(--space-4) 0;
+}
+.application-dialog .review-list > div {
+  grid-template-columns: minmax(150px, 1fr) minmax(0, 3fr);
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
+  font-size: var(--type-body);
+  line-height: var(--leading-body);
+}
+/* Policy keeps its pinned heading/footer and a padded scrollport for keyboard focus. */
+.update-policy-dialog .policy-dialog-body {
+  gap: var(--space-6);
+  padding: var(--overlay-inset);
+  scroll-padding: var(--overlay-inset);
+  scrollbar-gutter: stable;
+}
+.update-policy-dialog .policy-configuration {
+  padding-inline-start: var(--space-6);
+}
+.update-policy-dialog
+  :is(.policy-options legend, .policy-option strong, .policy-preview-source h4) {
+  font-size: var(--type-body);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-body);
+}
+.update-policy-dialog .policy-option {
+  gap: var(--space-3);
+  padding: var(--space-3);
+  font-size: var(--type-body);
+  line-height: var(--leading-body);
+}
+.update-policy-dialog .policy-option:has(input:checked) {
+  border-color: var(--control-line);
+  background: var(--hover);
+  box-shadow: none;
+}
+.update-policy-dialog .policy-option .policy-recommended {
+  color: var(--muted);
+  font-size: var(--type-metadata);
+  font-weight: var(--weight-medium);
+}
+.update-policy-dialog .policy-suboptions {
+  gap: var(--space-4);
+}
+.update-policy-dialog
+  :is(
+    .policy-suboptions label,
+    #policy-selection-description,
+    .policy-preview,
+    .policy-retention p
+  ) {
+  font-size: var(--type-supporting);
+  line-height: var(--leading-body);
+}
+@media (max-width: 1100px) {
+  .application-overview-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container jobs-workspace (max-width: 950px) {
+  .application-overview-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .application-head {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .application-head .actions {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+}
+@media (max-width: 760px) {
+  .update-policy-dialog .policy-configuration {
+    padding: var(--space-6) 0 0;
+  }
+}
+@media (max-width: 700px) {
+  .shell nav.application-tabs {
+    gap: var(--space-5);
+  }
+  [data-workspace-page^='application/'] .application-facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+  dialog.application-dialog.wide-dialog {
+    width: calc(100vw - var(--space-3) * 2);
+    height: calc(100dvh - var(--space-3) * 2);
+    max-height: calc(100dvh - var(--space-3) * 2);
+  }
+  .application-dialog .wizard-steps {
+    gap: 0;
+  }
+  .application-dialog .wizard-steps button {
+    padding-inline: var(--space-2);
+  }
+  .application-dialog .wizard-panel .field-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+  .application-dialog
+    .wizard-panel
+    :is(input:not([type='checkbox']):not([type='radio']), select, textarea),
+  .update-policy-dialog :is(input:not([type='checkbox']):not([type='radio']), select, textarea) {
+    font-size: max(1rem, 16px);
+  }
+  .application-dialog .wizard-footer {
+    flex-wrap: wrap;
+  }
+  .application-dialog .review-list > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+  }
+}
+
+.application-overview-main {
+  min-width: 0;
+}
+.application-overview-rail .application-secondary:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.application-overview-rail .application-attention {
+  margin-block: var(--space-3);
+}
+.application-content-status {
+  padding: var(--space-4);
+  margin-bottom: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--raised);
+}
+.content-progress-row,
+.application-device-intro {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+.content-progress-row p,
+.application-device-intro p {
+  margin: 0;
+}
+.content-progress-row + .content-progress-row {
+  border-top: 1px solid var(--line);
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+}
+.application-tab .policy-deployments tbody th[scope='row'] {
+  background: transparent;
+  color: var(--ink);
+  font-size: var(--type-body);
+  font-weight: var(--weight-medium);
+}
+.application-setting-group > h2 {
+  margin: 0 0 var(--space-2);
+}
+.application-setting-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-4);
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--line);
+}
+.application-setting-row h3,
+.application-setting-row p {
+  margin: 0;
+}
+.application-setting-danger {
+  border: 1px solid var(--red);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+  margin-top: var(--space-4);
+}
+.application-history-row {
+  cursor: pointer;
+}
+.update-policy-dialog .policy-configuration[hidden] {
+  display: none;
+}
+.update-policy-dialog .policy-dialog-body:has(.policy-configuration[hidden]) {
+  grid-template-columns: minmax(0, 1fr);
+}
+dialog:has(.update-policy-dialog .policy-configuration[hidden]) {
+  width: min(var(--dialog-form-width), calc(100vw - var(--space-6) * 2));
+}
+.update-policy-dialog .policy-save-feedback .policy-retention {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.application-dialog .wizard-field-group:has(> [data-recipe-context]) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+.application-dialog .wizard-field-group:has(> [data-recipe-context]) > .field-grid {
+  display: contents;
+}
+.application-dialog .wizard-field-group > [data-recipe-context] {
+  margin: 0;
+}
+#modal:has(.github-tracker) {
+  width: min(var(--dialog-wide-width), calc(100vw - var(--space-6) * 2));
+}
+@media (max-width: 700px) {
+  .application-setting-row,
+  .application-dialog .wizard-field-group:has(> [data-recipe-context]) {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
+}
+
+.application-facts dd small,
+.application-setting-row .policy-label + small {
+  display: block;
+}
+.application-facts dd small {
+  color: var(--muted);
+  font-weight: var(--weight-regular);
+  margin-top: var(--space-1);
+}
+.assignment-delivery-detail .flow-facts {
+  margin-block: var(--space-4);
+}
+#modal:has(.assignment-delivery-detail) {
+  inset: var(--space-6) var(--space-6) var(--space-6) auto;
+  margin: 0;
+  width: min(480px, calc(100vw - var(--space-6) * 2));
+  max-height: calc(100dvh - var(--space-6) * 2);
+}
+@container application-workspace (min-width: 1050px) {
+  .application-tab[data-application-section='settings'] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto 1fr;
+    align-items: stretch;
+    gap: var(--space-6);
+  }
+  .application-setting-group {
+    margin: 0;
+  }
+  .application-setting-group:has(.application-setting-danger) {
+    grid-column: 1 / -1;
+  }
+}
+
+.application-history-row .link-button {
+  min-height: 28px;
+  padding: 0;
+  background: transparent;
+  border-color: transparent;
+  color: var(--link);
+  text-align: left;
+}
+.application-history-row .link-button:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+/* Update-only companion notice on the application overview. */
+.application-companion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-block-end: var(--space-4);
+}
+.application-companion > div {
+  flex: 1 1 28rem;
+  min-width: 0;
+}
+.application-companion p {
+  max-width: 70ch;
+  margin: var(--space-1) 0 0;
+}
+
+/* Application page. */
+
+/* Put the worklist in the main column and keep the disclosures in the rail. */
+:root #main .application-overview-main .application-attention {
+  margin-block: 0 var(--space-4);
+}
+:root #main .application-attention .attention-detail {
+  max-width: none;
+}
+@container application-workspace (max-width: 560px) {
+  :root #main .application-attention .attention-item {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
+}
+
+/* Keep policy coverage next to the coverage table. */
+:root #main .policy-coverage-link {
+  margin-block: var(--space-2);
+}
+:root #main :is(.policy-coverage-link, .assignment-version-table) .link-button {
+  min-height: calc(var(--control-height) - var(--space-3));
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+  color: var(--link);
+  text-align: left;
+}
+:root #main :is(.policy-coverage-link, .assignment-version-table) .link-button:hover {
+  text-decoration: underline;
+}
+
+/* Keep one direct action and use the standard overflow. Give evidence
+   columns room to scan while aligning every action to the same edge. */
+:root #main .versions-table {
+  min-width: 42rem;
+  table-layout: fixed;
+}
+:root #main .versions-table thead th:nth-child(1) {
+  width: 23%;
+}
+:root #main .versions-table thead th:nth-child(2) {
+  width: 22%;
+}
+:root #main .versions-table thead th:nth-child(4) {
+  width: 15%;
+}
+:root #main .versions-table thead th:last-child {
+  width: 16rem;
+  text-align: right;
+}
+:root #main .versions-table tr > :last-child {
+  padding-inline-end: var(--overlay-inset);
+}
+:root #main .versions-table .actions {
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+}
+:root #main .versions-table td .row-menu-trigger {
+  width: var(--control-height);
+  min-height: var(--control-height);
+}
+
+/* Use the target as the delivery link and share column positions. */
+:root #main .assignment-version-table {
+  min-width: 32rem;
+  table-layout: fixed;
+}
+:root #main .assignment-version-table thead th:first-child {
+  width: 22%;
+}
+:root #main .assignment-version-table thead th:last-child {
+  width: 26%;
+}
+@container application-workspace (min-width: 800px) {
+  :root #main .assignment-version-table thead th:first-child {
+    width: 190px;
+  }
+  :root #main .assignment-version-table thead th:last-child {
+    width: 240px;
+  }
+}
+:root #main .assignment-target {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+}
+:root #main .assignment-version-table td {
+  overflow-wrap: anywhere;
+}
+:root #main .assignment-version-table .link-button {
+  white-space: normal;
+}
+
+/* Align the settings cards and put policy scope beside its row title. */
+:root #main .application-setting-title {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  margin-block-end: var(--space-1);
+}
+:root #main .application-setting-group > h2 {
+  font-weight: var(--weight-semibold);
+}
+@container application-workspace (min-width: 1050px) {
+  :root #main .application-tab > .application-setting-group {
+    margin: 0;
+  }
+  :root #main .application-tab > .application-setting-group:nth-child(2) {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  :root #main .application-tab > .application-setting-group:has(.application-setting-danger) {
+    grid-column: 1;
+    grid-row: 2;
+  }
+}
+
+/* A 1040 px policy surface at desktop width, with a viewport inset on compact screens. */
+:root #modal:has(#policy-loading),
+:root #modal:has(.update-policy-dialog) {
+  width: min(1040px, calc(100vw - var(--space-6) * 2));
+}
+:root #modal .policy-dialog-body {
+  display: block;
+}
+:root #modal #policy-options-body:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+@media (max-width: 760px) {
+  :root #modal:has(#policy-loading),
+  :root #modal:has(.update-policy-dialog) {
+    width: calc(100vw - var(--space-3) * 2);
+  }
+  :root #modal #policy-options-body:not([hidden]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* An unselected option keeps its outline in light too, so both appearances draw the same card. */
+:root #modal .update-policy-dialog .policy-option:not(:has(input:checked)) {
+  border-color: var(--control-line);
+}
+
+/* Retention scrolls with the form. The footer has one pair of buttons. */
+:root #modal .policy-dialog-footer {
+  flex-direction: row;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 0;
+}
+:root #modal .policy-dialog-footer > button {
+  min-height: var(--control-height);
+}
+:root #modal .policy-dialog-body > .policy-retention {
+  margin-block-start: var(--space-4);
+}
+:root #modal .policy-dialog-body > .policy-retention:first-child {
+  margin-block-start: 0;
+}
+
+/* The published installer form uses the 1040 px review width and exposes its fields. */
+:root #modal:has(#installer-settings-form) {
+  width: min(1040px, calc(100vw - var(--space-6) * 2));
+}
+:root #modal #installer-settings-form > p {
+  max-width: var(--measure);
+}
+:root #modal #installer-settings-form :is(select, input[type='number'], textarea) {
+  min-height: var(--control-height);
+}
+
+/* Installation context facts follow their disclosure label directly. */
+:root #main .application-context-facts {
+  padding-block-start: var(--space-2);
+}
+:root #main .application-context-facts > p:first-child {
+  margin-block-start: 0;
+}
+
+/* Keep the version and its existing status on one line when they fit. */
+:root #main .application-version-label {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+}
+:root #main .application-version-label > strong {
+  margin-bottom: 0;
+}
+
+/* Keep the regular Job history row rule across grouped table bodies. */
+:root
+  #main
+  [data-application-section='history']
+  .job-history-table
+  tbody:has(~ tbody:not([hidden]))
+  > tr:last-child
+  > td {
+  border-bottom: 1px solid var(--line-soft);
+}

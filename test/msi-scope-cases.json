@@ -1,0 +1,145 @@
+[
+  {
+    "name": "default overrides historical missing values",
+    "msi": {},
+    "arguments": "ALLUSERS=1",
+    "status": "machine"
+  },
+  {
+    "name": "missing history needed",
+    "msi": {},
+    "arguments": "ALLUSERS=2",
+    "status": "unresolved",
+    "reason": "not collected"
+  },
+  {
+    "name": "ImageGlass",
+    "msi": { "ALLUSERS": "2", "MSIINSTALLPERUSER": "1" },
+    "arguments": "ALLUSERS=2",
+    "status": "user"
+  },
+  {
+    "name": "explicit empty per-user",
+    "msi": { "MSIINSTALLPERUSER": "1" },
+    "arguments": "ALLUSERS=2 MSIINSTALLPERUSER=\"\"",
+    "status": "machine"
+  },
+  {
+    "name": "dual purpose without per-user property",
+    "msi": { "InspectedProperties": ["ALLUSERS", "MSIINSTALLPERUSER"], "ALLUSERS": "2" },
+    "arguments": "",
+    "status": "machine"
+  },
+  {
+    "name": "user-only MSI",
+    "msi": { "InspectedProperties": ["ALLUSERS", "MSIINSTALLPERUSER"] },
+    "arguments": "",
+    "status": "user"
+  },
+  {
+    "name": "empty authored ALLUSERS",
+    "msi": { "ALLUSERS": "" },
+    "arguments": "",
+    "status": "user"
+  },
+  {
+    "name": "empty argument override",
+    "msi": { "ALLUSERS": "1" },
+    "arguments": "ALLUSERS=\"\"",
+    "status": "user"
+  },
+  {
+    "name": "private lowercase scope is not a public override",
+    "msi": { "ALLUSERS": "1" },
+    "arguments": "allusers=\"\"",
+    "status": "machine"
+  },
+  {
+    "name": "private mixed-case scope is not a public override",
+    "msi": { "ALLUSERS": "1" },
+    "arguments": "AllUsers=\"\"",
+    "status": "machine"
+  },
+  {
+    "name": "private user selector does not clear public authored scope",
+    "msi": { "ALLUSERS": "2", "MSIINSTALLPERUSER": "1" },
+    "arguments": "ALLUSERS=2 msiinstallperuser=\"\"",
+    "status": "user"
+  },
+  {
+    "name": "private mixed-case user selector is not a public override",
+    "msi": { "ALLUSERS": "2", "MSIINSTALLPERUSER": "1" },
+    "arguments": "ALLUSERS=2 MsiInstallPerUser=\"\"",
+    "status": "user"
+  },
+  {
+    "name": "private transforms do not require public transform inspection",
+    "msi": { "ALLUSERS": "2", "MSIINSTALLPERUSER": "1" },
+    "arguments": "transforms=ignored.mst",
+    "status": "user"
+  },
+  { "name": "authored machine", "msi": { "ALLUSERS": "1" }, "arguments": "", "status": "machine" },
+  {
+    "name": "unknown allusers",
+    "msi": { "ALLUSERS": "3" },
+    "arguments": "",
+    "status": "unresolved",
+    "reason": "requires validation"
+  },
+  {
+    "name": "unknown peruser",
+    "msi": { "ALLUSERS": "2", "MSIINSTALLPERUSER": "3" },
+    "arguments": "",
+    "status": "unresolved",
+    "reason": "requires validation"
+  },
+  {
+    "name": "transforms require validation",
+    "msi": { "ALLUSERS": "2", "MSIINSTALLPERUSER": "1" },
+    "arguments": "ALLUSERS=2",
+    "transforms": true,
+    "status": "unresolved",
+    "reason": "requires validation"
+  },
+  {
+    "name": "transforms with machine command line",
+    "msi": {},
+    "arguments": "ALLUSERS=1",
+    "transforms": true,
+    "status": "machine"
+  },
+  {
+    "name": "argument transforms",
+    "msi": { "ALLUSERS": "1" },
+    "arguments": "TRANSFORMS=setup.mst",
+    "status": "unresolved",
+    "reason": "requires validation"
+  },
+  {
+    "name": "later assignment wins",
+    "msi": {},
+    "arguments": "ALLUSERS=1 ALLUSERS=2 MSIINSTALLPERUSER=1",
+    "status": "user"
+  },
+  {
+    "name": "quoted unrelated property",
+    "msi": {},
+    "arguments": "ALLUSERS=1 OTHER=\"x ALLUSERS=2\"",
+    "status": "machine"
+  },
+  {
+    "name": "custom script needs validation",
+    "msi": {},
+    "arguments": "ALLUSERS=1",
+    "customScript": true,
+    "status": "unresolved",
+    "reason": "requires validation"
+  },
+  {
+    "name": "malformed arguments need validation",
+    "msi": { "ALLUSERS": "1" },
+    "arguments": "ALLUSERS=\"2",
+    "status": "unresolved",
+    "reason": "requires validation"
+  }
+]

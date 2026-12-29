@@ -1,0 +1,190 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  source:
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    name: Source and scope
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      tree: ${{ steps.source.outputs.tree }}
+      run_id: ${{ steps.reuse.outputs.run_id }}
+      plan: ${{ steps.scope.outputs.plan }}
+      windows: ${{ steps.scope.outputs.windows }}
+      complete: ${{ steps.scope.outputs.complete }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          # The merge commit and its base, to see which files a pull request changes.
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Identify the checked-out tree
+        id: source
+        run: |
+          tree=$(git rev-parse 'HEAD^{tree}')
+          [[ "$tree" =~ ^[0-9a-f]{40}$ ]] || { echo 'Cannot identify the source tree.'; exit 1; }
+          echo "tree=$tree" >> "$GITHUB_OUTPUT"
+
+      # A merge usually leaves main with exactly the tree its pull request tested. Anything else,
+      # including a failed lookup, runs every job below. The release build never reuses a result.
+      - name: Find a passed pull request run for this tree
+        id: reuse
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TREE: ${{ steps.source.outputs.tree }}
+        run: node tools/find-tested-run.mjs
+
+      # A change to documentation alone runs the tests that read documentation.
+      - name: Select the tests
+        id: scope
+        if: steps.reuse.outputs.run_id == ''
+        run: node tools/ci-scope.mjs
+
+  gates:
+    name: Formatting, documentation, syntax, types
+    needs: source
+    if: needs.source.outputs.run_id == ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Set up the packaged Node.js version
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version: '24.14.0'
+          package-manager-cache: false
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Check documentation links and API contracts
+        run: npm run docs:check
+
+      - name: Check JavaScript syntax
+        run: npm run check
+
+      - name: Check JavaScript types
+        run: npm run typecheck
+
+  tests:
+    env:
+      FACTORY_REQUIRE_RUNTIME: '1'
+    name: Tests ${{ matrix.shard }}
+    needs: source
+    if: needs.source.outputs.run_id == ''
+    runs-on: windows-2025
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.source.outputs.windows) }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Prepare the test environment
+        uses: ./.github/actions/test-environment
+
+      - name: Run tests and record results
+        shell: pwsh
+        env:
+          TEST_GROUP: ${{ matrix.shard }}
+          TEST_PLAN: ${{ toJSON(fromJSON(needs.source.outputs.plan)[matrix.shard]) }}
+        run: node tools/ci-partition.mjs run
+
+      - name: Upload test counts
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7
+        with:
+          name: counts-${{ matrix.shard }}
+          path: ${{ runner.temp }}/${{ matrix.shard }}.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 2
+
+  checks:
+    name: Windows / Node.js 24
+    needs: [source, gates, tests]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require every scheduled job
+        env:
+          SOURCE: ${{ needs.source.result }}
+          REUSED: ${{ needs.source.outputs.run_id }}
+          GATES: ${{ needs.gates.result }}
+          TESTS: ${{ needs.tests.result }}
+        run: |
+          [[ "$SOURCE" == success ]] || exit 1
+          [[ -z "$REUSED" ]] || exit 0
+          [[ "$GATES" == success ]] || exit 1
+          [[ "$TESTS" == success ]]
+
+      - name: Check out source
+        if: needs.source.outputs.run_id == ''
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Download test counts
+        if: needs.source.outputs.run_id == ''
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: counts-*
+          merge-multiple: true
+          path: ci-reports
+
+      - name: Verify the complete partition
+        if: needs.source.outputs.run_id == ''
+        env:
+          TEST_PLAN: ${{ needs.source.outputs.plan }}
+          COMPLETE: ${{ needs.source.outputs.complete }}
+        run: node tools/ci-partition.mjs check
+
+  # The job name is the record: main looks for it after the merge. Only a run of the complete suite
+  # leaves one, so a documentation change never vouches for the code beneath it.
+  proof:
+    name: PR ${{ github.event.number }} passed tree ${{ needs.source.outputs.tree }}
+    needs: [source, checks]
+    if: >-
+      !cancelled() && needs.checks.result == 'success' &&
+      needs.source.outputs.complete == 'true' && github.event_name == 'pull_request' &&
+      github.base_ref == 'main' &&
+      github.event.pull_request.head.repo.id == github.event.repository.id
+    permissions: {}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Require the tested tree
+        env:
+          TREE: ${{ needs.source.outputs.tree }}
+        run: '[[ "$TREE" =~ ^[0-9a-f]{40}$ ]]'
