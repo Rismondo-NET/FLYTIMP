@@ -1,5 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { watch, readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { tempDir } from './temp.js';
 import { startBrowser, installedBrowser } from './browser-fixture.js';
 import { startReferenceConsole } from './console-reference-fixture.js';
 
@@ -500,6 +503,42 @@ test(
           ).length,
       ),
       0,
+    );
+    const folder = tempDir('application-download-');
+    await viewer.call('Page.setDownloadBehavior', { behavior: 'allow', downloadPath: folder });
+    await viewer.size(390, 844);
+    await viewer.run(() => {
+      applicationColumns().write(['architecture']);
+      state.recipe = [
+        {
+          ...state.recipe[0],
+          name: '=Example "A"',
+          publisher: 'Vendor',
+          profileName: 'Managed',
+          architecture: 'x64',
+        },
+      ];
+      render();
+      document.querySelector('#application-export-menu-button').focus();
+    });
+    await viewer.press('ArrowDown');
+    assert.equal(await viewer.run(() => document.activeElement.id), 'application-export-csv');
+    await viewer.press('Escape');
+    assert.equal(
+      await viewer.run(() => document.activeElement.id),
+      'application-export-menu-button',
+    );
+    await viewer.press('ArrowDown');
+    const events = watch(folder, { signal: AbortSignal.timeout(30000) });
+    const download = (async () => {
+      for await (const { filename } of events)
+        if (/^applications-\d{4}-\d{2}-\d{2}\.csv$/.test(filename))
+          return readFile(join(folder, filename), 'utf8');
+    })();
+    await viewer.press('Enter');
+    assert.equal(
+      await download,
+      `\uFEFF"Application","Publisher","Profile","Architecture"\r\n"'=Example ""A""","Vendor","Managed","x64"\r\n`,
     );
     assert.deepEqual(viewer.errors, []);
   },

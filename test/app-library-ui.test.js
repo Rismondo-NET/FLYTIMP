@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
-import { consoleBadgeSource } from './browser-source.js';
+import { consoleBadgeSource, consoleFormatSource } from './browser-source.js';
 import { readFileSync } from 'node:fs';
 import { Catalogue } from '../server/catalogue.js';
 import { readinessFixture } from './readiness-fixture.js';
@@ -77,7 +77,7 @@ function context() {
     profileSelection: () => 'a',
   });
   c.recipeReadinessCheck = (id) => c.readinessSummary.recipes.find((item) => item.recipeId === id);
-  vm.runInContext(columnSource + '\n' + source, c);
+  vm.runInContext(consoleFormatSource + columnSource + '\n' + source, c);
   return c;
 }
 
@@ -109,6 +109,12 @@ function libraryFixture(role = 'admin') {
       nodes.clear();
       for (const [, id] of c.html.matchAll(/id="([^"]+)"/g))
         nodes.set('#' + id, {
+          removeAttribute(key) {
+            delete this[key];
+          },
+          setAttribute(key, value) {
+            this[key] = value;
+          },
           focus() {
             c.focused = id;
           },
@@ -173,7 +179,8 @@ test('Applications groups alternative add actions in a menu while preserving vie
   const { c } = libraryFixture();
   const html = c.applicationLibrary();
   assert.match(html, /aria-haspopup="menu"[^>]*aria-expanded="false"/);
-  const menu = html.match(/<div[^>]*role="menu"[^>]*>(.*?)<\/div>/s)?.[1] || '';
+  const menu =
+    html.match(/<div id="application-add-menu"[^>]*role="menu"[^>]*>(.*?)<\/div>/s)?.[1] || '';
   assert.match(menu, /href="#discover" role="menuitem"[^>]*>Browse catalogue/);
   assert.match(menu, /role="menuitem"[^>]*data-action="track-github"/);
   assert.match(menu, /role="menuitem"[^>]*data-action="import-app"/);
@@ -181,10 +188,13 @@ test('Applications groups alternative add actions in a menu while preserving vie
   assert.match(html, /class="primary" data-action="add-app"/);
 
   const viewer = libraryFixture('viewer').c.applicationLibrary();
-  assert.match(viewer, /href="#discover" class="button">Browse catalogue/);
+  assert.match(
+    viewer,
+    /class="actions page-title-actions"><button[^>]*id="application-export-menu-button".*?<\/div><a href="#discover" class="button">Browse catalogue<\/a><\/div>/,
+  );
   assert.doesNotMatch(
     viewer,
-    /aria-haspopup="menu"|data-action="(add-app|track-github|import-app)"/,
+    /id="application-add-menu|data-action="(add-app|track-github|import-app)"/,
   );
 });
 
@@ -907,4 +917,229 @@ test('replacing results restores only axes that had scrolled, after the table is
     replace(root, '<table></table>');
     assert.deepEqual(writes, { ...(left && { left }), ...(top && { top }) });
   }
+});
+
+test('viewer CSV uses only enabled columns in order across the full filtered list', async () => {
+  const { c, nodes } = libraryFixture('viewer');
+  c.IntersectionObserver = class {};
+  c.state.recipe = Array.from({ length: 200 }, (_, i) => ({
+    id: 'private-' + i,
+    name: i < 120 ? 'Sample ' + i : 'Other ' + i,
+    source: 'manual',
+    architecture: 'x64',
+    publisher: 'Vendor',
+    profileName: 'Managed',
+  }));
+  c.applicationView().query = 'Sample';
+  c.applicationView().sort = 'name-desc';
+  c.applicationDeviceStatus = () => ({ installed: 7, reporting: 10, failed: 3, unknown: 0 });
+  vm.runInContext(
+    "applicationColumns().write(['installations','policy']); applicationSelection.add('private-5')",
+    c,
+  );
+  c.downloadConsoleCsv = (name, csv) => {
+    c.file = { name, csv };
+  };
+  c.render();
+  assert.equal(c.html.match(/<tr data-application-row>/g).length, 50);
+  assert.match(c.html, /120 matching applications, 11 columns/);
+  await nodes.get('#application-export-csv').onclick();
+  assert.match(c.file.name, /^applications-\d{4}-\d{2}-\d{2}\.csv$/);
+  assert.deepEqual(c.file.csv.trimEnd().split('\r\n'), [
+    '"Application","Publisher","Profile","Architecture","Installed devices","Reporting devices","Failed devices","Unknown devices","Installation status","Update policy","Policy notes"',
+    ...Array.from(
+      { length: 120 },
+      (_, i) => `"Sample ${119 - i}","Vendor","Managed","x64","7","10","3","0","","Default",""`,
+    ),
+  ]);
+});
+
+test('export waits for optional data, protects text, and cancels on context changes or failure', async () => {
+  for (const change of [
+    'customer',
+    'directory',
+    'user',
+    'session',
+    'page',
+    'list',
+    'state',
+    'columns',
+    'failure',
+    'success',
+  ]) {
+    const { c, nodes } = libraryFixture('viewer');
+    c.startupGeneration = 1;
+    c.date = String;
+    c.state.recipe = [{ id: 'a', name: '=Example "A"', architecture: 'x64' }];
+    const request = Promise.withResolvers();
+    let calls = 0;
+    c.api = () => {
+      calls++;
+      return request.promise;
+    };
+    c.toast = (message) => {
+      c.message = message;
+    };
+    c.downloadConsoleCsv = (_name, csv) => {
+      c.csv = csv;
+    };
+    vm.runInContext("applicationColumns().write(['last-upload'])", c);
+    c.render();
+    const pending = nodes.get('#application-export-csv').onclick();
+    assert.equal(nodes.get('#application-export-menu-button')['aria-busy'], 'true');
+    assert.equal(calls, 1);
+    if (change === 'customer') c.tenantId = 'two';
+    if (change === 'directory') c.state.tenant.directoryId = 'other';
+    if (change === 'user') c.currentUser.user = 'other';
+    if (change === 'session') c.startupGeneration++;
+    if (change === 'state') c.state = { ...c.state };
+    if (change === 'page') c.page = 'overview';
+    if (change === 'list') c.applicationView().query = 'Example';
+    if (change === 'columns') {
+      vm.runInContext("applicationColumns().write(['version','last-upload'])", c);
+      c.render();
+    }
+    if (change === 'failure') request.reject(Error('offline'));
+    else
+      request.resolve({ applicationFacts: { a: { lastUploadAt: '2026-10-10T12:00:00+02:00' } } });
+    await pending;
+    const trigger = nodes.get('#application-export-menu-button');
+    assert.equal(trigger.disabled, false, change);
+    assert.equal(trigger['aria-busy'], undefined, change);
+    if (['list', 'directory', 'state', 'columns'].includes(change))
+      assert.equal(c.message, 'The list changed. Export again.', change);
+    else if (change !== 'failure') assert.equal(c.message, undefined, change);
+    if (change === 'success')
+      assert.equal(
+        c.csv,
+        `"Application","Publisher","Profile","Architecture","Last upload"\r\n"'=Example ""A""","","Default","x64","2026-10-10T10:00:00.000Z"\r\n`,
+      );
+    else assert.equal(c.csv, undefined, change);
+    if (change === 'failure') assert.match(c.message, /not exported/);
+    if (change === 'customer') {
+      c.state = {
+        ...c.state,
+        tenant: { directoryId: 'two' },
+        recipe: [{ id: 'a', name: 'Second customer' }],
+      };
+      c.state.applicationFacts = {};
+      c.render();
+      await nodes.get('#application-export-csv').onclick();
+      assert.equal(
+        c.csv,
+        '"Application","Publisher","Profile","Architecture","Last upload"\r\n"Second customer","","Default","",""\r\n',
+      );
+    }
+  }
+});
+
+test('an export stays busy across repaints and only the newest one after a data refresh finishes', async () => {
+  for (const change of ['repaint', 'sort', 'refresh', 'refresh with data']) {
+    const { c, nodes } = libraryFixture('viewer');
+    c.startupGeneration = 1;
+    c.date = String;
+    c.state.recipe = [{ id: 'a', name: 'Example', architecture: 'x64' }];
+    const requests = [],
+      messages = [],
+      files = [];
+    c.api = () => {
+      requests.push(Promise.withResolvers());
+      return requests.at(-1).promise;
+    };
+    c.toast = (message) => messages.push(message);
+    c.downloadConsoleCsv = (_name, csv) => files.push(csv);
+    vm.runInContext("applicationColumns().write(['last-upload'])", c);
+    c.render();
+    const first = nodes.get('#application-export-csv').onclick();
+    if (change === 'sort') c.applicationView().sort = 'name-desc';
+    if (change === 'refresh') c.state = { ...c.state };
+    if (change === 'refresh with data') c.state = { ...c.state, applicationFacts: {} };
+    c.render();
+    const busy = !change.startsWith('refresh');
+    assert.equal(/aria-busy="true"[^>]*disabled/.test(c.applicationExportMenu()), busy, change);
+    const second = nodes.get('#application-export-csv').onclick();
+    for (const request of requests) request.resolve({ applicationFacts: {} });
+    await Promise.all([first, second]);
+    assert.equal(files.length, change === 'sort' ? 0 : 1, change);
+    assert.deepEqual(
+      messages,
+      change === 'sort' ? ['The list changed. Export again.'] : [],
+      change,
+    );
+    assert.doesNotMatch(c.applicationExportMenu(), /aria-busy|Exporting/, change);
+  }
+});
+
+test('operator CSV omits actions, identifiers and the disabled vendor field', async () => {
+  const { c, nodes } = libraryFixture('operator');
+  c.state.recipe = [{ id: 'private-id', name: 'Example', architecture: 'arm64' }];
+  c.applicationVersionState = () => ({ current: '1', vendor: '99', state: 'update' });
+  c.downloadConsoleCsv = (_name, csv) => {
+    c.csv = csv;
+  };
+  c.render();
+  await nodes.get('#application-export-csv').onclick();
+  assert.match(
+    c.csv,
+    /^"Application","Publisher","Profile","Architecture","Version","Version status","Delivery","Update policy","Policy notes","Installed devices","Reporting devices","Failed devices","Unknown devices","Installation status"\r\n"Example","","Default","arm64","1","Update available"/,
+  );
+  assert.doesNotMatch(c.csv, /99|private|Vendor version|Actions|Deploy to Intune/);
+});
+
+test('CSV shares failed counts and architecture and separates report dates and attention', async () => {
+  const { c, nodes } = libraryFixture('viewer');
+  c.applicationDeviceStatus = (id) =>
+    id === 'a'
+      ? { installed: 0, reporting: 0, failed: 0, unknown: 0, collectedAt: '2026-12-29T12:00:00Z' }
+      : null;
+  c.attentionData = {
+    scope: 'one',
+    items: [
+      { recipeId: 'a', title: 'Review', id: 'internal' },
+      { recipeId: 'a', title: 'Other' },
+    ],
+  };
+  c.downloadConsoleCsv = (_name, csv) => {
+    c.csv = csv;
+  };
+  vm.runInContext(
+    "applicationColumns().write(['architecture','failed-devices','installations','attention'])",
+    c,
+  );
+  c.render();
+  assert.match(c.html, /2 matching applications, 12 columns/);
+  await nodes.get('#application-export-csv').onclick();
+  assert.deepEqual(c.csv.trimEnd().split('\r\n'), [
+    '"Application","Publisher","Profile","Architecture","Failed devices","Failed devices report date","Installed devices","Reporting devices","Unknown devices","Installation status","Open items","Most important item"',
+    '"App 2","Vendor","Restricted","","","","","","","Not reported yet","",""',
+    '"App 10","Vendor","Default","","0","2026-12-29T12:00:00.000Z","0","0","0","No devices reported","2","Review"',
+  ]);
+});
+
+test('export filename follows the local calendar at a UTC day boundary', async () => {
+  const { c, nodes } = libraryFixture('viewer');
+  c.Date = class extends Date {
+    constructor() {
+      super('2026-12-31T23:30:00Z');
+    }
+    getFullYear() {
+      return 2027;
+    }
+    getMonth() {
+      return 0;
+    }
+    getDate() {
+      return 1;
+    }
+  };
+  c.state.tenant.directoryId = '';
+  c.applicationVersionState = () => ({ state: 'unchecked' });
+  c.downloadConsoleCsv = (name, csv) => {
+    c.file = { name, csv };
+  };
+  c.render();
+  await nodes.get('#application-export-csv').onclick();
+  assert.equal(c.file.name, 'applications-2027-01-01.csv');
+  assert.match(c.file.csv, /,"","","","","Local only"/);
+  assert.doesNotMatch(c.file.csv, /—/);
 });
