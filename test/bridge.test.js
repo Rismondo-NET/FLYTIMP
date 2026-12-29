@@ -158,8 +158,10 @@ for (const outputLimit of [false, true])
       writeFileSync(
         join(scripts, 'Invoke-Factory.ps1'),
         `
-$child = Start-Process -FilePath (Get-Process -Id $PID).Path -ArgumentList '-NoProfile', '-NonInteractive', '-Command', 'Start-Sleep -Seconds 20' -WindowStyle Hidden -PassThru
+$child = Start-Process -FilePath (Get-Process -Id $PID).Path -ArgumentList '-NoProfile', '-NonInteractive', '-Command', 'New-Item -ItemType File $env:FACTORY_ROOT/child-ready | Out-Null; Start-Sleep -Seconds 20' -WindowStyle Hidden -PassThru
 [IO.File]::WriteAllText((Join-Path $env:FACTORY_ROOT 'pids.txt'), "$PID,$($child.Id)")
+# Windows PowerShell stopped while it starts leaves its own probe files in the temp folder.
+while (!(Test-Path (Join-Path $env:FACTORY_ROOT 'child-ready'))) { Start-Sleep -Milliseconds 20 }
 ${outputLimit ? "[Console]::Out.Write('x' * (9 * 1024 * 1024))" : ''}
 Start-Sleep -Seconds 20
 `,
