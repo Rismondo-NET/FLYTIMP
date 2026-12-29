@@ -45,18 +45,24 @@ export async function findTestedRun(
     `actions/workflows/ci.yml/runs?event=pull_request&head_sha=${pull.head.sha}&per_page=1`,
   );
   const run = list.workflow_runs[0];
-  // A fork can change its workflow and choose any job name. Require GitHub's own
-  // association with exactly this pull request, repository and destination.
-  const link = run?.pull_requests?.[0];
+  // A fork can change its workflow and choose any job name, so the run must come from a
+  // branch of this repository. GitHub leaves its own association empty for public
+  // repositories. When it names a pull request, it must be exactly this one.
+  const links = run?.pull_requests;
+  const link = links?.[0];
   if (
     !run ||
     String(run.repository?.id) !== repositoryId ||
-    run.pull_requests?.length !== 1 ||
-    link?.number !== pull.number ||
-    link.base?.ref !== 'main' ||
-    String(link.base?.repo?.id) !== repositoryId ||
-    link.head?.sha !== pull.head.sha ||
-    String(link.head?.repo?.id) !== repositoryId ||
+    !Array.isArray(links) ||
+    links.length > 1 ||
+    (link &&
+      (link.number !== pull.number ||
+        link.base?.ref !== 'main' ||
+        String(link.base?.repo?.id) !== repositoryId ||
+        link.head?.sha !== pull.head.sha ||
+        String(link.head?.repo?.id) !== repositoryId)) ||
+    !pull.head.ref ||
+    run.head_branch !== pull.head.ref ||
     run.path !== WORKFLOW ||
     run.event !== 'pull_request' ||
     run.head_sha !== pull.head.sha ||

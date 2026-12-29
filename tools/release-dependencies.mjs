@@ -44,6 +44,9 @@ export const UNUSED_DEPENDENCY_FILES = {
   // Browser and legacy builds, and the package manager of the pdfkit project.
   pdfkit: [
     'js/data/sRGB_IEC61966_2_1.icc',
+    // Their embedded sources no longer match the staged code, see preparePdfkit.
+    'js/pdfkit.js.map',
+    'js/pdfkit.node.mjs.map',
     '.yarn',
     'js/pdfkit.browser.js',
     'js/pdfkit.browser.js.map',
@@ -233,14 +236,65 @@ function checkZod(stage, write) {
   writeFileSync(file, types);
 }
 
+// Unicode code points of a string. The string iterator keeps unpaired surrogates as they are.
+const codePoints = `// FLYTIMP replaced the referenced code point helper for release redistribution.
+const toCodePoints = input => Array.from(input, character => character.codePointAt(0));
+`;
+
+// Four quarter arcs from the leftmost point. Every point lies on a grid of five stops per axis:
+// both edges, the center and the handles beside it. The center is taken from the edge, which
+// keeps the rounding of PDFKit and therefore the bytes of the document.
+const ellipse = `  // FLYTIMP replaced the referenced ellipse helper for release redistribution.
+  ellipse(centerX, centerY, radiusX, radiusY) {
+    const grid = (center, radius) => {
+      const edge = center - radius;
+      const middle = edge + radius;
+      const handle = radius * KAPPA;
+      return [edge, middle - handle, middle, middle + handle, edge + radius * 2];
+    };
+    const across = grid(centerX, radiusX);
+    const down = grid(centerY, radiusY ?? radiusX);
+    this.moveTo(across[0], down[2]);
+    for (const quarter of ['011020', '304142', '433424', '140302']) {
+      const stops = Array.from(quarter, Number);
+      this.bezierCurveTo(...stops.map((stop, i) => (i % 2 ? down : across)[stop]));
+    }
+    return this.closePath();
+  },
+`;
+
+/** @param {string} source @param {string} start @param {string} end @param {string} text */
+function replaceBlock(source, start, end, text) {
+  const from = source.indexOf(start),
+    to = source.indexOf(end, from);
+  if (from < 0 || to < 0 || source.indexOf(start, from + 1) >= 0)
+    throw Error('Review changed PDFKit code: ' + start);
+  return source.slice(0, from) + text + source.slice(to);
+}
+
+function preparePdfkit(source) {
+  let result = source.replace(
+    'initSubset(options) {',
+    "initSubset(options) { if (String(options.subset).toUpperCase().startsWith('PDF/A')) throw new Error('PDF/A is not supported in this release. Use ordinary PDF output.');",
+  );
+  result = replaceBlock(
+    result,
+    'function toCodePoints(input) {',
+    'function saslprep(input',
+    codePoints,
+  );
+  result = replaceBlock(result, '  ellipse(x, y, r1, r2) {', '  circle(x, y, radius) {', ellipse);
+  return result.replace(/\/\/# sourceMappingURL=.*\n?$/, '');
+}
+
 const reviewedCopies = {
   'pdfkit/js/pdfkit.js': [
     '182339ebd26398bda2fb689383a24a260648b8ca72e3576cdcede0736c4b3b57',
-    '24715850c7570dcd85dda74962f0fd5f96389d2a25586a3fa07394264484deb6',
+    '1c4673c89b58567e011fc68fb6966f2ccd70e9072097c6904e91a7aae65d4b5e',
   ],
   'pdfkit/js/pdfkit.node.mjs': [
     'f714efc70213fd5ba460ee847808d6ee849d87b14e7600d908aae3c40352187e',
-    '3fd2789c25666c8f5bc9632fbfd1f87a8b8806e1b36be82f0a8c272dc1649d2d',
+    '67cef20dca77b88282b61c6b319a0eeeb29d48a8b4a6d878835accdf3f0637b9',
   ],
 };
 const digest = (value) => createHash('sha256').update(value).digest('hex');
@@ -255,10 +309,7 @@ function checkCopies(stage, write) {
     if (hash === after) continue;
     if (!write || hash !== before) throw Error('Review release dependency ' + path);
     const source = bytes.toString('utf8');
-    const result = source.replace(
-      'initSubset(options) {',
-      "initSubset(options) { if (String(options.subset).toUpperCase().startsWith('PDF/A')) throw new Error('PDF/A is not supported in this release. Use ordinary PDF output.');",
-    );
+    const result = preparePdfkit(source);
     if (digest(result) !== after) throw Error('Unexpected release transformation for ' + path);
     pending.push({ file, result });
   }

@@ -22,7 +22,7 @@ function github() {
         merged_at: '2026-01-01T00:00:00Z',
         merge_commit_sha: sha,
         base: { ref: 'main', repo: { id: 7 } },
-        head: { sha: head, repo: { id: 7 } },
+        head: { ref: 'feature', sha: head, repo: { id: 7 } },
       },
     ],
     run: {
@@ -31,6 +31,7 @@ function github() {
       path: '.github/workflows/ci.yml',
       event: 'pull_request',
       head_sha: head,
+      head_branch: 'feature',
       repository: { id: 7 },
       pull_requests: [
         {
@@ -72,6 +73,25 @@ test('main reuses the pull request run that passed the identical tree', async ()
   assert.equal(await find(github()), 99);
 });
 
+test('main reuses the run when GitHub leaves the association empty', async () => {
+  const empty = (change = () => {}) => {
+    const data = github();
+    data.run.pull_requests = [];
+    change(data);
+    return find(data);
+  };
+  assert.equal(await empty(), 99);
+  for (const [name, change] of Object.entries({
+    fork: (d) => (d.run.head_repository.id = 8),
+    'deleted fork': (d) => (d.run.head_repository = null),
+    'other branch': (d) => (d.run.head_branch = 'other'),
+    'other commit': (d) => (d.run.head_sha = sha),
+    'proof of another PR': (d) => (d.jobs[1].name = proofName(13, tree)),
+    'proof of another tree': (d) => (d.jobs[1].name = proofName(12, head)),
+  }))
+    assert.equal(await empty(change), null, name);
+});
+
 test('main runs the suite whenever the evidence is missing or different', async () => {
   const cases = {
     'direct push': (d) => (d.pulls = []),
@@ -88,7 +108,9 @@ test('main runs the suite whenever the evidence is missing or different', async 
     'other PR': (d) => (d.run.pull_requests[0].number = 13),
     'retargeted PR': (d) => (d.run.pull_requests[0].base.ref = 'next'),
     'fork association': (d) => (d.run.pull_requests[0].head.repo.id = 8),
-    'no association': (d) => (d.run.pull_requests = []),
+    'missing association': (d) => delete d.run.pull_requests,
+    'two associations': (d) => d.run.pull_requests.push(d.run.pull_requests[0]),
+    'other branch': (d) => (d.run.head_branch = 'other'),
     'wrong event': (d) => (d.run.event = 'workflow_dispatch'),
     'failed run': (d) => (d.run.conclusion = 'failure'),
     'unfinished run': (d) => (d.run.status = 'in_progress'),
