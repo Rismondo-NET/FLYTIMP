@@ -315,11 +315,6 @@ function riskVisibleFindings(
 }
 
 function riskCsv(rows) {
-  const csvCell = (value) => {
-    const text = String(value ?? '');
-    const safeText = /^[\t\r\n]|^\s*[=+@-]/.test(text) ? "'" + text : text;
-    return '"' + safeText.replaceAll('"', '""') + '"';
-  };
   const header = [
     'Application',
     'Publisher',
@@ -339,43 +334,33 @@ function riskCsv(rows) {
     'Support ends',
     'Assessment incomplete',
   ];
-  return (
-    [
-      header,
-      ...rows.map((row) => [
-        row.application,
-        row.publisher,
-        row.version,
-        row.superseded ? 'Previous' : 'Current',
-        riskSeverityLabel(row),
-        row.deviceCount,
-        (row.sources || []).join(' | '),
-        row.softwareObservedAt,
-        riskMappingProvenance(row.mappingSource),
-        row.cveCount ?? row.cves?.length ?? 0,
-        row.maxCvss,
-        row.exploited?.length ?? 0,
-        row.exploited?.some((entry) => entry.ransomware) ? 'Yes' : '',
-        row.kevFederalDue?.date,
-        row.kevFederalDue ? (row.kevFederalDue.overdue ? 'Yes' : 'No') : '',
-        row.support?.eolAt,
-        row.incomplete ? 'Yes' : 'No',
-      ]),
-    ]
-      .map((row) => row.map(csvCell).join(','))
-      .join('\r\n') + '\r\n'
-  );
+  return consoleCsv([
+    header,
+    ...rows.map((row) => [
+      row.application,
+      row.publisher,
+      row.version,
+      row.superseded ? 'Previous' : 'Current',
+      riskSeverityLabel(row),
+      row.deviceCount,
+      (row.sources || []).join(' | '),
+      row.softwareObservedAt,
+      riskMappingProvenance(row.mappingSource),
+      row.cveCount ?? row.cves?.length ?? 0,
+      row.maxCvss,
+      row.exploited?.length ?? 0,
+      row.exploited?.some((entry) => entry.ransomware) ? 'Yes' : '',
+      row.kevFederalDue?.date,
+      row.kevFederalDue ? (row.kevFederalDue.overdue ? 'Yes' : 'No') : '',
+      row.support?.eolAt,
+      row.incomplete ? 'Yes' : 'No',
+    ]),
+  ]);
 }
 
 function riskDownloadCsv(rows) {
   if (!rows.length) return;
-  const file = new Blob(['\uFEFF', riskCsv(rows)], { type: 'text/csv;charset=utf-8' });
-  const url = URL.createObjectURL(file);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = 'risk-findings.csv';
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  downloadConsoleCsv('risk-findings.csv', riskCsv(rows));
 }
 
 function riskFindingsEmpty(data) {

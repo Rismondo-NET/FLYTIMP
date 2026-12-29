@@ -314,6 +314,8 @@ const applicationColumnText = (value) =>
     : `<span class="application-column-text" title="${esc(value)}">${esc(value)}</span>`;
 const applicationColumnDate = (value) =>
   value && Number.isFinite(Date.parse(value)) ? date(value) : '';
+const applicationIsoDate = (value) =>
+  Number.isFinite(Date.parse(value)) ? new Date(value).toISOString() : '';
 const applicationColumnTime = (value) => Date.parse(value) || 0;
 
 /** @param {BrowserApplicationFacts['assignments']} assignments */
@@ -401,11 +403,17 @@ function applicationColumnRow(recipe, context) {
 
 /** @param {string} id @param {string} heading @param {(row: ApplicationColumnRow) => string | number} value @param {ConsoleColumn<ApplicationColumnRow>['sort']} [sort] */
 function applicationTextColumn(id, heading, value, sort = value) {
-  return { id, heading, cell: (row) => applicationColumnText(value(row)), sort };
+  return {
+    id,
+    heading,
+    exportFields: [{ heading, text: value }],
+    cell: (row) => applicationColumnText(value(row)),
+    sort,
+  };
 }
 
 /** @param {ApplicationColumnRow} row */
-function applicationVersionCell({ recipe, needsConfig }) {
+function applicationVersionDetails({ recipe, needsConfig }) {
   const version = applicationVersionState(recipe.id);
   const number = version.current || '—';
   const behind = (version.lines || []).find(
@@ -433,7 +441,22 @@ function applicationVersionCell({ recipe, needsConfig }) {
           : '');
   const delivery = applicationDelivery(recipe.id);
   const vendor = !version.current && version.vendor ? `Vendor ${version.vendor}` : '';
-  return `<span class="library-version" title="${esc(number)}">${esc(number)}</span>${vendor || status ? `<small class="${needsConfig || update ? 'warning' : 'muted'}">${vendor ? `<span class="muted">${esc(vendor)}${status ? ' · ' : ''}</span>` : ''}${esc(status)}</small>` : ''}${delivery ? `<small class="inventory-delivery ${delivery[0]}" aria-label="Delivery: ${delivery[1]}"><span aria-hidden="true"></span>${delivery[1]}</small>` : ''}`;
+  return {
+    number,
+    current: version.current,
+    vendor,
+    status,
+    delivery,
+    warning: needsConfig || update,
+    // The vendor version has its own optional export column.
+    exportStatus: !needsConfig && update ? 'Update available' : status,
+  };
+}
+
+/** @param {ApplicationColumnRow} row */
+function applicationVersionCell(row) {
+  const { number, vendor, status, delivery, warning } = applicationVersionDetails(row);
+  return `<span class="library-version" title="${esc(number)}">${esc(number)}</span>${vendor || status ? `<small class="${warning ? 'warning' : 'muted'}">${vendor ? `<span class="muted">${esc(vendor)}${status ? ' · ' : ''}</span>` : ''}${esc(status)}</small>` : ''}${delivery ? `<small class="inventory-delivery ${delivery[0]}" aria-label="Delivery: ${delivery[1]}"><span aria-hidden="true"></span>${delivery[1]}</small>` : ''}`;
 }
 
 function applicationDelivery(id) {
@@ -463,7 +486,7 @@ function applicationPolicyLabel(policy) {
 }
 
 /** @param {ApplicationColumnRow} row */
-function applicationPolicyCell({ recipe }) {
+function applicationPolicyDetails({ recipe }) {
   const policy = policyFor(recipe.id);
   const label = applicationPolicyLabel(policy);
   const covered = policy.deployments?.filter((line) => line.covered);
@@ -477,6 +500,12 @@ function applicationPolicyCell({ recipe }) {
   ]
     .filter(Boolean)
     .join(' · ');
+  return { policy, label, notes };
+}
+
+/** @param {ApplicationColumnRow} row */
+function applicationPolicyCell(row) {
+  const { policy, label, notes } = applicationPolicyDetails(row);
   return `<span${policy.mode === 'current' ? ' class="muted"' : ''} title="${esc(policy.label)}">${esc(label)}</span>${notes ? `<small class="warning">${notes}</small>` : ''}`;
 }
 
@@ -526,6 +555,25 @@ function applicationFailedDevicesCell({ recipe }) {
   return `<span class="application-column-text${old ? ' muted' : ''}" title="${esc(text)}">${esc(text)}</span>`;
 }
 
+// Each CSV row is a new object. Read a composite cell once for all of its fields.
+/** @template T @param {(row:ApplicationColumnRow)=>T} read */
+function applicationExportValue(read) {
+  const values = /** @type {WeakMap<ApplicationColumnRow,T>} */ (new WeakMap());
+  return (/** @type {ApplicationColumnRow} */ row) => {
+    if (!values.has(row)) values.set(row, read(row));
+    return values.get(row);
+  };
+}
+const exportVersion = applicationExportValue(applicationVersionDetails),
+  exportPolicy = applicationExportValue(applicationPolicyDetails),
+  exportDeviceReport = applicationExportValue(({ recipe }) =>
+    state.tenant.directoryId ? applicationDeviceStatus(recipe.id) : null,
+  ),
+  failedDevicesField = {
+    heading: 'Failed devices',
+    text: (row) => exportDeviceReport(row)?.failed,
+  };
+
 /** @type {ConsoleColumn<ApplicationColumnRow>[]} */
 const applicationColumnDefinitions = [
   {
@@ -534,6 +582,12 @@ const applicationColumnDefinitions = [
     minWidth: 220,
     heading: 'Application',
     fixed: true,
+    exportFields: [
+      { heading: 'Application', text: ({ recipe }) => recipe.name },
+      { heading: 'Publisher', text: ({ recipe }) => recipe.publisher },
+      { heading: 'Profile', text: ({ recipe }) => recipe.profileName || 'Default' },
+      { heading: 'Architecture', text: ({ recipe }) => recipe.architecture },
+    ],
     sort: ({ recipe }) => recipe.name,
     cell: ({ recipe: r }) =>
       `<a class="library-identity" href="${esc(applicationHref(r.id))}">${icon(r)}<span><strong title="${esc(r.name)}">${esc(r.name)}</strong><small title="${esc(`${r.publisher || ''} · ${r.profileName || 'Default'} · ${r.architecture || ''}`)}">${esc(r.publisher)} · ${esc(r.profileName || 'Default')} · ${esc(r.architecture)}</small>${applicationBehindMarkers(r.id)}</span></a><span class="inventory-copy"><button type="button" aria-label="Copy name of ${esc(r.name)}" title="Copy application name" data-copy-name="${esc(r.name)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M5 16H3V3h13v2"/></svg></button></span>`,
@@ -546,6 +600,11 @@ const applicationColumnDefinitions = [
     default: true,
     // Sorts on the number the cell shows; an application with nothing in Intune shows a dash.
     sort: ({ recipe }) => applicationVersionState(recipe.id).current || '',
+    exportFields: [
+      { heading: 'Version', text: (row) => exportVersion(row).current },
+      { heading: 'Version status', text: (row) => exportVersion(row).exportStatus },
+      { heading: 'Delivery', text: (row) => exportVersion(row).delivery?.[1] },
+    ],
     cell: applicationVersionCell,
   },
   {
@@ -558,6 +617,10 @@ const applicationColumnDefinitions = [
       const p = policyFor(recipe.id);
       return applicationPolicyLabel(p) + (p.paused ? ' · Paused' : '');
     },
+    exportFields: [
+      { heading: 'Update policy', text: (row) => exportPolicy(row).label },
+      { heading: 'Policy notes', text: (row) => exportPolicy(row).notes },
+    ],
     cell: applicationPolicyCell,
   },
   {
@@ -567,6 +630,21 @@ const applicationColumnDefinitions = [
     heading: 'Installations',
     default: true,
     sort: ({ recipe }) => applicationDeviceStatus(recipe.id)?.installed ?? -1,
+    exportFields: [
+      { heading: 'Installed devices', text: (row) => exportDeviceReport(row)?.installed },
+      { heading: 'Reporting devices', text: (row) => exportDeviceReport(row)?.reporting },
+      failedDevicesField,
+      { heading: 'Unknown devices', text: (row) => exportDeviceReport(row)?.unknown },
+      {
+        heading: 'Installation status',
+        text: (row) => {
+          if (!state.tenant.directoryId) return 'Local only';
+          const report = exportDeviceReport(row);
+          if (!report) return 'Not reported yet';
+          return report.reporting ? '' : 'No devices reported';
+        },
+      },
+    ],
     cell: applicationInstallationCell,
   },
   applicationTextColumn(
@@ -582,15 +660,23 @@ const applicationColumnDefinitions = [
   {
     id: 'last-checked',
     heading: 'Last checked',
+    exportFields: [
+      { heading: 'Last checked', text: ({ release }) => applicationIsoDate(release?.checkedAt) },
+    ],
     cell: applicationLastCheckedCell,
     sort: ({ release }) => applicationColumnTime(release?.checkedAt),
   },
-  applicationTextColumn(
-    'last-upload',
-    'Last upload',
-    ({ facts }) => applicationColumnDate(facts?.lastUploadAt),
-    ({ facts }) => applicationColumnTime(facts?.lastUploadAt),
-  ),
+  {
+    ...applicationTextColumn(
+      'last-upload',
+      'Last upload',
+      ({ facts }) => applicationColumnDate(facts?.lastUploadAt),
+      ({ facts }) => applicationColumnTime(facts?.lastUploadAt),
+    ),
+    exportFields: [
+      { heading: 'Last upload', text: ({ facts }) => applicationIsoDate(facts?.lastUploadAt) },
+    ],
+  },
   applicationTextColumn('assignments', 'Assignments', ({ facts }) =>
     applicationAssignmentsLabel(facts?.assignments),
   ),
@@ -600,6 +686,13 @@ const applicationColumnDefinitions = [
   {
     id: 'failed-devices',
     heading: 'Failed devices',
+    exportFields: [
+      failedDevicesField,
+      {
+        heading: 'Failed devices report date',
+        text: (row) => applicationIsoDate(exportDeviceReport(row)?.collectedAt),
+      },
+    ],
     cell: applicationFailedDevicesCell,
     sort: ({ recipe }) => applicationDeviceStatus(recipe.id)?.failed ?? -1,
   },
@@ -614,6 +707,10 @@ const applicationColumnDefinitions = [
   {
     id: 'attention',
     heading: 'Needs attention',
+    exportFields: [
+      { heading: 'Open items', text: ({ attention }) => attention?.count },
+      { heading: 'Most important item', text: ({ attention }) => attention?.first.title },
+    ],
     sort: ({ attention }) => attention?.count || 0,
     cell: ({ attention }) => {
       if (!attention) return columnDash;
@@ -677,18 +774,18 @@ const serverApplicationColumns = new Set([
   'rollout',
   'jobs',
 ]);
-/** @type {WeakMap<BrowserState, 'loading' | 'unavailable'>} */
+/** @type {WeakMap<BrowserState, Promise<void> | 'unavailable'>} */
 const applicationFactsRequests = new WeakMap();
 /** @param {() => void} repaint @param {boolean} [retry] */
 function loadApplicationFacts(repaint, retry = false) {
   const snapshot = state,
-    owner = currentUser.user,
+    { valid } = applicationSnapshot(),
     scope = tenantId,
     previous = applicationFactsRequests.get(snapshot);
   if (
     !applicationHasOptionalColumns() ||
     snapshot.applicationFacts ||
-    previous === 'loading' ||
+    (previous && previous !== 'unavailable') ||
     (previous === 'unavailable' && !retry)
   )
     return;
@@ -707,17 +804,17 @@ function loadApplicationFacts(repaint, retry = false) {
   };
   const finish = (facts) => {
     applicationFactsRequests.delete(snapshot);
-    if (state !== snapshot || tenantId !== scope || currentUser.user !== owner) return;
+    if (!valid()) return;
     if (facts) snapshot.applicationFacts = facts;
     else applicationFactsRequests.set(snapshot, 'unavailable');
     repaintWithFocus();
   };
-  applicationFactsRequests.set(snapshot, 'loading');
-  if (retry) repaintWithFocus();
-  api(`/tenants/${scope}/state?applicationFacts=1`).then(
+  const request = api(`/tenants/${scope}/state?applicationFacts=1`).then(
     (data) => finish(data?.applicationFacts),
     () => finish(undefined),
   );
+  applicationFactsRequests.set(snapshot, request);
+  if (retry) repaintWithFocus();
 }
 
 const applicationCategories = [
@@ -841,17 +938,122 @@ function applicationBehindMarkers(recipeId) {
     )
     .join('');
 }
+function applicationSnapshot() {
+  const snapshot = state,
+    session = currentUser,
+    owner = session.user,
+    scope = tenantId,
+    directory = state.tenant.directoryId,
+    generation = typeof startupGeneration === 'undefined' ? 0 : startupGeneration;
+  const sameSession = () =>
+    tenantId === scope &&
+    (!state.tenant?.id || state.tenant.id === scope) &&
+    currentUser === session &&
+    currentUser.user === owner &&
+    (typeof startupGeneration === 'undefined' || startupGeneration === generation);
+  return {
+    sameSession,
+    valid: () => sameSession() && state === snapshot && state.tenant?.directoryId === directory,
+  };
+}
+
+function applicationExportFields(columns) {
+  // Architecture and Failed devices can each appear in two visible cells.
+  const fields = new Map();
+  for (const column of columns)
+    for (const field of column.exportFields || [])
+      if (!fields.has(field.heading)) fields.set(field.heading, field);
+  return [...fields.values()];
+}
+
+function applicationExportDate(today = new Date()) {
+  return [
+    today.getFullYear(),
+    String(today.getMonth() + 1).padStart(2, '0'),
+    String(today.getDate()).padStart(2, '0'),
+  ].join('-');
+}
+
+function applicationExportScope() {
+  const rows = applicationList.rows.length,
+    columns = applicationList.fields.length;
+  return `${rows} matching application${rows === 1 ? '' : 's'}, ${columns} column${columns === 1 ? '' : 's'}`;
+}
+
+// The export waiting for optional data. It outlives a repaint of the page.
+/** @type {{valid: () => boolean} | null} */
+let applicationExport = null;
+const applicationExportBusy = () => !!applicationExport?.valid();
+function paintApplicationExport() {
+  const trigger = /** @type {HTMLButtonElement | null} */ ($('#application-export-menu-button'));
+  if (!trigger) return;
+  const busy = applicationExportBusy();
+  trigger.disabled = busy || !applicationList?.rows.length;
+  if (busy) trigger.setAttribute('aria-busy', 'true');
+  else trigger.removeAttribute('aria-busy');
+  $('#application-export-label').textContent = busy ? 'Exporting…' : 'Export';
+}
+
+function applicationExportMenu() {
+  const busy = applicationExportBusy();
+  return `<button type="button" id="application-export-menu-button" popovertarget="application-export-menu" aria-haspopup="menu" aria-expanded="false" aria-controls="application-export-menu" ${busy ? 'aria-busy="true" ' : ''}${busy || !applicationList.rows.length ? 'disabled' : ''}><span id="application-export-label">${busy ? 'Exporting…' : 'Export'}</span>${columnIcon('m6 9 6 6 6-6')}</button><div id="application-export-menu" class="row-menu application-add-menu" popover="auto" role="menu" aria-labelledby="application-export-menu-button"><button type="button" role="menuitem" tabindex="-1" id="application-export-csv">Applications as CSV<small class="muted" id="application-export-scope">${applicationExportScope()}</small></button></div>`;
+}
+
+async function exportApplications(repaint) {
+  const { valid, sameSession, signature, columns, fields, rows } = applicationList;
+  if (!valid() || !rows.length || applicationExportBusy()) return;
+  applicationExport = null;
+  if (
+    !state.applicationFacts &&
+    columns.some((column) => serverApplicationColumns.has(column.id))
+  ) {
+    const members = new Set(rows),
+      attempt = { valid };
+    applicationExport = attempt;
+    loadApplicationFacts(repaint, true);
+    paintApplicationExport();
+    await applicationFactsRequests.get(state);
+    // After a refresh of the data, a later export may have taken over.
+    if (applicationExport !== attempt) return;
+    applicationExport = null;
+    paintApplicationExport();
+    if (!sameSession() || page !== 'catalog') return;
+    if (
+      !valid() ||
+      applicationList?.signature !== signature ||
+      rows.length !== applicationList.rows.length ||
+      applicationList.rows.some((row) => !members.has(row)) ||
+      columns.length !== applicationList.columns.length ||
+      columns.some((column, index) => column.id !== applicationList.columns[index].id)
+    ) {
+      toast('The list changed. Export again.');
+      return;
+    }
+    if (!state.applicationFacts) {
+      toast('Applications were not exported. Optional column data is unavailable.', true);
+      return;
+    }
+  }
+  const context = applicationListContext();
+  const csv = consoleCsv([
+    fields.map((column) => column.heading),
+    ...applicationList.rows.map((recipe) => {
+      const row = applicationColumnRow(recipe, context);
+      return fields.map((column) => column.text(row));
+    }),
+  ]);
+  downloadConsoleCsv(`applications-${applicationExportDate()}.csv`, csv);
+}
+
 function applicationAddActions() {
   if (currentUser.role === 'viewer')
     return '<a href="#discover" class="button">Browse catalogue</a>';
   return `<button type="button" id="application-add-menu-button" popovertarget="application-add-menu" aria-haspopup="menu" aria-expanded="false" aria-controls="application-add-menu">More ways to add<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div id="application-add-menu" class="row-menu application-add-menu" popover="auto" role="menu" aria-labelledby="application-add-menu-button"><a href="#discover" role="menuitem" tabindex="-1">Browse catalogue</a><button type="button" role="menuitem" tabindex="-1" data-action="track-github">Track GitHub repository…</button><button type="button" role="menuitem" tabindex="-1" data-action="import-app">Import application manifest…</button></div>${button('Add application', 'add-app', '', 'primary')}`;
 }
-function bindApplicationAddMenu() {
-  const menu = /** @type {HTMLElement | null} */ (
-    document.querySelector?.('#application-add-menu')
-  );
+function bindApplicationMenu(id) {
+  const menu = /** @type {HTMLElement | null} */ (document.querySelector?.('#' + id));
   if (!menu) return;
-  const trigger = $('#application-add-menu-button'),
+  const trigger = $('#' + id + '-button'),
     items = Array.from(
       /** @type {NodeListOf<HTMLElement>} */ (menu.querySelectorAll('[role="menuitem"]')),
     );
@@ -956,7 +1158,7 @@ function applicationLibrary() {
       '',
       'Applications',
       'Everything this customer deploys, with its current version, update policy and installations.',
-      applicationAddActions(),
+      applicationExportMenu() + applicationAddActions(),
     ) +
     (consoleDetailReady('readiness')
       ? ''
@@ -1035,11 +1237,23 @@ function applicationResults(view) {
   )
     applicationReturn = applicationAnchor();
   const restart = !!applicationList && signature !== applicationList.signature;
-  applicationList = { signature, rows, columns, markup, counts, loaded, restart };
+  applicationList = {
+    ...applicationSnapshot(),
+    fields: applicationExportFields(columns),
+    signature,
+    rows,
+    columns,
+    markup,
+    counts,
+    loaded,
+    restart,
+  };
   return `<div id="application-bulk-result">${canSelect ? bulkResultMarkup() : ''}</div><div id="application-selection">${selectionMarkup(rows)}</div><div id="application-table-scroll" class="table-wrap"><table class="library-table" data-managed-sort${custom ? ' data-custom-columns' : ''}><thead><tr>${canSelect ? `<th class="select-column"><input type="checkbox" id="bulk-all" aria-label="Select all ${rows.length} applications" ${rows.length ? '' : 'disabled'}></th>` : ''}${columns.map((column) => consoleColumnHeading(column, view.sort, 'data-library-sort', 'applications')).join('')}</tr></thead><tbody>${markup(0, loaded)}</tbody></table></div>${!rows.length ? applicationEmptyMarkup() : ''}<div class="inventory-count"><span>${inventoryCount(loaded, rows.length, 'applications')}</span><span class="visually-hidden" role="status"></span></div>`;
 }
 function updateApplicationResults(view) {
   replaceConsoleResults($('#application-results'), applicationResults(view));
+  $('#application-export-scope').textContent = applicationExportScope();
+  paintApplicationExport();
   bindApplicationLibrary({ resultsOnly: true });
   bindImageFallbacks($('#application-results'));
 }
@@ -1080,7 +1294,9 @@ function bindApplicationLibrary({ resultsOnly = false } = {}) {
     $('#library-clear').onclick = clearFilters;
   };
   if (!resultsOnly) {
-    bindApplicationAddMenu();
+    bindApplicationMenu('application-add-menu');
+    bindApplicationMenu('application-export-menu');
+    $('#application-export-csv').onclick = () => exportApplications(renderTableView);
     $('#application-view-menu').onbeforetoggle = (event) =>
       $('#application-view-menu-button').setAttribute(
         'aria-expanded',
