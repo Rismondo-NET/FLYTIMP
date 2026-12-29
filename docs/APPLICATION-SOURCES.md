@@ -27,7 +27,7 @@ See [custom sources](CUSTOM-SOURCES.md) for folder uploads, script entry points,
 
 ## Vendor JSON feeds
 
-Use `source: vendor` in a profile when a publisher lists releases in public JSON. Configure the nested `vendorFeed` through profile import or the API. Send the object below to `POST /api/tenants/:id/vendor/preview` to check the selection before saving. Each customer can run one preview at a time and start ten per minute. If you close the preview, its slot stays occupied until the metadata request finishes.
+Use `source: vendor` in a profile when a publisher lists releases in public JSON. Configure the nested `vendorFeed` through the API, directly or by importing a profile. Send the object below to `POST /api/tenants/:id/vendor/preview` to check the selection before saving. Each customer can run one preview at a time and start ten per minute. If you close the preview, its slot stays occupied until the metadata request finishes.
 
 ```json
 {

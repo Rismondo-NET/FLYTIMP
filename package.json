@@ -9,7 +9,7 @@
   "bugs": {
     "url": "https://github.com/Rismondo-NET/FLYTIMP/issues"
   },
-  "version": "0.60.5",
+  "version": "0.60.6",
   "license": "AGPL-3.0-only",
   "private": true,
   "type": "module",

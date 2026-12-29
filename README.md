@@ -14,7 +14,7 @@
   <a href="docs/PLATFORM-GUIDE.md">Platform guide</a> ·
   <a href="docs/QUICKSTART.md">First application</a> ·
   <a href="docs/SETUP.md">Setup</a> ·
-  <a href="docs/RELEASE-0.60.5.md">Release notes</a> ·
+  <a href="docs/RELEASE-0.60.6.md">Release notes</a> ·
   <a href="https://github.com/Rismondo-NET/FLYTIMP/issues">Issues</a>
 </p>
 
@@ -103,7 +103,7 @@ See [Contributing](CONTRIBUTING.md) for runner requirements, fixture isolation, 
 
 ## Current scope
 
-The repository declares **0.60.5**. [Release notes](docs/RELEASE-0.60.5.md) cover dialogs that report refused changes and keep your entries, warnings that survive a pause and passwords hidden in error texts, with no packaging or build key change. [Release history](docs/HISTORY.md)
+The repository declares **0.60.6**. [Release notes](docs/RELEASE-0.60.6.md) cover a new Applications list with columns, an overview beside it and CSV export, vendor release lists as a source and automatic builds that continue after an interruption, with no packaging or build key change. [Release history](docs/HISTORY.md)
 
 FLYTIMP uses one Windows console/packaging host and the Microsoft global cloud. Separate worker fleets, ConfigMgr migration, macOS packaging and a general-purpose endpoint agent are outside the implemented scope. Update health supports a consented, bounded Intune agent restart and guarded same-version package fixes. Catalogue breadth, local tests and successful builds do not establish application-wide endpoint certification. [Capability status](docs/PARITY-STATUS.md) explains the evidence limits.
 

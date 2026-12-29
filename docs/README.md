@@ -93,9 +93,9 @@ Start with the [platform guide](PLATFORM-GUIDE.md) to understand the purpose, wo
 
 ## Current guidance and historical records
 
-These guides describe the checked-in implementation. `package.json` declares version **0.60.5**; a working tree can include changes awaiting a release. Check the version shown in your console and the matching release notes before assuming an installed server has a newer control. A feature described here still needs its permissions, configuration and any required endpoint evidence.
+These guides describe the checked-in implementation. `package.json` declares version **0.60.6**; a working tree can include changes awaiting a release. Check the version shown in your console and the matching release notes before assuming an installed server has a newer control. A feature described here still needs its permissions, configuration and any required endpoint evidence.
 
-[FLYTIMP 0.60.5 release notes](RELEASE-0.60.5.md) cover dialogs that report refused changes and keep your entries, warnings that survive a pause and passwords hidden in error texts, with no packaging or build key change. See [release history](HISTORY.md) for earlier versions.
+[FLYTIMP 0.60.6 release notes](RELEASE-0.60.6.md) cover a new Applications list with columns, an overview beside it and CSV export, vendor release lists as a source and automatic builds that continue after an interruption, with no packaging or build key change. See [release history](HISTORY.md) for earlier versions.
 
 Run `npm run docs:check` from the repository root after `npm ci` to check local links, Markdown heading references, index coverage, text encoding, exported API/schema contracts and one version in every place that states it. The check runs in CI and does not fetch external websites.
 
