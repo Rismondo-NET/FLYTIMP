@@ -33,6 +33,8 @@ function setWorkspaceMenu(open) {
       $('#sidebar-toggle').setAttribute('aria-expanded', 'false');
     drawer.after(nav, account, footer);
     toggle.focus({ preventScroll: true });
+    // The sidebar lost its scroll position with its rows; in a short window it ends below the edge.
+    if (!phone) toggle.scrollIntoView({ block: 'nearest' });
   }
 }
 

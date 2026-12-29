@@ -27,6 +27,9 @@
 **/package-lock.json
 /test/golden/
 
+# Pinned by checksum in test/console-reference.test.js.
+/tools/console-reference.json
+
 # Static brand and font assets are not application code.
 /public/brand/
 /public/fonts/

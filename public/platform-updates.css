@@ -20,8 +20,8 @@
 }
 .platform-update-hero h2 {
   margin: 0;
-  font-size: clamp(26px, 3vw, 34px);
-  font-weight: 650;
+  font-size: var(--type-page);
+  font-weight: var(--weight-semibold);
   line-height: var(--leading-title);
   letter-spacing: -0.02em;
   overflow-wrap: anywhere;
@@ -36,7 +36,7 @@
 }
 .platform-update-hero-status strong {
   margin-inline-start: var(--space-3);
-  font-size: 15px;
+  font-size: var(--type-body);
   font-weight: var(--weight-semibold);
 }
 .platform-update-hero-status :is(strong, .muted) + .muted::before {

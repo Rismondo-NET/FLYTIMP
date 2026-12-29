@@ -20,8 +20,8 @@ Historical release archives, tags and validation records retain the names that w
 
 ## Console navigation
 
-FLYTIMP follows IMP console reference 0.1. Above 900 px, the browser remembers the desktop sidebar choice in `flytimp-sidebar`. At 701–900 px, Expand opens the full menu temporarily over the 88 px rail. This keeps the workspace width stable and preserves the desktop choice. At 700 px and below, Menu opens the same drawer with account and appearance controls.
+FLYTIMP follows IMP console reference 0.1, pinned in `tools/console-reference.json`. Above 900 px, the browser remembers the desktop sidebar choice in `flytimp-sidebar`. **Collapse sidebar** and **Expand** share the last row of the sidebar. At 701–900 px, Expand opens the full menu temporarily over the 88 px rail. This keeps the workspace width stable and preserves the desktop choice. At 700 px and below, Menu opens the same drawer with account and appearance controls.
 
 The rail keeps the original IMP mark. Apps, Rings, Reports and Automate abbreviate longer labels while assistive technology retains the full destination names. Jobs retains its list symbol because it opens the job queue. The shared history and notification symbols refer to separate actions that this header does not offer.
 
-The navigation and header use the reference system font fallback. Page content and the customer portal retain their existing fallback to avoid reflow outside the shell, especially in the Setup guide at high zoom.
+The console and the customer portal use one font stack, `--font-ui`. `test/console-reference.test.js` opens the console in an installed Chrome or Edge and compares its colors, type, corners, icons, widths and keyboard behavior with the pinned file. Without a browser it is skipped on a workstation and fails in CI. To adopt a new reference, replace the file and its checksum in the test together.

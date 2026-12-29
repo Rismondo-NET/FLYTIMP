@@ -73,7 +73,7 @@ td > small {
   min-height: 42px;
   padding: 8px 12px;
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: var(--radius);
   text-decoration: none;
   font-weight: 600;
   color: var(--ink);
@@ -296,7 +296,7 @@ td > small {
   border: 1px solid var(--line);
 }
 .settings-columns .psadt-branding h3 {
-  font-size: 16px;
+  font-size: var(--type-section);
   margin: 0 0 10px;
 }
 .settings-columns .psadt-branding > p {
@@ -317,7 +317,7 @@ td > small {
   border-radius: var(--radius);
 }
 .settings-columns .psadt-branding-asset input {
-  font-size: 12px;
+  font-size: var(--type-metadata);
   min-width: 0;
   width: 100%;
 }

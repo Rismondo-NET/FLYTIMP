@@ -400,11 +400,11 @@ dialog #modal-body > p {
 #customer-picker {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2);
   /* The customer name gives way first; the page name shortens once only this width is left. */
   flex: 0 9999 auto;
   min-width: min(8rem, 100%);
-  min-height: 36px;
+  min-height: var(--control-height);
   padding: 0 var(--space-3);
   border-radius: var(--radius);
   font-weight: var(--weight-medium);
@@ -430,6 +430,7 @@ dialog #modal-body > p {
 }
 #workspace-page-name {
   min-width: 0;
+  font-weight: var(--weight-medium);
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -1750,7 +1751,7 @@ input:disabled::file-selector-button {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  min-height: 36px;
+  min-height: var(--control-height);
   padding: 6px var(--space-3);
   border-radius: var(--radius);
   font-weight: var(--weight-regular);
@@ -1775,7 +1776,7 @@ input:disabled::file-selector-button {
 }
 #account {
   justify-content: center;
-  min-width: 40px;
+  min-width: var(--control-height);
   padding-inline: var(--space-2);
 }
 :is(#account, #console-search, .console-query) .activity-icon {
@@ -1821,16 +1822,14 @@ input:disabled::file-selector-button {
 #customer-search > .activity-icon {
   position: absolute;
   top: calc(50% - 10px);
-  left: 18px;
-  width: 16px;
-  height: 16px;
+  left: 16px;
   color: var(--muted);
   pointer-events: none;
 }
 #customer-query {
   width: 100%;
   margin: 0;
-  padding-inline: 34px 40px;
+  padding-inline: 38px 40px;
 }
 #customer-query::-webkit-search-cancel-button {
   display: none;
@@ -1845,8 +1844,6 @@ input:disabled::file-selector-button {
   text-align: center;
 }
 #customer-clear .activity-icon {
-  width: 16px;
-  height: 16px;
   vertical-align: middle;
 }
 #customer-options {

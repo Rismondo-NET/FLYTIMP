@@ -34,7 +34,7 @@
   --automation-line: #574675;
   --accent: var(--brand-lime);
   --accent-hover: #c8ff2e;
-  --accent-ink: #101800;
+  --accent-ink: var(--brand-graphite);
   --accent-indicator: var(--ink);
   --accent-indicator-ink: var(--paper);
   --accent-soft: var(--selected-surface);
@@ -55,7 +55,7 @@
   --focus: var(--brand-lime);
   --logo-ink: var(--brand-white);
   --logo-accent: var(--brand-lime);
-  --font-ui: 'Segoe UI Variable', 'Segoe UI', Arial, sans-serif;
+  --font-ui: 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
   --font-mono: Consolas, monospace;
   --type-body: 1rem;
   --type-supporting: 0.928571rem;
@@ -84,7 +84,8 @@
   --dialog-form-width: 780px;
   --dialog-wide-width: 1180px;
   --control-height: 40px;
-  --icon-size: 18px;
+  --icon-size: 20px;
+  --icon-stroke: 2;
   --overlay-shadow: 0 24px 80px #0007;
   --jobs-panel-surface: var(--grouped-panel);
   --jobs-launcher-selected: var(--selected-surface);
@@ -157,8 +158,6 @@
   --accent-indicator: var(--focus);
   --accent-indicator-ink: var(--surface);
   --accent-soft: #b7f01212;
-  --logo-ink: #080f14;
-  --logo-accent: #486500;
   --card-shadow: none;
   --overlay-shadow: 0 24px 80px #18232f33;
   --jobs-panel-surface: var(--surface);

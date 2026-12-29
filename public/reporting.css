@@ -581,7 +581,7 @@ dialog.report-dialog {
 }
 .report-tabs button:focus-visible {
   outline-offset: -2px;
-  border-radius: 4px;
+  border-radius: var(--radius);
 }
 .report-tabs button[aria-selected='true'] {
   color: var(--ink);

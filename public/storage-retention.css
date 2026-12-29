@@ -699,7 +699,7 @@
   border: 0;
 }
 .retention-summary strong {
-  font-size: clamp(1.5rem, 2.5vw, 2.2rem);
+  font-size: var(--type-page);
   font-weight: var(--weight-semibold);
   letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;

@@ -20,6 +20,17 @@ const fingerprints = (old) => ({
   cosmetic: 'same',
 });
 
+/** Time since the call: on the clock, and the part in which this thread itself worked. */
+const stopwatch = () => {
+  const started = performance.now(),
+    before = process.threadCpuUsage();
+  return () => {
+    const { user, system } = process.threadCpuUsage(before),
+      wall = performance.now() - started;
+    return { wall, own: Math.min(wall, (user + system) / 1000) };
+  };
+};
+
 test('content refresh accepts only bounded integer scan options', async (t) => {
   const now = () => Date.parse('2026-10-02T12:00:00Z');
   const f = await packageRevisionFixture({ now });
@@ -76,28 +87,28 @@ test('500 publications receive at most five assessments per five-minute pass and
       sinceYield = 0,
       maxItems = 0;
     const chunks = [];
-    let sample = 0;
+    let sample;
     const service = new ContentRefresh(f.store, f.worker, {
       now,
       measure: () => {
         throw Error('Stored fingerprints must be reused');
       },
       yieldControl: async () => {
-        if (sample) chunks.push(performance.now() - sample);
+        if (sample) chunks.push(sample());
         maxItems = Math.max(maxItems, sinceYield);
         sinceYield = 0;
         await yieldBatch();
         yields++;
-        sample = performance.now();
+        sample = stopwatch();
       },
     });
     const assess = service.assess.bind(service);
     service.assess = async (...args) => {
       sinceYield++;
-      const start = performance.now();
+      const elapsed = stopwatch();
       const result = await assess(...args);
       // Include the last item of a pass even though it has no following yield.
-      chunks.push(performance.now() - start);
+      chunks.push(elapsed());
       return result;
     };
     const start = service.tick();
@@ -110,7 +121,7 @@ test('500 publications receive at most five assessments per five-minute pass and
     assert.equal(count(), 5);
     for (let pass = 1; pass < 100; pass++) {
       clock += pass === 1 ? 1 : 300000;
-      sample = 0;
+      sample = undefined;
       const before = count();
       await service.tick();
       assert.equal(count() - before, 5, 'pass ' + pass);
@@ -119,7 +130,7 @@ test('500 publications receive at most five assessments per five-minute pass and
     assert.equal(count(), 500);
     // A complete unchanged sweep must also yield instead of chaining 500 resolved promises.
     clock += 300000;
-    sample = 0;
+    sample = undefined;
     let heartbeat = 0,
       pumping = true;
     const pump = async () => {
@@ -138,22 +149,20 @@ test('500 publications receive at most five assessments per five-minute pass and
     assert.ok(heartbeat >= 500, 'Other loop work must run throughout the unchanged sweep');
     assert.ok(yields >= 1000);
     assert.equal(maxItems, 1);
-    const ordered = chunks.sort((a, b) => a - b);
-    const p99 = ordered[Math.floor(ordered.length * 0.99)];
-    const max = ordered.at(-1);
+    const ranked = (kind) => chunks.map((chunk) => chunk[kind]).sort((a, b) => a - b);
+    const p99 = (values) => values[Math.floor(values.length * 0.99)];
+    const own = ranked('own'),
+      wall = ranked('wall');
     t.diagnostic(
-      'Assessment synchronous chunks: p99=' +
-        p99.toFixed(2) +
-        ' ms, max=' +
-        max.toFixed(2) +
-        ' ms; yields=' +
-        yields,
+      `Assessment synchronous chunks: own p99=${p99(own).toFixed(2)} ms, wall p99=${p99(wall).toFixed(2)} ms, wall max=${wall.at(-1).toFixed(2)} ms; yields=${yields}`,
     );
-    // The yield and heartbeat counts above prove the structure deterministically. Wall-clock
-    // bounds stay generous because the full suite runs this file on loaded build machines, where
-    // the slowest percent took between 60 and 200 ms.
-    assert.ok(p99 < 500, 'Most publication turns must finish quickly');
-    assert.ok(max < 1000, 'No long blocking sweep is permitted');
+    // The yield and heartbeat counts above prove the structure deterministically. The full suite
+    // runs this file next to others, so the first bound counts only the processor time of this
+    // thread. The wall-clock bounds are wider and catch blocking waits, which use no processor.
+    // On loaded build machines the slowest percent took between 60 and 200 ms on the clock.
+    assert.ok(p99(own) < 250, 'Most publication turns must finish quickly');
+    assert.ok(p99(wall) < 500, 'Most publication turns must not wait');
+    assert.ok(wall.at(-1) < 1000, 'No long blocking sweep is permitted');
   } finally {
     f.store.close();
   }

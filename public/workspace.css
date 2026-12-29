@@ -11,7 +11,7 @@ button,
 input,
 select,
 textarea {
-  border-radius: 4px;
+  border-radius: var(--radius);
 }
 button,
 .button {
@@ -111,6 +111,15 @@ textarea:focus-visible {
 .brand-wordmark > span {
   color: var(--logo-accent);
 }
+/* Lime is unreadable on a pale surface, so in the light theme the mark brings its own graphite.
+   A shadow draws the plate, because a theme may change paint but never the layout. */
+:is(.login-panel, .portal-brand) .brand-lockup {
+  border-radius: 2px;
+}
+:root[data-theme='light'] :is(.login-panel, .portal-brand) .brand-lockup {
+  background: var(--brand-graphite);
+  box-shadow: 0 0 0 12px var(--brand-graphite);
+}
 .shell > aside {
   border-right: 1px solid var(--line);
 }
@@ -118,12 +127,12 @@ textarea:focus-visible {
 nav[aria-label='Main navigation'],
 .nav-group {
   display: flex;
-  gap: 2px;
+  gap: var(--space-1);
   flex-direction: column;
   overflow: visible;
 }
 .nav-heading {
-  padding: 14px var(--space-3) var(--space-1);
+  padding: var(--space-3) var(--space-3) var(--space-1);
   color: var(--muted);
   font-size: var(--type-metadata);
   font-weight: var(--weight-semibold);
@@ -166,15 +175,15 @@ nav[aria-label='Main navigation'] a.active::before {
     padding-block: 5px;
   }
   .nav-heading {
-    padding-block: var(--space-2) 2px;
+    padding-block: var(--space-2) var(--space-1);
   }
 }
 @media (forced-colors: active) {
   nav[aria-label='Main navigation'] a.active {
     border-inline-start: 3px solid Highlight;
   }
-  /* In the rail the mark stands without the wordmark. */
-  .shell .brand-symbol {
+  /* The mark loses its plate here, and in the rail it stands without the wordmark. */
+  .brand-symbol {
     color: CanvasText;
   }
 }
@@ -186,7 +195,7 @@ nav[aria-label='Main navigation'] a.active::before {
   flex: none;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.5;
+  stroke-width: var(--icon-stroke);
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -1426,8 +1435,9 @@ nav[aria-label='Main navigation'] a:hover {
   color: var(--muted);
 }
 .appearance-icon svg {
-  width: 20px;
-  height: 20px;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  stroke-width: var(--icon-stroke);
   flex: none;
 }
 .appearance-option:hover .appearance-icon {
@@ -1661,7 +1671,7 @@ nav[aria-label='Main navigation'] a:hover {
   margin-bottom: 12px;
 }
 .command-facts dd {
-  font-family: Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: var(--type-supporting);
   background: var(--paper);
   border: 1px solid var(--line);
@@ -2135,12 +2145,12 @@ nav[aria-label='Main navigation'] a:hover {
   container: jobs-workspace / inline-size;
 }
 .activity-icon {
-  width: 20px;
-  height: 20px;
+  width: var(--icon-size);
+  height: var(--icon-size);
   flex: none;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.8;
+  stroke-width: var(--icon-stroke);
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -2149,13 +2159,13 @@ nav[aria-label='Main navigation'] a:hover {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 40px;
+  min-height: var(--control-height);
   flex-shrink: 0;
   padding: 6px 8px;
   border-color: var(--control-line);
   font-size: var(--type-body);
   font-weight: 600;
-  border-radius: 8px;
+  border-radius: var(--radius);
 }
 .jobs-launcher[aria-expanded='true'] {
   background: var(--jobs-launcher-selected);
@@ -2204,7 +2214,7 @@ nav[aria-label='Main navigation'] a:hover {
 }
 .activity-heading h2 {
   grid-area: 1 / 1;
-  font-size: 18px;
+  font-size: var(--type-section);
   font-weight: var(--weight-semibold);
   line-height: var(--leading-title);
   margin: 0;
@@ -2622,11 +2632,6 @@ tbody tr:hover {
 details > summary {
   color: var(--ink);
 }
-button.primary,
-.button.primary {
-  border-radius: 6px 1px 6px 6px;
-}
-
 .running-app-actions {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
 }
@@ -2663,28 +2668,17 @@ button.primary,
   margin-inline-start: auto;
 }
 
-.shell > aside,
-.workspace > header,
-#nav-drawer,
-#customer-menu {
-  font-family: 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
-}
-
 /* The same navigation moves into a modal drawer on small screens. */
-.shell .shell-icon,
-#workspace-navigation .nav-icon,
-#console-search .activity-icon,
-#customer-search .activity-icon,
-#console-finder .console-query .activity-icon {
-  width: 20px;
-  height: 20px;
+.shell .shell-icon {
+  width: var(--icon-size);
+  height: var(--icon-size);
+  flex: none;
   fill: none;
   stroke: currentColor;
-  stroke-width: 2;
+  stroke-width: var(--icon-stroke);
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-#sidebar-toggle,
 #nav-close,
 .shell > aside > .ux-nav-toggle {
   background: transparent;
@@ -2697,50 +2691,58 @@ button.primary,
   align-items: center;
   justify-content: center;
 }
-#sidebar-toggle:hover,
 #nav-close:hover,
 .shell > aside > .ux-nav-toggle:hover {
   background: var(--hover);
 }
+/* The last row of the sidebar in both widths, so that it stays under the pointer when used. */
 #sidebar-toggle {
   display: none;
 }
 @media (min-width: 701px) {
-  .shell:not(.nav-rail) > aside {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: auto auto 1fr;
-    align-items: start;
+  .shell > aside {
+    scrollbar-width: thin;
   }
-  .shell > aside > :is(nav, .sidebar-footer) {
-    grid-column: 1 / -1;
+  .shell > aside > * {
+    flex: none;
   }
   #sidebar-toggle {
     display: flex;
-    margin-bottom: 16px;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--control-height);
+    margin-block-start: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border: 0;
+    border-radius: var(--radius);
+    color: var(--muted);
+    font-weight: var(--weight-regular);
+    text-align: start;
   }
-  .shell > aside .brand {
-    margin: 6px 0 0 4px;
-    flex: none;
+  #sidebar-toggle:hover {
+    background: var(--hover);
+    color: var(--ink);
+  }
+  .shell:not(.nav-rail) .when-rail,
+  .nav-rail .when-expanded {
+    display: none;
   }
   .shell.nav-rail {
     grid-template-columns: 88px minmax(0, 1fr);
   }
   .nav-rail > aside {
     --sidebar-inline-inset: 5px;
-    padding-block-start: 16px;
     scroll-padding-block: 8px;
   }
   .nav-rail > aside .brand {
     align-self: center;
-    margin: 0;
+    margin-inline: 0;
   }
   .nav-rail #sidebar-toggle {
-    align-self: center;
-    margin: 12px 0;
+    margin-block-start: auto;
   }
-  .nav-rail #sidebar-toggle svg {
-    transform: scaleX(-1);
+  .nav-rail > aside > nav {
+    margin-block-end: var(--space-2);
   }
   .nav-rail .brand-wordmark,
   .nav-rail > aside > .sidebar-footer,
@@ -2749,10 +2751,12 @@ button.primary,
   }
   .nav-rail > aside > nav .nav-group {
     border-block-start: 1px solid var(--line);
-    margin-block-start: 4px;
-    padding-block-start: 6px;
+    margin-block-start: var(--space-1);
+    /* With the line, the groups stand 16 px apart. */
+    padding-block-start: calc(var(--space-2) - 1px);
   }
-  .nav-rail > aside > nav a {
+  .nav-rail > aside > nav a,
+  .nav-rail #sidebar-toggle {
     flex-direction: column;
     justify-content: center;
     padding: 8px 0;
@@ -2794,9 +2798,19 @@ button.primary,
   .nav-rail > aside > nav [data-section='automation']::after {
     content: 'Automate' / '';
   }
+  /* Over the corner of the icon, so that a count does not make its row taller than the others. */
   .nav-rail > aside > nav .nav-count {
-    order: 1;
-    max-width: 100%;
+    position: absolute;
+    inset: 4px 4px auto auto;
+    min-width: 20px;
+    padding: 0 4px;
+    background: color-mix(in srgb, var(--red) 16%, var(--paper));
+  }
+}
+@media (min-width: 701px) and (pointer: coarse) {
+  nav[aria-label='Main navigation'] a,
+  #sidebar-toggle {
+    min-height: 44px;
   }
 }
 html:has(#nav-drawer[open]) {
