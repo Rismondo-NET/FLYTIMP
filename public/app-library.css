@@ -881,3 +881,286 @@
   overflow-wrap: anywhere;
   font-size: var(--type-metadata);
 }
+
+#application-inventory {
+  --row-height: 56px;
+  min-width: 0;
+}
+#application-inventory[data-density='48'] {
+  --row-height: 48px;
+}
+#application-inventory[data-density='64'] {
+  --row-height: 64px;
+}
+#application-results,
+#application-table-scroll {
+  border: 0;
+  box-shadow: none;
+  overflow: visible;
+  max-height: none;
+  background: none;
+  border-radius: 0;
+}
+#application-table-scroll .library-table {
+  min-width: 0;
+  width: 100%;
+  border-spacing: 0;
+  border-collapse: separate;
+  background: var(--surface);
+}
+#main #application-table-scroll :is(td, th) {
+  font-size: 14px;
+  font-weight: 400;
+  padding: 3px 10px;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+#main #application-table-scroll thead th {
+  color: var(--muted);
+  padding-block: 0;
+  position: relative;
+  height: auto;
+  min-width: 0;
+  width: auto;
+  border: 0;
+  text-align: start;
+}
+#main #application-table-scroll th button {
+  font-size: 14px;
+  font-weight: 400;
+  white-space: normal;
+  line-height: 1.2;
+}
+#main #application-table-scroll td {
+  height: auto;
+  min-width: 0;
+  border-bottom: 0;
+}
+#main #application-table-scroll td small {
+  font-size: 13px;
+  margin: 0;
+  line-height: 1.35;
+}
+#application-table-scroll .table-column-name {
+  position: relative;
+}
+#application-table-scroll .library-identity {
+  padding-inline-end: 32px;
+  min-height: 40px;
+}
+#application-table-scroll .library-identity strong {
+  font-size: 14px;
+  font-weight: 400;
+}
+#application-table-scroll .library-identity :is(strong, small) {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#application-table-scroll .library-installation {
+  display: grid;
+  grid-template-columns: 10ch minmax(24px, 64px);
+}
+#application-table-scroll .library-installation .warning {
+  display: block;
+}
+#application-table-scroll .library-installation-meter {
+  width: 100%;
+}
+#application-table-scroll .select-column input {
+  position: relative;
+}
+#application-table-scroll .select-column input:before {
+  content: '';
+  position: absolute;
+  inset: -13px;
+}
+#application-table-scroll [hidden] {
+  display: none;
+}
+@media (max-width: 700px), (pointer: coarse) {
+  #application-table-scroll .library-identity {
+    min-height: 44px;
+    padding-inline-end: 40px;
+  }
+  #application-table-scroll .library-identity :is(strong, small) {
+    white-space: normal;
+  }
+  #application-table-scroll button,
+  #application-selection :is(button, select) {
+    min-height: 44px;
+  }
+}
+#application-table-scroll .inventory-delivery > span {
+  margin-inline-end: 6px;
+}
+#application-table-scroll td.table-column-name:has(.inventory-field) .inventory-copy {
+  top: 6px;
+}
+#application-table-scroll td.table-column-name:has(.inventory-field) .inventory-field {
+  margin-block: 4px;
+}
+@media (max-width: 700px) {
+  #main[data-workspace-page='catalog'] nav.section-tabs {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+  #main[data-workspace-page='catalog'] .section-tabs a {
+    min-height: 44px;
+    padding-inline: 8px;
+  }
+  #main[data-workspace-page='catalog'] .page-title :is(button, .button) {
+    min-height: 44px;
+  }
+}
+#application-table-scroll :is(table, thead, tbody) {
+  display: block;
+}
+#application-table-scroll tr {
+  display: grid;
+  grid-template-columns: var(--inventory-columns);
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  align-items: center;
+  border-bottom: 1px solid var(--line-soft);
+}
+#application-table-scroll thead {
+  position: sticky;
+  top: calc(var(--jobs-top, 60px) + var(--selection-height, 0px));
+  z-index: 2;
+  background: var(--raised);
+}
+#main #application-table-scroll thead tr {
+  height: 48px;
+}
+#main #application-table-scroll tbody tr {
+  min-height: var(--row-height);
+}
+#main #application-table-scroll .table-column-version .library-version {
+  display: inline;
+}
+#main #application-table-scroll .library-version + small:not(.inventory-delivery) {
+  display: inline;
+  margin-left: 6px;
+}
+#main #application-table-scroll .inventory-delivery {
+  display: block;
+}
+#main #application-table-scroll tr:has(.inventory-field) td.select-column {
+  align-self: start;
+  padding-top: 14px;
+}
+#main #application-table-scroll td[colspan] {
+  grid-column: 1/-1;
+}
+#main #application-table-scroll .select-column {
+  display: grid;
+  place-items: center;
+  width: auto;
+}
+#main #application-table-scroll th.table-column-actions {
+  text-align: end;
+}
+#application-table-scroll tbody :focus {
+  scroll-margin-top: calc(var(--jobs-top, 60px) + var(--selection-height, 0px) + 52px);
+}
+@media (max-width: 700px) {
+  #application-table-scroll tbody :focus {
+    scroll-margin-top: calc(var(--selection-height, 0px) + 52px);
+  }
+  #application-results #application-selection {
+    top: 0;
+  }
+  #application-table-scroll thead {
+    top: var(--selection-height, 0px);
+  }
+}
+
+#main #application-table-scroll th:has(.column-resizer) {
+  padding-right: 16px;
+}
+#main #application-table-scroll th button {
+  max-width: 100%;
+  text-align: left;
+}
+#main #application-table-scroll .column-resizer {
+  height: 44px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+#main #application-table-scroll .inventory-field {
+  max-width: 100%;
+}
+#main #application-table-scroll .inventory-field > * {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#main #application-table-scroll .inventory-field .library-installation {
+  grid-template-columns: 10ch 64px;
+}
+#main #application-table-scroll .inventory-field [data-action] {
+  max-width: 100%;
+  white-space: normal;
+}
+#main #application-table-scroll .application-column-text {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+#application-table-scroll .library-table {
+  container-type: inline-size;
+}
+#application-table-scroll .inventory-extras {
+  width: calc(100cqw - var(--inventory-reserved) - 20px);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(225px, 100%), 1fr));
+  gap: 0 12px;
+}
+#application-table-scroll .inventory-extras .inventory-field {
+  min-width: 0;
+  align-content: start;
+}
+#main
+  #application-table-scroll
+  tr:has(.inventory-extras)
+  > td:not(.table-column-name, .select-column) {
+  align-self: start;
+  padding-top: 10px;
+}
+#application-table-scroll .inventory-extras .inventory-field > span:first-child {
+  font-weight: 600;
+}
+#application-table-scroll td.table-column-name {
+  overflow: visible;
+}
+#application-table-scroll .inventory-copy {
+  z-index: 1;
+}
+@media (min-width: 701px) and (max-width: 1150px) {
+  #main[data-workspace-page='catalog'] .page-title-actions {
+    flex-shrink: 0;
+  }
+}
+
+#main #application-table-scroll tr:has(.inventory-extras) > td {
+  grid-row: 1;
+}
+#main #application-table-scroll tr:has(.inventory-extras) > .table-column-name {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-row: 1 / span 2;
+  grid-template-rows: subgrid;
+  align-self: stretch;
+}
+#application-table-scroll .inventory-extras {
+  grid-row: 2;
+}
+#main #application-table-scroll .library-version {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#main #application-table-scroll tr:has(.inventory-extras) .library-identity {
+  align-self: start;
+}

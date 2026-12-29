@@ -76,6 +76,10 @@ test('Applications gives the full explanation the table width instead of a narro
     c,
   );
   vm.runInContext(readFileSync(new URL('../public/app-library-ui.js', import.meta.url), 'utf8'), c);
+  vm.runInContext(
+    readFileSync(new URL('../public/inventory-list-ui.js', import.meta.url), 'utf8'),
+    c,
+  );
   const html = vm.runInContext('applicationLibrary()', c);
   assert.match(html, /<td colspan="6">.*version 2\.0 was found 3 days ago/);
 });
