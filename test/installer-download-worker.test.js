@@ -85,29 +85,30 @@ test('WinGet policy is preserved by recipe validation and rejects unknown contro
   assert.throws(() => recipeSchema.parse({ ...seed, downloadPolicy: 'unrestricted' }));
 });
 
-test('restart recovery removes interrupted and orphan installer media while protecting queued jobs and unrelated files', (t) => {
-  const store = new Store(':memory:');
-  t.after(() => store.close());
-  const dir = tempDir('installer-recovery-'),
-    parent = join(dir, 'private', 'installer-downloads');
-  const interrupted = randomUUID(),
-    queued = randomUUID(),
-    orphan = randomUUID(),
-    unrelated = randomUUID();
-  store.put('job', { id: interrupted, status: 'running', kind: 'build', payload: {} });
-  store.put('job', { id: queued, status: 'queued', kind: 'build', payload: {} });
-  for (const id of [interrupted, queued, orphan, unrelated]) {
-    mkdirSync(join(parent, id), { recursive: true });
-    writeFileSync(join(parent, id, id === unrelated ? 'unrelated.txt' : '0.exe'), 'staged bytes');
-  }
-  const worker = new Worker(store, {}, '.', dir);
-  worker.recover();
-  assert.equal(store.get('job', interrupted).status, 'interrupted');
-  assert.equal(existsSync(join(parent, interrupted)), false);
-  assert.equal(existsSync(join(parent, orphan)), false);
-  assert.equal(existsSync(join(parent, queued, '0.exe')), true);
-  assert.equal(existsSync(join(parent, unrelated, 'unrelated.txt')), true);
-});
+for (const folder of ['installer-downloads', 'github-downloads'])
+  test(`restart recovery in ${folder} removes interrupted and orphan installer media while protecting queued jobs and unrelated files`, (t) => {
+    const store = new Store(':memory:');
+    t.after(() => store.close());
+    const dir = tempDir('installer-recovery-'),
+      parent = join(dir, 'private', folder);
+    const interrupted = randomUUID(),
+      queued = randomUUID(),
+      orphan = randomUUID(),
+      unrelated = randomUUID();
+    store.put('job', { id: interrupted, status: 'running', kind: 'build', payload: {} });
+    store.put('job', { id: queued, status: 'queued', kind: 'build', payload: {} });
+    for (const id of [interrupted, queued, orphan, unrelated]) {
+      mkdirSync(join(parent, id), { recursive: true });
+      writeFileSync(join(parent, id, id === unrelated ? 'unrelated.txt' : '0.exe'), 'staged bytes');
+    }
+    const worker = new Worker(store, {}, '.', dir);
+    worker.recover();
+    assert.equal(store.get('job', interrupted).status, 'interrupted');
+    assert.equal(existsSync(join(parent, interrupted)), false);
+    assert.equal(existsSync(join(parent, orphan)), false);
+    assert.equal(existsSync(join(parent, queued, '0.exe')), true);
+    assert.equal(existsSync(join(parent, unrelated, 'unrelated.txt')), true);
+  });
 
 test(
   'recovery cannot traverse a private-directory junction to delete installer-shaped files',
@@ -118,13 +119,16 @@ test(
     const dir = tempDir('installer-junction-'),
       outside = tempDir('installer-outside-'),
       id = randomUUID();
-    const file = join(outside, 'installer-downloads', id, '0.exe');
-    mkdirSync(join(outside, 'installer-downloads', id), { recursive: true });
-    writeFileSync(file, 'unrelated installer-shaped content');
+    const files = ['installer-downloads', 'github-downloads'].map((folder) => {
+      mkdirSync(join(outside, folder, id), { recursive: true });
+      return join(outside, folder, id, '0.exe');
+    });
+    for (const file of files) writeFileSync(file, 'unrelated installer-shaped content');
     symlinkSync(outside, join(dir, 'private'), 'junction');
     const worker = new Worker(store, {}, '.', dir);
     assert.doesNotThrow(() => worker.recover());
-    assert.equal(readFileSync(file, 'utf8'), 'unrelated installer-shaped content');
+    for (const file of files)
+      assert.equal(readFileSync(file, 'utf8'), 'unrelated installer-shaped content');
   },
 );
 

@@ -111,11 +111,9 @@ export class InstallerDownloads {
     this.now = now;
   }
 
-  // Called at worker startup after running jobs are marked interrupted. Remove only our
-  // known direct media files; never traverse junctions, unknown directories or active jobs.
-  stagingRoot() {
+  stagingRoot(folder = 'installer-downloads') {
     const privateRoot = join(this.dataDir, 'private'),
-      parent = join(privateRoot, 'installer-downloads');
+      parent = join(privateRoot, folder);
     for (const path of [privateRoot, parent]) {
       try {
         const item = lstatSync(path);
@@ -131,10 +129,17 @@ export class InstallerDownloads {
     return parent;
   }
 
+  // Called at worker startup after running jobs are marked interrupted. Remove only our
+  // known direct media files; never traverse junctions, unknown directories or active jobs.
   recover() {
+    // GitHub downloads have their own folder with the same layout.
+    for (const folder of ['installer-downloads', 'github-downloads']) this.recoverFolder(folder);
+  }
+
+  recoverFolder(folder) {
     let parent, directories;
     try {
-      parent = this.stagingRoot();
+      parent = this.stagingRoot(folder);
       directories = readdirSync(parent);
     } catch (error) {
       if (error.code !== 'ENOENT')
