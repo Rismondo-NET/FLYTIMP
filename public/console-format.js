@@ -98,3 +98,23 @@ function failureMarkup(text, { customerId, label = '', className = 'error-text' 
   const shown = failureText(text, customerId);
   return `<p class="${className}">${esc(label + shown)}</p>${originalErrorMarkup(text, shown)}`;
 }
+
+/** @param {unknown[][]} rows */
+function consoleCsv(rows) {
+  const cell = (value) => {
+    const text = String(value ?? '');
+    const safe = /^[\t\r\n]|^\s*[=+@-]/.test(text) ? "'" + text : text;
+    return '"' + safe.replaceAll('"', '""') + '"';
+  };
+  return rows.map((row) => row.map(cell).join(',')).join('\r\n') + '\r\n';
+}
+
+function downloadConsoleCsv(filename, csv, { bom = true } = {}) {
+  const file = new Blob([bom ? '\uFEFF' + csv : csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(file);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}

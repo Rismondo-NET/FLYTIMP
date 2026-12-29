@@ -1,7 +1,7 @@
 /** @typedef {{id:string, fixed?:boolean, minWidth?:number, width?:number, maxWidth?:number}} ColumnSize */
 /**
  * @template Row
- * @typedef {ColumnSize & {heading: string, cell: (row: Row) => string, sort?: (row: Row) => string | number, default?: boolean, headingHidden?: boolean}} ConsoleColumn
+ * @typedef {ColumnSize & {heading: string, exportFields?: {heading: string, text: (row: Row) => string | number}[], cell: (row: Row) => string, sort?: (row: Row) => string | number, default?: boolean, headingHidden?: boolean}} ConsoleColumn
  */
 
 /** @param {ColumnSize} column */

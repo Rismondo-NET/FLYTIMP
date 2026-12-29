@@ -8,6 +8,24 @@ Use **All**, **Update available**, **Up to date** or **Paused** to narrow the li
 
 The list shows 50 applications at a time and adds more as you scroll. The header checkbox selects every matching application, including those below the visible rows. Apply bulk actions to at most 100 applications at a time. Open a row to inspect the application and use Back to return to your place.
 
+Choose **Export → Applications as CSV** to download every matching application for the open customer in the current sort order, including rows you have not scrolled to. Viewers can also export. Selection has no effect. The menu counts matching rows and actual CSV columns. The default list produces 14 CSV columns. The file name uses your local date.
+
+The CSV follows the enabled columns in order, including fields shown under the name on narrow screens. It excludes **Actions**. Each field below gets its own CSV column. **Architecture** and **Failed devices** appear only once, at their first position.
+
+| List column | CSV fields |
+| --- | --- |
+| Application | Application, Publisher, Profile, Architecture |
+| Version | Version, Version status, Delivery |
+| Update policy | Update policy, Policy notes |
+| Installations | Installed devices, Reporting devices, Failed devices, Unknown devices, Installation status |
+| Failed devices | Failed devices, Failed devices report date |
+| Needs attention | Open items, Most important item |
+| Other enabled columns | One field with the list heading |
+
+Dates in the file use ISO 8601. Missing values are empty. Device counts are numbers, so you can total them. When there is no report, the counts stay empty. **Installation status** shows **Local only**, **Not reported yet** or **No devices reported** when applicable and otherwise stays empty.
+
+If optional column data fails to load, choose **Retry** and export again. If the list changes while loading, check the new results and export again. Changing customer or signing out cancels the download.
+
 **Version** includes delivery evidence. An assigned version can be behind even when a newer upload exists. **Current** describes the assignment holder. **Installed** means every reporting device reported installation. Check **Installations** for the reported device count and failures.
 
 Open **Columns** to add or remove fields. Drag a field or use its arrows to change the order, then choose **Apply**. Drag a divider in the header or focus it and use the arrow keys to change the width. Double-click the divider or press Enter to restore automatic width. **Application** stays visible. Operators also see **Actions**. Select **Reset to default** to restore the original columns. The browser remembers your choice for your signed-in account. **Save this view** also saves the columns with the search, filters and sorting for the current customer. Older saved views use the default columns.

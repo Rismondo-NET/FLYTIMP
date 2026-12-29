@@ -1085,41 +1085,32 @@ function reportOverviewMarkup(data, collectable) {
   return `${notice}${figures ? `<section class="report-section report-lead"><h3>${esc(figuresHeadline(figures))}</h3>${figuresBar(figures, data.name || 'This application')}${figuresLegend(figures)}${notes.map((note) => `<p>${esc(note)}</p>`).join('')}</section>` : ''}${reportReasonsMarkup(data)}`;
 }
 function reportDevicesCsv(rows) {
-  const cell = (value) => {
-    const text = String(value ?? '');
-    const safe = /^[\t\r\n]|^\s*[=+@-]/.test(text) ? "'" + text : text;
-    return '"' + safe.replaceAll('"', '""') + '"';
-  };
-  return (
+  return consoleCsv([
     [
-      [
-        'Device',
-        'User',
-        'Result',
-        'Reported result',
-        'Reported version',
-        'Required version',
-        'Error code',
-        'Details',
-        'Freshness',
-        'Observed at',
-      ],
-      ...rows.map((r) => [
-        r.deviceName || r.deviceId,
-        r.userPrincipalName || r.userName,
-        reportResultName(r),
-        reportedAs(r),
-        r.reportedVersion,
-        r.requiredVersion,
-        r.errorHex ?? r.errorCode,
-        r.detail,
-        r.freshness,
-        r.reportedAt,
-      ]),
-    ]
-      .map((row) => row.map(cell).join(','))
-      .join('\r\n') + '\r\n'
-  );
+      'Device',
+      'User',
+      'Result',
+      'Reported result',
+      'Reported version',
+      'Required version',
+      'Error code',
+      'Details',
+      'Freshness',
+      'Observed at',
+    ],
+    ...rows.map((r) => [
+      r.deviceName || r.deviceId,
+      r.userPrincipalName || r.userName,
+      reportResultName(r),
+      reportedAs(r),
+      r.reportedVersion,
+      r.requiredVersion,
+      r.errorHex ?? r.errorCode,
+      r.detail,
+      r.freshness,
+      r.reportedAt,
+    ]),
+  ]);
 }
 function reportDetailMarkup(data, appId, write) {
   const collectable = write && !(data.reportCollectionPaused || reportIsRemoved(data));
@@ -1323,12 +1314,7 @@ async function deviceReportingForm(
     const csv = reportDevicesCsv(
       data.devices.rows.filter((row) => reportDeviceMatches(row, filters)),
     );
-    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'app-report-devices.csv';
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 0);
+    downloadConsoleCsv('app-report-devices.csv', csv, { bom: false });
   };
   $('#report-device-search').oninput = filter;
   $('#report-device-state').onchange = filter;
