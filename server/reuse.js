@@ -23,23 +23,25 @@ export function recipeIdentity(r) {
     identity =
       source === 'custom'
         ? r.customSourceId || ''
-        : source === 'github'
-          ? JSON.stringify([
-              r.githubRepository,
-              r.githubChannel,
-              r.githubTagPattern,
-              r.githubAssetPattern,
-              r.githubInstallerType,
-              r.githubConnectionId || '',
-            ])
-          : source === 'manual'
-            ? r.manualUrl || ''
-            : source === 'winget'
-              ? r.wingetId || ''
-              : r.evergreenName || '';
+        : source === 'vendor'
+          ? canonical(r.vendorFeed)
+          : source === 'github'
+            ? JSON.stringify([
+                r.githubRepository,
+                r.githubChannel,
+                r.githubTagPattern,
+                r.githubAssetPattern,
+                r.githubInstallerType,
+                r.githubConnectionId || '',
+              ])
+            : source === 'manual'
+              ? r.manualUrl || ''
+              : source === 'winget'
+                ? r.wingetId || ''
+                : r.evergreenName || '';
   return hash([
     source,
-    ['manual', 'github'].includes(source) ? identity : identity.toLowerCase(),
+    ['manual', 'github', 'vendor'].includes(source) ? identity : identity.toLowerCase(),
     r.architecture,
     r.filters || {},
     r.archiveInstaller || '',
@@ -260,7 +262,8 @@ export function installerReplaced(release, build) {
   return (
     (!!offered && !!known && offered !== known.toUpperCase()) ||
     // The same evidence decides later whether this GitHub release is already published.
-    (release.source === 'github' && release.sourceFingerprint !== packaged.sourceFingerprint)
+    (['github', 'vendor'].includes(release.source) &&
+      release.sourceFingerprint !== packaged.sourceFingerprint)
   );
 }
 

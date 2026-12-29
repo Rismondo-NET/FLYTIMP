@@ -2,6 +2,7 @@ import { spawn } from 'node:child_process';
 import { join } from 'node:path';
 import { rm } from 'node:fs/promises';
 import { resolve, sep } from 'node:path';
+import { vendorSelectionHash } from './vendor-feed.js';
 import { githubSelectionHash } from './github-releases.js';
 import { assertRecipeTemplateText, assertReleaseTemplateText } from './script-template-text.js';
 
@@ -17,6 +18,21 @@ export function contentArtifacts(root, payload, timeoutMs = 60000, { spawnProces
     // matches its mode without regard to case, so only an exact measure request is exempt.
     if (payload.mode !== 'measure') assertRecipeTemplateText(payload.recipe);
     if (payload.mode !== 'measure') assertReleaseTemplateText(payload.release);
+    if (payload.mode === 'preview' && payload.recipe?.source === 'vendor') {
+      const r = payload.release,
+        retained = payload.build?.release;
+      if (
+        !r?.sourceFingerprint ||
+        r.vendor?.selectionHash !== vendorSelectionHash(payload.recipe) ||
+        r.sourceFingerprint !== retained?.sourceFingerprint ||
+        r.uri !== retained.uri ||
+        r.type !== retained.type ||
+        r.version !== retained.version ||
+        r.sha256 !== retained.sha256 ||
+        r.type !== payload.recipe.vendorFeed.installerType
+      )
+        throw Error('Vendor installer changed. Check for updates and build again.');
+    }
     if (payload.mode === 'preview' && payload.recipe?.source === 'github') {
       const requested = payload.release,
         retained = payload.build?.release;

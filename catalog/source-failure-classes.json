@@ -371,6 +371,26 @@
       }
     },
     {
+      "id": "vendor-metadata-invalid",
+      "match": {
+        "codes": ["VENDOR_METADATA_INVALID"]
+      },
+      "class": "upstream-content",
+      "retryable": true,
+      "summary": "The upstream metadata is missing, inconsistent or unsupported.",
+      "fixture": {
+        "error": {
+          "code": "VENDOR_METADATA_INVALID"
+        },
+        "context": {},
+        "expected": {
+          "class": "upstream-content",
+          "code": "VENDOR_METADATA_INVALID",
+          "retryable": true
+        }
+      }
+    },
+    {
       "id": "github-metadata-invalid",
       "match": {
         "codes": ["GITHUB_METADATA_INVALID"]

@@ -247,6 +247,7 @@ const applicationSourceNames = {
   evergreen: 'Evergreen',
   winget: 'WinGet',
   github: 'GitHub Releases',
+  vendor: 'Vendor feed',
   manual: 'Manual',
   custom: 'Custom',
 };
@@ -832,6 +833,7 @@ function applicationLibrary() {
         ['evergreen', 'Evergreen'],
         ['winget', 'WinGet'],
         ['github', 'GitHub Releases'],
+        ['vendor', 'Vendor feed'],
         ['manual', 'Manual'],
         ['custom', 'Custom'],
       ],

@@ -771,3 +771,37 @@ test('a campaign check whose profile changed ends at once instead of waiting for
   assert.equal(job.status, 'failed');
   assert.match(job.error, /create a new preview/);
 });
+
+test('a vendor feed is pinned with the shared library baseline', async () => {
+  const f = await fixture();
+  try {
+    const vendorFeed = {
+      url: 'https://feed.example/list',
+      releases: '*',
+      version: 'version',
+      download: 'url',
+      installerType: 'msi',
+      downloadHosts: ['files.example'],
+    };
+    const entry = f.management.saveLibrary(
+      { recipe: { ...f.seed, source: 'vendor', vendorFeed, requireSignature: true } },
+      'admin',
+    );
+    const set = f.management.saveSet({ name: 'Feed baseline', libraryIds: [entry.id] }, 'admin');
+    f.management.saveLibrary(
+      {
+        recipe: { ...entry.recipe, vendorFeed: { ...vendorFeed, url: 'https://feed.example/new' } },
+        expectedRevision: 1,
+      },
+      'admin',
+      entry.id,
+    );
+    const plan = await f.management.preview(
+      { appSetId: set.id, tenantIds: ['alpha'], stage: 'configure' },
+      'admin',
+    );
+    assert.deepEqual(plan.targets[0].recipe.vendorFeed, vendorFeed);
+  } finally {
+    f.cleanup();
+  }
+});

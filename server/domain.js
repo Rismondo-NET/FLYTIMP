@@ -7,6 +7,7 @@ import {
 } from './script-template-text.js';
 import { validSignerPattern } from './signer-trust.js';
 import { z } from 'zod';
+import { vendorFeedSchema, vendorSelectionHash } from './vendor-feed.js';
 import { githubShape, githubSelection } from './github-releases.js';
 import { runningAppSchema } from './running-app.js';
 import { psadtBrandingSchema } from './psadt-branding.js';
@@ -151,6 +152,7 @@ export const discoveryKey = (r) =>
     r.customSourceId,
     r.customSourceVersionId,
     ...(r.source === 'github' ? [githubSelection(r)] : []),
+    ...(r.source === 'vendor' ? [vendorSelectionHash(r)] : []),
     ...(r.patch ? ['patch'] : []),
     ...(effectiveContext(r) === 'user' ? ['user'] : []),
   ]);
@@ -244,6 +246,7 @@ export const profileNameSchema = z
   .refine((v) => !/[\x00-\x1f\x7f]/.test(v), 'Profile names cannot contain control characters');
 const recipeFields = z.object({
   ...githubShape,
+  vendorFeed: vendorFeedSchema.optional(),
   installContext: z.enum(['system', 'user']).optional(),
   updateResilience: z.enum(['off']).optional(),
   runningApp: runningAppSchema.default({}),
@@ -314,7 +317,9 @@ const recipeFields = z.object({
     .regex(/^[A-Za-z0-9.]*$/)
     .max(100)
     .default(''),
-  source: z.enum(['evergreen', 'winget', 'manual', 'custom', 'github']).default('evergreen'),
+  source: z
+    .enum(['evergreen', 'winget', 'manual', 'custom', 'github', 'vendor'])
+    .default('evergreen'),
   wingetId: z
     .string()
     .max(200)
@@ -417,6 +422,11 @@ const scriptTextFields = /** @type {typeof recipeFields} */ (
 );
 
 const refineRecipe = (v, c) => {
+  if (v.source === 'vendor') {
+    if (!v.vendorFeed) c.addIssue({ code: 'custom', message: 'Configure a vendor feed.' });
+    else if (!v.vendorFeed.checksum && !v.requireSignature)
+      c.addIssue({ code: 'custom', message: 'Require a publisher signature without a checksum.' });
+  }
   if (
     v.filters.packageFormat !== undefined &&
     !['bundle', 'standalone'].includes(v.filters.packageFormat)
@@ -455,6 +465,7 @@ const refineRecipe = (v, c) => {
     });
   if (
     v.source !== 'custom' &&
+    v.source !== 'vendor' &&
     !(v.source === 'winget' && v.downloadPolicy !== 'approved-hosts') &&
     !v.allowedHosts.length
   )
@@ -511,6 +522,7 @@ export const recipeRewriteSchema = scriptTextFields.superRefine(refineRecipe);
 // removes the stored value; a field the request does not mention keeps its stored value. Derived from the
 // schema: every plain optional field is clearable unless it is listed here with the reason it is not.
 const notClearableRecipeFields = new Set([
+  'vendorFeed', // Preserved until the source editor supports this object.
   'installContext', // a choice between two contexts, never empty
   'updateResilience', // an absent key already means "on"; the editor omits it to switch back
   'customSourceId', // set by selecting a verified custom source version, not by the form

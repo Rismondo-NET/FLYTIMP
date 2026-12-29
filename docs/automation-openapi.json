@@ -211,6 +211,136 @@
                       "exe"
                     ]
                   },
+                  "vendorFeed": {
+                    "type": "object",
+                    "properties": {
+                      "url": {
+                        "type": "string"
+                      },
+                      "releases": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 512
+                      },
+                      "where": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "field": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 512
+                            },
+                            "pattern": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 180
+                            }
+                          },
+                          "required": [
+                            "field",
+                            "pattern"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "maxItems": 5
+                      },
+                      "version": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 512
+                      },
+                      "files": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 512
+                      },
+                      "fileWhere": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "field": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 512
+                            },
+                            "pattern": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 180
+                            }
+                          },
+                          "required": [
+                            "field",
+                            "pattern"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "maxItems": 5
+                      },
+                      "download": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 512
+                      },
+                      "checksum": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 512
+                          },
+                          "algorithm": {
+                            "type": "string",
+                            "enum": [
+                              "sha256",
+                              "sha512"
+                            ]
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "value",
+                              "url"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "field",
+                          "algorithm",
+                          "kind"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "installerType": {
+                        "type": "string",
+                        "enum": [
+                          "msi",
+                          "exe"
+                        ]
+                      },
+                      "downloadHosts": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "minItems": 1,
+                        "maxItems": 30
+                      }
+                    },
+                    "required": [
+                      "url",
+                      "releases",
+                      "version",
+                      "download",
+                      "installerType",
+                      "downloadHosts"
+                    ],
+                    "additionalProperties": false
+                  },
                   "installContext": {
                     "type": "string",
                     "enum": [
@@ -886,7 +1016,8 @@
                       "winget",
                       "manual",
                       "custom",
-                      "github"
+                      "github",
+                      "vendor"
                     ],
                     "default": "evergreen"
                   },
