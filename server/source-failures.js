@@ -242,7 +242,7 @@ export function classifySourceFailure(error, context = {}, catalogue = sourceFai
     chain.find((e) => Array.isArray(e.sourceEvidence?.variants))?.sourceEvidence.variants.length;
   const operation =
     context.operation ||
-    (context.source === 'winget'
+    (['winget', 'vendor'].includes(context.source)
       ? 'manifest'
       : context.source === 'github'
         ? 'repository'

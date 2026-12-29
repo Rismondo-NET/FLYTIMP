@@ -42,13 +42,15 @@ export function recipePreflight(recipe = {}, release, pendingIconUpload = false)
     release?.type ||
     (recipe.patch === true
       ? 'msp'
-      : recipe.source === 'github'
-        ? recipe.githubInstallerType
-        : recipe.source === 'manual'
-          ? recipe.manualType
-          : recipe.source === 'winget'
-            ? recipe.filters?.installerType
-            : recipe.filters?.Type);
+      : recipe.source === 'vendor'
+        ? recipe.vendorFeed?.installerType
+        : recipe.source === 'github'
+          ? recipe.githubInstallerType
+          : recipe.source === 'manual'
+            ? recipe.manualType
+            : recipe.source === 'winget'
+              ? recipe.filters?.installerType
+              : recipe.filters?.Type);
   const type = normalize(selected),
     issues = [];
   if (recipe.updateResilience !== undefined && recipe.updateResilience !== 'off')
@@ -203,6 +205,7 @@ const selection = (r) =>
     r.manualUrl || '',
     r.manualVersion || '',
     r.manualType || '',
+    ...(r.source === 'vendor' ? [r.vendorFeed] : []),
     ...(r.source === 'github'
       ? [
           r.githubRepository,
@@ -241,6 +244,7 @@ export const clearableRecipeFields = [
 // Keep these in step with recipeSchema and buildKey in server/reuse.js. The editor
 // compares what it will save, including the effective package settings of this profile.
 export const recipeBuildFields = [
+  'vendorFeed',
   'installArgsMode',
   'upgradeBehaviorOverride',
   'failedUpdateDays',

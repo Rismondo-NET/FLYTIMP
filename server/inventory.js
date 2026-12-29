@@ -732,7 +732,7 @@ export class Inventory {
       const build = this.store.get('build', p.buildId, tenant.id);
       if (!build?.recipe || recipeIdentity(build.recipe) !== recipeIdentity(recipe)) continue;
       if (
-        recipe.source === 'github' &&
+        ['github', 'vendor'].includes(recipe.source) &&
         build.release?.sourceFingerprint !== release.sourceFingerprint
       )
         continue;

@@ -11,6 +11,7 @@ Choose a source to establish which installer a deployment profile should follow.
 | Evergreen | Vendor release discovery through Evergreen application definitions | Architecture, channel/language and other exact filters; available checksums and publisher identity |
 | WinGet | Installers described in community package manifests | Package ID, installer family, declared scope, architecture and manifest SHA256 |
 | GitHub releases | A project's MSI/EXE release assets | Repository, stable/prerelease channel, tag pattern, asset pattern, installer type and trust settings |
+| Vendor feed | Public JSON release lists with MSI or EXE downloads | Version and file paths, exact download hosts, checksum or required publisher signature |
 | Manual HTTPS | A version-specific installer or archive you select | Declared version/type, approved hosts, independent SHA256 and signature policy |
 | Custom source | Private MSI/EXE/MSP/MSIX/APPX files, support content or a script bundle | Immutable uploaded version, hashes, primary file, support paths and customer ownership |
 
@@ -23,6 +24,31 @@ The deployment path saves the application profile before assignment review. Canc
 For GitHub, configure the release source in the application editor. Wildcard selection uses `*` and `?`; choose an asset pattern precise enough to identify the intended MSI or EXE. Private repository access uses the customer-scoped GitHub connection. That credential has a separate purpose from the GitHub token in **Settings → Platform updates**. Raw repository source archives do not establish a deployable installer.
 
 See [custom sources](CUSTOM-SOURCES.md) for folder uploads, script entry points, resumable transfers and licensed binary matching. Uploading an archive as a custom content container requires you to extract and review it first; a manual/catalogue ZIP follows the separate rules below.
+
+## Vendor JSON feeds
+
+Use `source: vendor` in a profile when a publisher lists releases in public JSON. Configure the nested `vendorFeed` through profile import or the API. Send the object below to `POST /api/tenants/:id/vendor/preview` to check the selection before saving. Each customer can run one preview at a time and start ten per minute. If you close the preview, its slot stays occupied until the metadata request finishes.
+
+```json
+{
+  "vendorFeed": {
+    "url": "https://releases.example.org/list.json",
+    "releases": "0.*",
+    "where": [{ "field": "title", "pattern": "Desktop *" }],
+    "version": "version",
+    "files": "package.*",
+    "fileWhere": [{ "field": "title", "pattern": "Windows MSI x64" }],
+    "download": "url",
+    "checksum": { "field": "hash_url", "algorithm": "sha512", "kind": "url" },
+    "installerType": "msi",
+    "downloadHosts": ["downloads.example.org"]
+  }
+}
+```
+
+Here the first array contains release objects. Each matching release lists packages. Paths use dots, zero-based indices and `*` for all members. Escape a literal dot as `\\.` in JSON. Omit `files` if each release is itself a file. Each optional filter list accepts five conditions. Patterns are case-sensitive and support `*` and `?`. The highest version with two to four numeric parts (0–65535, optional leading `v`) must match exactly one installer. A missing or ambiguous file stops discovery. Versions keep at least two parts. Leading zeros and extra trailing zero parts are removed, so `9.6` and `9.6.0` both appear as `9.6`.
+
+Choose `msi` or `exe`. Use `sha256` or `sha512` with `kind: value` for inline hex or `kind: url` for a checksum file. Without a checksum, require a valid publisher signature. Only public HTTPS on port 443 is supported, with **no credentials**. Profiles are exported in clear text. Use exact hosts for installers, checksum files and redirects. The feed can also use its own host. Omit semicolons and secret parameters from queries. A failed check or an older version leaves the last good release in place. Use uncompressed responses. Metadata reads allow 60 seconds per attempt, three redirects, 32 MiB for JSON and 64 KiB for checksums. Installers allow five redirects and up to 2 GiB.
 
 ## From a catalogue entry to its next update
 

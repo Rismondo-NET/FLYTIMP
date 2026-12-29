@@ -111,6 +111,7 @@ import {
   intuneConfigurationIntentSchema,
 } from './intune-configuration.js';
 import { CustomSources, registerCustomSources } from './custom-sources.js';
+import { VendorFeed, registerVendorFeed } from './vendor-feed.js';
 import { GitHubReleases, registerGitHubReleases } from './github-releases.js';
 import {
   Authentication,
@@ -427,6 +428,8 @@ export function createApplication(options = {}) {
   const jobHistory = new JobHistory(store);
   const github = new GitHubReleases(store, key, dataDir, { ...options.githubOptions, upstream });
   worker.github = github;
+  const vendor = new VendorFeed(store, { ...options.vendorOptions, now });
+  worker.vendor = vendor;
   const groups = new GroupDirectory(store, graph);
   worker.groupDirectory = groups;
   const deployment = new Deployment(store, graph);
@@ -1408,6 +1411,7 @@ export function createApplication(options = {}) {
   registerIntuneConfiguration(scoped, { intuneConfiguration });
   registerCustomSources(scoped, { customSources });
   registerGitHubReleases(scoped, { github });
+  registerVendorFeed(scoped, vendor);
   registerConsoleRevision(scoped, store);
   registerJobHistoryProjection(scoped, jobHistory);
   registerWorkspaceState(scoped, {
@@ -2987,6 +2991,7 @@ export function createApplication(options = {}) {
     maintenance,
     platformUpdates,
     github,
+    vendor,
     desiredConfiguration,
     automationApi,
     automationIdentities,
