@@ -30,6 +30,13 @@ They credit the contributor of Stack Overflow answer 3143231 for the date and ti
 (original lines 423–431, nine lines). The credit and reference remain in the release.
 https://stackoverflow.com/a/3143231
 
+PDFKit 0.20.2 (MIT)
+Two references appear only in the source maps. The code was in js/pdfkit.js and js/pdfkit.node.mjs,
+the ellipse of four curves and the conversion of a string into code points. The release replaces
+both with independent implementations and omits the two source maps. PDFKit also carries an adapted
+copy of saslprep (MIT, Dmitry Tsvettsikh) without its notice. FLYTIMP adds the notice from
+saslprep 1.0.3.
+
 3378 files scanned before release annotations.
 2086 matching lines in 726 files. Paths start below node_modules. Numbers refer to the unmodified package files.
 Search expression (case insensitive)
@@ -562,9 +569,9 @@ pdfkit/js/data/Times-Roman.afm  B 2,17  R 197
 pdfkit/js/data/ZapfDingbats.afm  B 2,17
 pdfkit/js/data/sRGB_IEC61966_2_1.icc  X 25
 pdfkit/js/pdfkit.js  P 3227  R 2864,2870
-pdfkit/js/pdfkit.js.map  M 1
+pdfkit/js/pdfkit.js.map  X 1
 pdfkit/js/pdfkit.node.mjs  P 3222  R 2859,2865
-pdfkit/js/pdfkit.node.mjs.map  M 1
+pdfkit/js/pdfkit.node.mjs.map  X 1
 pdfkit/js/standard-fonts/chunks/standardGlyphNames-DNHAb7rp.cjs  R 3
 pdfkit/js/standard-fonts/chunks/standardGlyphNames-w3QlG7PW.mjs  R 1
 pdfkit/package.json  P 19
